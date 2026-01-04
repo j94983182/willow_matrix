@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useRef, useEffect } from "react";
 import { Image as ImageIcon, Smile, X, BarChart2, FileVideo, Plus, Search, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
@@ -6,11 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { db, storage } from "@/firebase/config";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, serverTimestamp, doc, updateDoc, increment } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import EmojiPicker, { EmojiClickData } from "emoji-picker-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { askMavenAction } from "@/app/actions/ask-maven";
 
 export function CreatePost() {
     const { user } = useAuth();
@@ -192,6 +195,32 @@ export function CreatePost() {
             });
 
             console.log("Post created successfully with ID:", docRef.id);
+
+            // Check for @Maven mention
+            if (postContent.toLowerCase().includes("@maven")) {
+                console.log("Maven mention detected, calling action...");
+                try {
+                    const mavenResponse = await askMavenAction(postContent);
+                    console.log("Maven response received:", mavenResponse);
+
+                    if (mavenResponse) {
+                        await addDoc(collection(db, "posts", docRef.id, "comments"), {
+                            authorId: "maven-ai",
+                            authorName: "Maven",
+                            authorPhotoUrl: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Maven",
+                            content: mavenResponse,
+                            imageUrl: null,
+                            createdAt: serverTimestamp(),
+                        });
+
+                        await updateDoc(doc(db, "posts", docRef.id), {
+                            commentCount: increment(1)
+                        });
+                    }
+                } catch (mavenError) {
+                    console.error("Error getting Maven response:", mavenError);
+                }
+            }
 
         } catch (err: any) {
             console.error("Error creating post:", err);

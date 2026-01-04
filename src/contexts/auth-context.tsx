@@ -7,18 +7,28 @@ import { signInWithPopup, signOut as firebaseSignOut, onAuthStateChanged, type O
 import * as React from "react";
 import { auth, googleAuthProvider } from "@/firebase/config";
 
+interface UserProfile {
+  firstName: string;
+  lastName: string;
+  breakDate: string;
+  photoUrl: string;
+}
+
 interface AuthContextType {
   user: User | null;
+  userProfile: UserProfile | null;
   accessToken: string | null;
   isLoading: boolean;
   signInWithGoogleAndGetGmailToken: () => Promise<void>;
   signOutGoogle: () => Promise<void>;
+  updateProfile: (data: Partial<UserProfile>) => void;
 }
 
 const AuthContext = React.createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<User | null>(null);
+  const [userProfile, setUserProfile] = React.useState<UserProfile | null>(null);
   const [accessToken, setAccessToken] = React.useState<string | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
 
@@ -28,8 +38,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (currentUser) {
         const token = await currentUser.getIdToken();
         setAccessToken(token);
+
+        // Load profile from localStorage
+        const savedProfile = localStorage.getItem(`profile_${currentUser.uid}`);
+        if (savedProfile) {
+          setUserProfile(JSON.parse(savedProfile));
+        } else {
+          // Default to display name if no custom profile exists
+          const names = currentUser.displayName?.split(' ') || [];
+          setUserProfile({
+            firstName: names[0] || '',
+            lastName: names.slice(1).join(' ') || '',
+            breakDate: '',
+            photoUrl: currentUser.photoURL || ''
+          });
+        }
       } else {
         setAccessToken(null); // Clear access token on sign out
+        setUserProfile(null);
       }
       setIsLoading(false);
     });
@@ -72,8 +98,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const updateProfile = (data: Partial<UserProfile>) => {
+    if (!user) return;
+
+    setUserProfile(prev => {
+      const newProfile = prev ? { ...prev, ...data } : {
+        firstName: '', lastName: '', breakDate: '', photoUrl: '', ...data
+      };
+      localStorage.setItem(`profile_${user.uid}`, JSON.stringify(newProfile));
+      return newProfile;
+    });
+  };
+
   return (
-    <AuthContext.Provider value={{ user, accessToken, isLoading, signInWithGoogleAndGetGmailToken, signOutGoogle }}>
+    <AuthContext.Provider value={{ user, userProfile, accessToken, isLoading, signInWithGoogleAndGetGmailToken, signOutGoogle, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { getProfileData } from "@/lib/profile-utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -91,6 +92,11 @@ export function PostCard({ post }: PostCardProps) {
     const [localContent, setLocalContent] = useState(post.content);
     const [localEditedAt, setLocalEditedAt] = useState(post.editedAt);
     const [localLikeCount, setLocalLikeCount] = useState(post.likeCount || 0);
+
+    // Get latest profile data for author
+    const authorProfile = useMemo(() => getProfileData(post.authorId), [post.authorId]);
+    const displayAuthorName = authorProfile?.name || post.authorName;
+    const displayAuthorPhoto = authorProfile?.photoUrl || post.authorPhotoUrl;
 
     // Sync with prop changes
     useEffect(() => {
@@ -302,18 +308,18 @@ export function PostCard({ post }: PostCardProps) {
     return (
         <div className="border-b border-gray-200 dark:border-white/10 p-4 hover:bg-muted/5 transition-colors">
             <div className="flex gap-4">
-                <UserProfileHoverCard uid={post.authorId} name={post.authorName} photoUrl={post.authorPhotoUrl}>
+                <UserProfileHoverCard uid={post.authorId} name={displayAuthorName} photoUrl={displayAuthorPhoto}>
                     <Avatar>
-                        <AvatarImage src={post.authorPhotoUrl} alt={post.authorName} />
-                        <AvatarFallback>{post.authorName.charAt(0)}</AvatarFallback>
+                        <AvatarImage src={displayAuthorPhoto} alt={displayAuthorName} />
+                        <AvatarFallback>{displayAuthorName.charAt(0)}</AvatarFallback>
                     </Avatar>
                 </UserProfileHoverCard>
 
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-1">
                         <div className="flex items-center gap-2">
-                            <UserProfileHoverCard uid={post.authorId} name={post.authorName} photoUrl={post.authorPhotoUrl}>
-                                <span className="font-bold truncate cursor-pointer hover:underline">{post.authorName}</span>
+                            <UserProfileHoverCard uid={post.authorId} name={displayAuthorName} photoUrl={displayAuthorPhoto}>
+                                <span className="font-bold truncate cursor-pointer hover:underline">{displayAuthorName}</span>
                             </UserProfileHoverCard>
                             <span className="text-muted-foreground text-sm flex-shrink-0">
                                 · {post.createdAt?.toDate ? formatDistanceToNow(post.createdAt.toDate(), { addSuffix: true }) : "Just now"}
