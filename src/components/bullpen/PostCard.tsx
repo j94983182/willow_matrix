@@ -266,27 +266,38 @@ export function PostCard({ post }: PostCardProps) {
     const renderContentWithTickers = (content: string) => {
         if (!content) return null;
 
-        // Match @TICKER patterns (1-5 uppercase letters)
-        const tickerRegex = /@([A-Z]{1,5})\b/g;
+        // Match @MENTION patterns (alphanumeric, case-insensitive)
+        const mentionRegex = /@([a-zA-Z0-9]{1,10})\b/g;
         const parts: (string | JSX.Element)[] = [];
         let lastIndex = 0;
         let match;
 
-        while ((match = tickerRegex.exec(content)) !== null) {
-            // Add text before the ticker
+        while ((match = mentionRegex.exec(content)) !== null) {
+            // Add text before the mention
             if (match.index > lastIndex) {
                 parts.push(content.slice(lastIndex, match.index));
             }
 
-            // Add the ticker as an interactive element
-            const ticker = match[1];
-            parts.push(
-                <StockTickerHoverCard key={`${match.index}-${ticker}`} ticker={ticker}>
-                    <span className="text-blue-500 hover:text-blue-400 cursor-pointer font-semibold">
-                        @{ticker}
+            const mention = match[1];
+            const isMaven = mention.toLowerCase() === "maven";
+
+            if (isMaven) {
+                // Add Maven mention without the stock hover card
+                parts.push(
+                    <span key={`${match.index}-${mention}`} className="text-blue-500 hover:text-blue-400 cursor-pointer font-semibold">
+                        @{mention}
                     </span>
-                </StockTickerHoverCard>
-            );
+                );
+            } else {
+                // Add the ticker as an interactive element
+                parts.push(
+                    <StockTickerHoverCard key={`${match.index}-${mention}`} ticker={mention.toUpperCase()}>
+                        <span className="text-blue-500 hover:text-blue-400 cursor-pointer font-semibold">
+                            @{mention}
+                        </span>
+                    </StockTickerHoverCard>
+                );
+            }
 
             lastIndex = match.index + match[0].length;
         }

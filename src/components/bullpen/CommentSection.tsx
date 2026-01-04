@@ -19,6 +19,7 @@ import {
 } from "firebase/firestore";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
+import { triggerMavenReply } from "@/lib/bullpen-maven";
 
 interface Comment {
     id: string;
@@ -109,6 +110,9 @@ export function CommentSection({ postId }: CommentSectionProps) {
             await updateDoc(postRef, {
                 commentCount: increment(1)
             });
+
+            // Trigger Maven AI if mentioned in comment
+            triggerMavenReply(postId, newComment.trim(), user.displayName || "Anonymous");
 
             setNewComment("");
             removeFile();

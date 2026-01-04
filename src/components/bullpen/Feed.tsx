@@ -16,6 +16,7 @@ export function Feed() {
     useEffect(() => {
         const q = query(
             collection(db, "posts"),
+            orderBy("createdAt", "desc"),
             limit(50)
         );
 

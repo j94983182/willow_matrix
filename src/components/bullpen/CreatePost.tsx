@@ -11,6 +11,7 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import EmojiPicker, { EmojiClickData } from "emoji-picker-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { triggerMavenReply } from "@/lib/bullpen-maven";
 
 export function CreatePost() {
     const { user } = useAuth();
@@ -192,6 +193,9 @@ export function CreatePost() {
             });
 
             console.log("Post created successfully with ID:", docRef.id);
+
+            // Trigger Maven AI if mentioned
+            triggerMavenReply(docRef.id, postContent, user.displayName || "Anonymous");
 
         } catch (err: any) {
             console.error("Error creating post:", err);

@@ -8,6 +8,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Textarea } from './ui/textarea';
 import { useAuth } from '@/contexts/auth-context';
+import { useToast } from '@/hooks/use-toast';
 
 interface ProfileData {
     firstName: string;
@@ -31,6 +32,46 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
     });
     const [photoPreview, setPhotoPreview] = useState<string>('');
     const [isGeneratingAvatar, setIsGeneratingAvatar] = useState(false);
+    const { toast } = useToast();
+
+    const handleGenerateAIAvatar = async () => {
+        if (!photoPreview) return;
+
+        setIsGeneratingAvatar(true);
+        try {
+            const response = await fetch('/api/generate-avatar', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ image: photoPreview }),
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || 'Failed to generate avatar');
+            }
+
+            const data = await response.json();
+            if (data.avatarUrl) {
+                setPhotoPreview(data.avatarUrl);
+                setProfileData(prev => ({ ...prev, photoUrl: data.avatarUrl }));
+                toast({
+                    title: 'Success',
+                    description: 'AI Avatar generated successfully!',
+                });
+            }
+        } catch (error: any) {
+            console.error('Error generating AI avatar:', error);
+            toast({
+                title: 'Error',
+                description: error.message || 'Failed to generate AI avatar',
+                variant: 'destructive',
+            });
+        } finally {
+            setIsGeneratingAvatar(false);
+        }
+    };
 
     // Load profile data from localStorage on mount
     useEffect(() => {
@@ -117,7 +158,7 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                             <Button
                                 type="button"
                                 variant="secondary"
-                                onClick={() => {/* AI generation will go here */ }}
+                                onClick={handleGenerateAIAvatar}
                                 disabled={isGeneratingAvatar || !photoPreview}
                                 className="gap-2"
                             >
