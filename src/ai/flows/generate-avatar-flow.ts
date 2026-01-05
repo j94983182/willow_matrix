@@ -1,4 +1,4 @@
-'use server';
+
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
@@ -19,8 +19,11 @@ export const generateAvatarFlow = ai.defineFlow(
     },
     async (input) => {
         // 1. Analyze the image with Gemini to get a description
+        const mimeTypeMatch = input.image.match(/^data:(image\/[a-zA-Z+]+);base64,/);
+        const contentType = mimeTypeMatch ? mimeTypeMatch[1] : 'image/jpeg';
+
         const response = await ai.generate({
-            model: 'googleai/gemini-2.0-flash',
+            model: 'googleai/gemini-flash-latest',
             prompt: [
                 {
                     text: `Analyze this person's face and features. 
@@ -28,26 +31,30 @@ export const generateAvatarFlow = ai.defineFlow(
           cartoonish, professional, minimalist, and high-quality 3D rendered avatar version of them.
           Focus on their hair, eye color, glasses (if any), facial hair, and general facial structure.
           The style should be similar to a Pixar character or a modern tech company avatar.
-          Keep the output brief - just the prompt for the image generator.`,
+          Keep the output EXTREMELY BRIEF (max 20 words) - just the visual keywords.`,
                 },
                 {
                     media: {
                         url: input.image,
-                        contentType: 'image/jpeg',
+                        contentType: contentType,
                     },
                 },
             ],
         });
+            ],
+        });
 
-        const promptDescription = response.text.trim();
+const promptDescription = response.text.trim();
+console.log("Gemini Prompt Description:", promptDescription);
 
-        // 2. Use Pollinations.ai to generate the image URL
-        // We encode the prompt for a URL
-        const encodedPrompt = encodeURIComponent(
-            `modern professional 3D cartoon avatar, ${promptDescription}, minimalist style, solid light gray background, high quality, 4k`
-        );
-        const avatarUrl = `https://pollinations.ai/p/${encodedPrompt}?width=512&height=512&seed=${Math.floor(Math.random() * 1000000)}&nologo=true&model=flux`;
+// 2. Use Pollinations.ai to generate the image URL
+// We encode the prompt for a URL
+const safePrompt = encodeURIComponent(
+    `3D Pixar style avatar, ${promptDescription}, white background, high quality`
+);
+const avatarUrl = `https://pollinations.ai/p/${safePrompt}?width=512&height=512&seed=${Math.floor(Math.random() * 1000000)}&nologo=true&model=flux&negative=text,words,writing,letters`;
+console.log("Generated Avatar URL:", avatarUrl);
 
-        return { avatarUrl };
+return { avatarUrl };
     }
 );

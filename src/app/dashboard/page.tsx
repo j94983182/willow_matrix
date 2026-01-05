@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useEffect, useState } from "react";
+import { useAuth } from "@/contexts/auth-context";
 import { CalendarDays, Clock, Loader2, TrendingUp, TrendingDown, DollarSign, Activity, Eye, ArrowUpRight, ArrowDownRight, BarChart3, ExternalLink, Search } from "lucide-react";
 import StockCard from "@/components/StockCard";
 // Alias the UI Card to avoid conflict with your local Card component below
@@ -184,6 +185,7 @@ function Card({
 
 /* ----------------------- Page ----------------------- */
 export default function DashboardPage() {
+  const { user } = useAuth();
   const fedRows = useMemo(() => FED_DATES_DUMMY, []);
 
   // State
@@ -461,7 +463,9 @@ export default function DashboardPage() {
 
       {/* Header Section */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-foreground">Dashboard Overview</h1>
+        <h1 className="text-2xl font-semibold text-foreground">
+          {user?.displayName ? `Welcome ${user.displayName.split(' ')[0]}` : "Dashboard Overview"}
+        </h1>
 
         {/* Market Status Component */}
         {marketStatusData && (
