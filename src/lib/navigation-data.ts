@@ -63,12 +63,12 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
   'CRM': [
     {
       name: "Home Office",
-      href: "/crm/home-office",
+      href: "/CRM/home-office",
       icon: Briefcase,
     },
     {
       name: "Advisors",
-      href: "/crm/advisors",
+      href: "/CRM/advisors",
       icon: ContactIcon,
     },
   ],

@@ -10,7 +10,7 @@ import {
 import { db } from "@/firebase/config";
 import { collection, query, where, getDocs, doc, getDoc, collectionGroup } from "firebase/firestore";
 import { CalendarDays, MapPin, Quote, Cake } from "lucide-react";
-import { formatDistanceToNow, format } from "date-fns";
+import { formatDistanceToNow, format, differenceInYears, differenceInMonths } from "date-fns";
 import { getProfileData } from "@/lib/profile-utils";
 
 interface UserProfileHoverCardProps {
@@ -101,15 +101,14 @@ export function UserProfileHoverCard({ uid, name, photoUrl, children }: UserProf
                         <p className="text-sm text-muted-foreground">
                             {bio || (loading ? "Loading..." : "Matrix Member")}
                         </p>
-                        {customProfile?.dob && (
+                        {customProfile?.breakDate ? (
                             <div className="flex items-center pt-2">
-                                <Cake className="mr-2 h-4 w-4 opacity-70" />
+                                <CalendarDays className="mr-2 h-4 w-4 opacity-70" />
                                 <span className="text-xs text-muted-foreground">
-                                    {format(new Date(customProfile.dob), 'MMMM d, yyyy')}
+                                    Time at Sanctuary: {formatDistanceToNow(new Date(customProfile.breakDate))}
                                 </span>
                             </div>
-                        )}
-                        {!customProfile?.dob && joinedDate && (
+                        ) : joinedDate && (
                             <div className="flex items-center pt-2">
                                 <CalendarDays className="mr-2 h-4 w-4 opacity-70" />
                                 <span className="text-xs text-muted-foreground">

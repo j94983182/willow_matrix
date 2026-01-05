@@ -85,6 +85,8 @@ export function CommentSection({ postId }: CommentSectionProps) {
         if ((!newComment.trim() && !selectedFile) || !user) return;
 
         setIsSubmitting(true);
+        const commentContent = newComment.trim(); // Capture content before clearing
+
         try {
             let imageUrl = "";
 
@@ -95,12 +97,12 @@ export function CommentSection({ postId }: CommentSectionProps) {
                 imageUrl = await getDownloadURL(snapshot.ref);
             }
 
-            // Add comment
+            // Add user comment
             await addDoc(collection(db, "posts", postId, "comments"), {
                 authorId: user.uid,
                 authorName: user.displayName || "Anonymous",
                 authorPhotoUrl: user.photoURL,
-                content: newComment.trim(),
+                content: commentContent,
                 imageUrl: imageUrl || null,
                 createdAt: serverTimestamp(),
             });
@@ -116,6 +118,28 @@ export function CommentSection({ postId }: CommentSectionProps) {
 
             setNewComment("");
             removeFile();
+
+            // Check for @Maven mention
+            if (commentContent.toLowerCase().includes("@maven")) {
+                const { askMavenAction } = await import("@/app/actions/ask-maven");
+                const mavenResponse = await askMavenAction(commentContent);
+
+                if (mavenResponse) {
+                    await addDoc(collection(db, "posts", postId, "comments"), {
+                        authorId: "maven-ai",
+                        authorName: "Maven",
+                        authorPhotoUrl: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Maven",
+                        content: mavenResponse,
+                        imageUrl: null,
+                        createdAt: serverTimestamp(),
+                    });
+
+                    await updateDoc(postRef, {
+                        commentCount: increment(1)
+                    });
+                }
+            }
+
         } catch (error) {
             console.error("Error posting comment:", error);
         } finally {

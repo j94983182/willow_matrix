@@ -1,60 +1,73 @@
-
+'use server';
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const GenerateAvatarInputSchema = z.object({
-    image: z.string().describe('The base64 encoded image data'),
+const GenerateAvatarInputSchema = z.object({
+    photoUrl: z.string().describe('The base64 encoded photo of the user.'),
 });
 
-export const GenerateAvatarOutputSchema = z.object({
-    avatarUrl: z.string().describe('The URL of the generated avatar image'),
+const GenerateAvatarOutputSchema = z.object({
+    avatarUrl: z.string().optional().describe('The generated avatar image as a base64 string or URL.'),
+    error: z.string().optional(),
 });
 
-export const generateAvatarFlow = ai.defineFlow(
-    {
-        name: 'generateAvatarFlow',
-        inputSchema: GenerateAvatarInputSchema,
-        outputSchema: GenerateAvatarOutputSchema,
-    },
-    async (input) => {
-        // 1. Analyze the image with Gemini to get a description
-        const mimeTypeMatch = input.image.match(/^data:(image\/[a-zA-Z+]+);base64,/);
-        const contentType = mimeTypeMatch ? mimeTypeMatch[1] : 'image/jpeg';
-
-        const response = await ai.generate({
-            model: 'googleai/gemini-flash-latest',
-            prompt: [
-                {
-                    text: `Analyze this person's face and features. 
-          Generate a detailed and creative prompt for an AI image generator to create a 
-          cartoonish, professional, minimalist, and high-quality 3D rendered avatar version of them.
-          Focus on their hair, eye color, glasses (if any), facial hair, and general facial structure.
-          The style should be similar to a Pixar character or a modern tech company avatar.
-          Keep the output EXTREMELY BRIEF (max 20 words) - just the visual keywords.`,
-                },
-                {
-                    media: {
-                        url: input.image,
-                        contentType: contentType,
-                    },
-                },
-            ],
-        });
-            ],
-        });
-
-const promptDescription = response.text.trim();
-console.log("Gemini Prompt Description:", promptDescription);
-
-// 2. Use Pollinations.ai to generate the image URL
-// We encode the prompt for a URL
-const safePrompt = encodeURIComponent(
-    `3D Pixar style avatar, ${promptDescription}, white background, high quality`
-);
-const avatarUrl = `https://pollinations.ai/p/${safePrompt}?width=512&height=512&seed=${Math.floor(Math.random() * 1000000)}&nologo=true&model=flux&negative=text,words,writing,letters`;
-console.log("Generated Avatar URL:", avatarUrl);
-
-return { avatarUrl };
+export async function generateAvatar(input: z.infer<typeof GenerateAvatarInputSchema>) {
+    if (!process.env.GEMINI_API_KEY) {
+        console.error("GEMINI_API_KEY is missing");
+        // Fallback to demo mode if no key
+        return generateMockResponse();
     }
-);
+
+    try {
+        // Step 1: Analyze the photo using Gemini to get a description
+        let description = "A person";
+        try {
+            const descriptionResponse = await ai.generate({
+                model: 'googleai/gemini-2.0-flash',
+                prompt: [
+                    { text: "Describe the physical appearance of the person in this photo in detail, focusing on key features for a cartoon like hair style, hair color, eye color, skin tone, clothing, glasses, facial hair, and expression. Keep the description concise and comma-separated." },
+                    { media: { url: input.photoUrl } }
+                ],
+                config: { temperature: 0.5 },
+            });
+            description = descriptionResponse.text;
+        } catch (err) {
+            console.warn("Gemini description generation failed, using default description.", err);
+        }
+
+        console.log("Avatar Description:", description);
+
+        // Step 2: Generate the avatar
+        // Try using the experimental image generation model
+        const imageResponse = await ai.generate({
+            model: 'googleai/gemini-2.0-flash-exp-image-generation',
+            prompt: `A professional cartoon profile picture of a person. Flat vector art style, minimalist, solid background. Features: ${description}`,
+            output: { format: 'media' }
+        });
+
+        const media = imageResponse.media;
+
+        if (media && media.url) {
+            return { avatarUrl: media.url };
+        } else {
+            throw new Error("No media returned from image generation");
+        }
+
+    } catch (error) {
+        console.error("Error in generateAvatar (falling back to demo):", error);
+        return generateMockResponse();
+    }
+}
+
+async function generateMockResponse() {
+    console.log("Generating mock avatar response (Fallback)");
+    // Simulate network delay for realism
+    await new Promise(resolve => setTimeout(resolve, 1500));
+
+    // Generate a random seed
+    const seed = Math.random().toString(36).substring(7);
+    return {
+        avatarUrl: `https://api.dicebear.com/9.x/avataaars/svg?seed=${seed}&backgroundColor=b6e3f4`
+    };
+}

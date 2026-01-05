@@ -8,7 +8,6 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Textarea } from './ui/textarea';
 import { useAuth } from '@/contexts/auth-context';
-import { useToast } from '@/hooks/use-toast';
 
 interface ProfileData {
     firstName: string;
@@ -23,7 +22,7 @@ interface ProfileModalProps {
 }
 
 export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
-    const { user } = useAuth();
+    const { user, userProfile, updateProfile } = useAuth();
     const [profileData, setProfileData] = useState<ProfileData>({
         firstName: '',
         lastName: '',
@@ -73,17 +72,19 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
         }
     };
 
-    // Load profile data from localStorage on mount
+
+    // Load profile data from context when it changes or modal opens
     useEffect(() => {
-        if (isOpen && user) {
-            const savedProfile = localStorage.getItem(`profile_${user.uid}`);
-            if (savedProfile) {
-                const data = JSON.parse(savedProfile);
-                setProfileData(data);
-                setPhotoPreview(data.photoUrl || '');
-            }
+        if (isOpen && userProfile) {
+            setProfileData({
+                firstName: userProfile.firstName,
+                lastName: userProfile.lastName,
+                breakDate: userProfile.breakDate,
+                photoUrl: userProfile.photoUrl
+            });
+            setPhotoPreview(userProfile.photoUrl || '');
         }
-    }, [isOpen, user]);
+    }, [isOpen, userProfile]);
 
     const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -100,9 +101,32 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
 
     const handleSave = () => {
         if (user) {
-            // Save to localStorage
-            localStorage.setItem(`profile_${user.uid}`, JSON.stringify(profileData));
+            updateProfile(profileData);
             onClose();
+        }
+    };
+
+    const handleGenerateAvatar = async () => {
+        if (!photoPreview) return;
+
+        setIsGeneratingAvatar(true);
+        try {
+            const result = await generateAvatar({ photoUrl: photoPreview });
+            if (result.avatarUrl) {
+                setPhotoPreview(result.avatarUrl);
+                setProfileData(prev => ({ ...prev, photoUrl: result.avatarUrl! }));
+                // Immediate save for avatar
+                updateProfile({ photoUrl: result.avatarUrl! });
+            } else if (result.error) {
+                console.error(result.error);
+                // Ideally show a toast here, but alert for now as per minimal changes
+                alert(result.error);
+            }
+        } catch (error) {
+            console.error("Failed to generate avatar:", error);
+            alert("An error occurred while generating the avatar.");
+        } finally {
+            setIsGeneratingAvatar(false);
         }
     };
 
@@ -158,7 +182,7 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                             <Button
                                 type="button"
                                 variant="secondary"
-                                onClick={handleGenerateAIAvatar}
+                                onClick={() => {/* AI generation will go here */ }}
                                 disabled={isGeneratingAvatar || !photoPreview}
                                 className="gap-2"
                             >

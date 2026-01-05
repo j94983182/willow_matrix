@@ -463,9 +463,7 @@ export default function DashboardPage() {
 
       {/* Header Section */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-foreground">
-          {user?.displayName ? `Welcome ${user.displayName.split(' ')[0]}` : "Dashboard Overview"}
-        </h1>
+        <h1 className="text-2xl font-semibold text-foreground">Dashboard Overview</h1>
 
         {/* Market Status Component */}
         {marketStatusData && (
