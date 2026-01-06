@@ -93,15 +93,17 @@ const generateClients = (firm: any, originalIndex: number) => {
     const fullName = CLIENT_NAMES[nameIndex];
     const [firstName, lastName] = fullName.split(" ");
     const domain = firm.email.split("@")[1] || "gmail.com";
-return {
-  name: fullName,
-  // Deterministic dummy data based on index (so it doesn't change on render)
-  phone: firm.phone.slice(0, -4) + (1000 + nameIndex),
-  email: `${lastName.toLowerCase()}@${domain}`,
-  loginId: `XYZ${firstName[0]}${lastName.slice(0, 3)}`.toUpperCase(),
-  pin: 1000 + (nameIndex * 7) % 9000
+    return {
+      name: fullName,
+      // Deterministic dummy data based on index (so it doesn't change on render)
+      phone: firm.phone.slice(0, -4) + (1000 + nameIndex),
+      email: `${lastName.toLowerCase()}@${domain}`,
+      loginId: `XYZ${firstName[0]}${lastName.slice(0, 3)}`.toUpperCase(),
+      pin: 1000 + (nameIndex * 7) % 9000,
+      role: nameIndex % 2 === 0 ? "Financial Advisor" : "Client Associate"
+    };
+  });
 };
-}); };
 
 
 export default function CRMHomeOfficePage() {
@@ -138,11 +140,15 @@ export default function CRMHomeOfficePage() {
 
   // Tag colors
   const tagColors: Record<string, string> = {
-    Pershing: "bg-blue-600/20 text-blue-400 border-blue-500/30",
-    Schwab: "bg-green-600/20 text-green-400 border-green-500/30",
-    Fidelity: "bg-yellow-600/20 text-yellow-400 border-yellow-500/30",
-    Goldman: "bg-red-600/20 text-red-400 border-red-500/30",
-    PAS: "bg-purple-600/20 text-purple-400 border-purple-500/30",
+    Pershing: "bg-yellow-600/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30",
+    Schwab: "bg-blue-600/20 text-blue-700 dark:text-blue-400 border-blue-500/30",
+    Fidelity: "bg-green-600/20 text-green-700 dark:text-green-400 border-green-500/30",
+    Goldman: "bg-red-600/20 text-red-700 dark:text-red-400 border-red-500/30",
+    PAS: "bg-purple-600/20 text-purple-700 dark:text-purple-400 border-purple-500/30",
+  };
+  const roleColors: Record<string, string> = {
+    "Financial Advisor": "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800",
+    "Client Associate": "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 border border-purple-200 dark:border-purple-800",
   };
   const availableTags = ["Pershing", "Schwab", "Fidelity", "Goldman", "PAS"];
 
@@ -206,10 +212,10 @@ export default function CRMHomeOfficePage() {
 
   const handleTagToggle = (tag: string) => {
     setFormData(prev => {
-        const newTags = prev.tags.includes(tag)
-            ? prev.tags.filter(t => t !== tag)
-            : [...prev.tags, tag];
-        return { ...prev, tags: newTags };
+      const newTags = prev.tags.includes(tag)
+        ? prev.tags.filter(t => t !== tag)
+        : [...prev.tags, tag];
+      return { ...prev, tags: newTags };
     });
   };
 
@@ -231,7 +237,7 @@ export default function CRMHomeOfficePage() {
       item.name.toLowerCase().includes(text) ||
       item.phone.toLowerCase().includes(text) ||
       item.email.toLowerCase().includes(text);
-    
+
     const matchesClient = item.clients.some(c => c.name.toLowerCase().includes(text));
 
     return (matchesFirm || matchesClient) && matchesTag;
@@ -280,79 +286,85 @@ export default function CRMHomeOfficePage() {
               // Auto-expand if search matches a client name
               const clientMatch = search && firm.clients.some(c => c.name.toLowerCase().includes(search.toLowerCase()));
               const isExpanded = expandedRows.has(firm.originalIndex) || !!clientMatch;
-          return (
-            <Fragment key={firm.originalIndex}>
-              {/* FIRM ROW */}
-              <tr key={`firm-${firm.originalIndex}`} className="border-t border-border hover:bg-accent/50 transition">
-                <td className="py-4 px-6 font-medium">
-                  <Link href={`/CRM/${encodeURIComponent(firm.name)}`} className="hover:underline">
-                    {firm.name}
-                  </Link>
-                </td>
-                <td className="py-4 px-6 text-muted-foreground">{firm.phone}</td>
-                <td className="py-4 px-6 text-muted-foreground">{firm.email}</td>
-                {/* Tags */}
-                <td className="py-4 px-6">
-                  <div className="flex gap-2 flex-wrap">
-                    {firm.tags.map((tag, i) => (
-                      <span
-                        key={i}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleTagFilter(tag);
-                        }}
+              return (
+                <Fragment key={firm.originalIndex}>
+                  {/* FIRM ROW */}
+                  <tr key={`firm-${firm.originalIndex}`} className="border-t border-border hover:bg-accent/50 transition">
+                    <td className="py-4 px-6 font-medium">
+                      <Link href={`/CRM/${encodeURIComponent(firm.name)}`} className="hover:underline">
+                        {firm.name}
+                      </Link>
+                    </td>
+                    <td className="py-4 px-6 text-muted-foreground">{firm.phone}</td>
+                    <td className="py-4 px-6 text-muted-foreground">{firm.email}</td>
+                    {/* Tags */}
+                    <td className="py-4 px-6">
+                      <div className="flex gap-2 flex-wrap">
+                        {firm.tags.map((tag, i) => (
+                          <span
+                            key={i}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleTagFilter(tag);
+                            }}
+                            className={cn(
+                              `px-3 py-1 rounded-full text-sm border cursor-pointer transition`,
+                              tagColors[tag] || "bg-muted border-border",
+                              selectedTag === tag ? "ring-2 ring-ring scale-105" : ""
+                            )}
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    {/* Chevron (Toggle) */}
+                    <td className="py-4 px-6 text-right cursor-pointer" onClick={() => toggleRow(firm.originalIndex)}>
+                      <ChevronDown
                         className={cn(
-                          `px-3 py-1 rounded-full text-sm border cursor-pointer transition`,
-                          tagColors[tag] || "bg-muted border-border",
-                          selectedTag === tag ? "ring-2 ring-ring scale-105" : ""
+                          "ml-auto h-4 w-4 text-muted-foreground transition-transform duration-200",
+                          isExpanded && "rotate-180"
                         )}
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </td>
-                {/* Chevron (Toggle) */}
-                <td className="py-4 px-6 text-right cursor-pointer" onClick={() => toggleRow(firm.originalIndex)}>
-                  <ChevronDown
-                    className={cn(
-                      "ml-auto h-4 w-4 text-muted-foreground transition-transform duration-200",
-                      isExpanded && "rotate-180"
-                    )}
-                  />
+                      />
+                    </td>
+                  </tr>
+                  {/* EXPANDED CLIENT ROWS */}
+                  {isExpanded && firm.clients.map((client, i) => (
+                    <tr key={`client-${firm.originalIndex}-${i}`} className="bg-muted/30 border-t border-border/40 hover:bg-muted/50">
+                      <td className="py-3 px-6 pl-12 font-medium text-sm text-foreground/80">
+                        <span className="font-semibold">{client.name}</span>
+                        <span className={cn(
+                          "ml-2 text-xs uppercase tracking-wide px-1.5 py-0.5 rounded",
+                          roleColors[client.role] || "bg-muted text-muted-foreground"
+                        )}>
+                          {client.role}
+                        </span>
+                      </td>
+                      <td className="py-3 px-6 text-sm text-muted-foreground">
+                        {client.phone}
+                      </td>
+                      <td className="py-3 px-6 text-sm text-muted-foreground">
+                        {client.email}
+                      </td>
+                      <td className="py-3 px-6 text-sm text-muted-foreground">
+                        <span className="font-bold">Login ID</span>: {client.loginId}
+                      </td>
+                      <td className="py-3 px-6 text-right text-sm text-muted-foreground">
+                        <span className="font-bold">PIN</span>: {client.pin}
+                      </td>
+                    </tr>
+                  ))}
+                </Fragment>
+              );
+            })}
+            {filtered.length === 0 && (
+              <tr className="border-t border-border">
+                <td colSpan={5} className="text-center py-8 text-muted-foreground">
+                  No matching firms or clients found.
                 </td>
               </tr>
-              {/* EXPANDED CLIENT ROWS */}
-              {isExpanded && firm.clients.map((client, i) => (
-                <tr key={`client-${firm.originalIndex}-${i}`} className="bg-muted/30 border-t border-border/40 hover:bg-muted/50">
-                  <td className="py-3 px-6 pl-12 font-medium text-sm text-foreground/80">
-                    {client.name}
-                  </td>
-                  <td className="py-3 px-6 text-sm text-muted-foreground">
-                    {client.phone}
-                  </td>
-                  <td className="py-3 px-6 text-sm text-muted-foreground">
-                    {client.email}
-                  </td>
-                  <td className="py-3 px-6 text-sm text-muted-foreground">
-                    ID: {client.loginId}
-                  </td>
-                  <td className="py-3 px-6 text-right text-sm text-muted-foreground">
-                    PIN: {client.pin}
-                  </td>
-                </tr>
-              ))}
-            </Fragment>
-          );
-        })}
-        {filtered.length === 0 && (
-          <tr className="border-t border-border">
-            <td colSpan={5} className="text-center py-8 text-muted-foreground">
-              No matching firms or clients found.
-            </td>
-          </tr>
-        )}
-      </tbody>
+            )}
+          </tbody>
         </table>
       </div>
 
@@ -395,20 +407,20 @@ export default function CRMHomeOfficePage() {
               <div>
                 <label className="text-sm text-muted-foreground mb-2 block">Custodians</label>
                 <div className="flex flex-wrap gap-2">
-                    {availableTags.map(tag => (
-                        <button
-                            key={tag}
-                            onClick={() => handleTagToggle(tag)}
-                            className={cn(
-                                "px-3 py-1.5 rounded-full text-sm border transition-colors",
-                                formData.tags.includes(tag) 
-                                    ? `${tagColors[tag]} ring-2 ring-ring` 
-                                    : "bg-muted/50 border-border hover:bg-muted"
-                            )}
-                        >
-                            {tag}
-                        </button>
-                    ))}
+                  {availableTags.map(tag => (
+                    <button
+                      key={tag}
+                      onClick={() => handleTagToggle(tag)}
+                      className={cn(
+                        "px-3 py-1.5 rounded-full text-sm border transition-colors",
+                        formData.tags.includes(tag)
+                          ? `${tagColors[tag]} ring-2 ring-ring`
+                          : "bg-muted/50 border-border hover:bg-muted"
+                      )}
+                    >
+                      {tag}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>

@@ -13,9 +13,10 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import EmojiPicker, { EmojiClickData } from "emoji-picker-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { askMavenAction } from "@/app/actions/ask-maven";
 
 export function CreatePost() {
-    const { user } = useAuth();
+    const { user, userProfile } = useAuth();
     const [content, setContent] = useState("");
     const [error, setError] = useState<string | null>(null);
 
@@ -179,11 +180,17 @@ export function CreatePost() {
                 };
             }
 
+            // Determine Author Name
+            let authorName = user.displayName || "Anonymous";
+            if (userProfile?.firstName || userProfile?.lastName) {
+                authorName = `${userProfile.firstName} ${userProfile.lastName}`.trim();
+            }
+
             // Create Post
             const docRef = await addDoc(collection(db, "posts"), {
                 authorId: user.uid,
-                authorName: user.displayName || "Anonymous",
-                authorPhotoUrl: user.photoURL,
+                authorName: authorName,
+                authorPhotoUrl: userProfile?.photoUrl || user.photoURL,
                 content: postContent,
                 imageUrl: imageUrl,
                 gifUrl: tempGif,
@@ -194,6 +201,29 @@ export function CreatePost() {
             });
 
             console.log("Post created successfully with ID:", docRef.id);
+
+            // Check if @Maven is mentioned
+            if (postContent.toLowerCase().includes("@maven")) {
+                // Call server action to get AI response
+                const mavenResponse = await askMavenAction(postContent);
+
+                if (mavenResponse) {
+                    // Create a comment from Maven
+                    await addDoc(collection(db, "posts", docRef.id, "comments"), {
+                        authorId: "maven-ai",
+                        authorName: "Maven",
+                        authorPhotoUrl: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Maven",
+                        content: mavenResponse,
+                        imageUrl: null,
+                        createdAt: serverTimestamp(),
+                    });
+
+                    // Increment comment count on the post
+                    await updateDoc(docRef, {
+                        commentCount: increment(1)
+                    });
+                }
+            }
 
         } catch (err: any) {
             console.error("Error creating post:", err);

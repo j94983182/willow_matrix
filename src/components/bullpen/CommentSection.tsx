@@ -19,7 +19,7 @@ import {
 } from "firebase/firestore";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
-import { triggerMavenReply } from "@/lib/bullpen-maven";
+import { askMavenAction } from "@/app/actions/ask-maven";
 
 interface Comment {
     id: string;
@@ -113,15 +113,13 @@ export function CommentSection({ postId }: CommentSectionProps) {
                 commentCount: increment(1)
             });
 
-            // Trigger Maven AI if mentioned in comment
-            triggerMavenReply(postId, newComment.trim(), user.displayName || "Anonymous");
+
 
             setNewComment("");
             removeFile();
 
             // Check for @Maven mention
             if (commentContent.toLowerCase().includes("@maven")) {
-                const { askMavenAction } = await import("@/app/actions/ask-maven");
                 const mavenResponse = await askMavenAction(commentContent);
 
                 if (mavenResponse) {

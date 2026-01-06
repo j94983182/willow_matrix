@@ -94,10 +94,14 @@ export function UserProfileHoverCard({ uid, name, photoUrl, children }: UserProf
                 <div className="flex justify-between space-x-4">
                     <Avatar>
                         <AvatarImage src={customProfile?.photoUrl || photoUrl} />
-                        <AvatarFallback>{(customProfile?.name || name).charAt(0)}</AvatarFallback>
+                        <AvatarFallback>{(customProfile?.firstName || name).charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div className="space-y-1">
-                        <h4 className="text-sm font-semibold">{customProfile?.name || name}</h4>
+                        <h4 className="text-sm font-semibold">
+                            {customProfile?.firstName || customProfile?.lastName
+                                ? `${customProfile.firstName} ${customProfile.lastName}`.trim()
+                                : name}
+                        </h4>
                         <p className="text-sm text-muted-foreground">
                             {bio || (loading ? "Loading..." : "Matrix Member")}
                         </p>

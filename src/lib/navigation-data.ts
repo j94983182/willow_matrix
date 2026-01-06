@@ -113,6 +113,11 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
       href: '/calendar',
       icon: CalendarDays
     },
+    {
+      name: 'OneDrive',
+      href: '/resources/onedrive',
+      icon: Cloud
+    },
   ],
   'Analytics': [
     { name: 'Asset', icon: BarChart3, href: '/analytics/asset' },
@@ -123,7 +128,6 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
     { name: 'Contribution', icon: TrendingUp, href: '/analytics/contribution' },
   ],
   'Resources': [
-    { name: 'OneDrive', icon: Cloud, href: '/resources/onedrive' },
     { name: 'Procedures', icon: FileText, href: '/resources/procedures' },
     { name: 'Documents', icon: FileStack, href: '/resources/documents' },
     { name: 'External', icon: Globe, href: '/resources/external' },

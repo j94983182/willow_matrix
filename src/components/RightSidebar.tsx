@@ -40,12 +40,12 @@ export function RightSidebar({ isOpen, onToggle }: RightSidebarProps) {
 
       {/* --- Sidebar Content --- */}
       <div className="flex h-full flex-col pt-16">
-        
+
         {/* Header / Main Body */}
         <div className="flex-1 p-6">
           <div className="flex h-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-muted-foreground/10 p-4 text-center text-muted-foreground/50">
-            <span className="mb-2 text-lg font-medium">Matrix Assistant</span>
-            <span className="text-sm">AI Chat coming soon...</span>
+            <span className="mb-2 text-lg font-medium">Maven</span>
+            <span className="text-sm">Coming Soon</span>
           </div>
         </div>
 

@@ -11,6 +11,7 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableHeader,
@@ -21,14 +22,23 @@ import {
 } from "@/components/ui/table";
 import CrmFooterSection from "@/components/crm/CrmFooterSection";
 import { ChevronDown } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 
 const tagColors: Record<string, string> = {
-  Pershing: "bg-blue-600/20 text-blue-300 border-blue-500/30",
-  Schwab: "bg-green-600/20 text-green-300 border-green-500/30",
-  Fidelity: "bg-yellow-600/20 text-yellow-300 border-yellow-500/30",
-  Goldman: "bg-red-600/20 text-red-300 border-red-500/30",
-  PAS: "bg-purple-600/20 text-purple-300 border-purple-500/30",
+  Pershing: "bg-yellow-600/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30",
+  Schwab: "bg-blue-600/20 text-blue-700 dark:text-blue-400 border-blue-500/30",
+  Fidelity: "bg-green-600/20 text-green-700 dark:text-green-400 border-green-500/30",
+  Goldman: "bg-red-600/20 text-red-700 dark:text-red-400 border-red-500/30",
+  PAS: "bg-purple-600/20 text-purple-700 dark:text-purple-400 border-purple-500/30",
 };
 
 function parseAddress(fullAddress: string) {
@@ -44,7 +54,7 @@ function parseAddress(fullAddress: string) {
   const stateZip = rest ? rest.trim().split(" ") : ["", ""];
   const state = stateZip[0] || "";
   const zip = stateZip.slice(1).join(" ") || ""; // Join remaining parts for zip
-  
+
   return {
     street: street.trim(),
     city: city.trim(),
@@ -58,6 +68,17 @@ const generateCrd = () => Math.floor(1000000 + Math.random() * 9000000).toString
 
 export default function FirmProfile() {
   const { firm } = useParams();
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [resetOption, setResetOption] = useState("unlock");
+  const [otpChannel, setOtpChannel] = useState("email");
+
+  const openResetModal = (user: any) => {
+    setSelectedUser(user);
+    setResetModalOpen(true);
+    setResetOption("unlock");
+  };
+
   const decoded = decodeURIComponent(firm as string);
   const data = firmDetails[decoded as keyof typeof firmDetails];
 
@@ -69,25 +90,25 @@ export default function FirmProfile() {
       </div>
     );
   }
-  
+
   const teamMembers = [
-    ...(data.advisors || []).map((a, index) => ({ 
-        ...a, 
-        role: "Financial Advisor",
-        isAdvisor: true,
-        tickets: "5",
-        calls: "3",
-        crd: a.crd || generateCrd(),
-        pin: a.pin || generatePin(),
+    ...(data.advisors || []).map((a, index) => ({
+      ...a,
+      role: "Financial Advisor",
+      isAdvisor: true,
+      tickets: "5",
+      calls: "3",
+      crd: a.crd || generateCrd(),
+      pin: a.pin || generatePin(),
     })),
-    ...(data.associates || []).map((a, index) => ({ 
-        ...a, 
-        role: a.role || "Client Associate",
-        isAdvisor: false,
-        tickets: "12",
-        calls: "8",
-        crd: "-",
-        pin: a.pin || generatePin(),
+    ...(data.associates || []).map((a, index) => ({
+      ...a,
+      role: a.role || "Client Associate",
+      isAdvisor: false,
+      tickets: "12",
+      calls: "8",
+      crd: "-",
+      pin: a.pin || generatePin(),
     }))
   ];
 
@@ -112,7 +133,7 @@ export default function FirmProfile() {
           </div>
         )}
       </div>
-      
+
 
       {/* Firm */}
       <div className="bg-card p-6 rounded-2xl border border-border mt-1">
@@ -128,7 +149,7 @@ export default function FirmProfile() {
         <div className="grid grid-cols-7 py-3">
           <div>{data.firmInfo.crd}</div>
           <div>{data.firmInfo.phone}</div>
-           {(() => {
+          {(() => {
             const { street, city, state, zip } = parseAddress(data.firmInfo.address ?? "");
             return (
               <>
@@ -155,13 +176,13 @@ export default function FirmProfile() {
                 <TableHead>Email</TableHead>
                 <TableHead className="text-right">Tickets</TableHead>
                 <TableHead className="text-right">Calls</TableHead>
-                <TableHead className="w-[50px]"></TableHead>
+                <TableHead className="text-right">Action</TableHead>
               </TableRow>
             </TableHeader>
 
             <TableBody>
               {teamMembers.map((member: any) => (
-                <TableRow key={member.pin || member.email}>
+                <TableRow key={member.pin || member.email} className="hover:bg-transparent">
                   <TableCell className="font-semibold">{member.name}</TableCell>
                   <TableCell>{member.role}</TableCell>
                   <TableCell>{member.pin}</TableCell>
@@ -174,9 +195,13 @@ export default function FirmProfile() {
                     {member.calls}
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex justify-end">
-                      <ChevronDown className="h-4 w-4 text-muted-foreground opacity-50" />
-                    </div>
+                    <Button
+                      size="sm"
+                      onClick={() => openResetModal(member)}
+                      className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
+                    >
+                      Reset
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -191,6 +216,49 @@ export default function FirmProfile() {
         custodians={data?.custodians || []}
       />
 
+      <Dialog open={resetModalOpen} onOpenChange={setResetModalOpen}>
+        <DialogContent className="sm:max-w-[425px] border border-border/40 shadow-2xl text-foreground">
+          <DialogHeader>
+            <DialogTitle>Reset Options</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <RadioGroup value={resetOption} onValueChange={setResetOption} className="grid gap-4">
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="unlock" id="unlock" />
+                <Label htmlFor="unlock">Unlock</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="reset-password" id="reset-password" />
+                <Label htmlFor="reset-password">Reset Password</Label>
+              </div>
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="send-otp" id="send-otp" />
+                  <Label htmlFor="send-otp">Send OTP</Label>
+                </div>
+                {resetOption === "send-otp" && (
+                  <div className="ml-6 flex flex-col gap-2 mt-1 animate-in fade-in slide-in-from-top-1 pl-1 border-l-2 border-border/50">
+                    <RadioGroup value={otpChannel} onValueChange={setOtpChannel} className="gap-2">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="email" id="otp-email" className="h-3.5 w-3.5" />
+                        <Label htmlFor="otp-email" className="text-sm font-normal text-muted-foreground">Email ({selectedUser?.email})</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="phone" id="otp-phone" className="h-3.5 w-3.5" />
+                        <Label htmlFor="otp-phone" className="text-sm font-normal text-muted-foreground">Phone ({selectedUser?.phone})</Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+                )}
+              </div>
+            </RadioGroup>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setResetModalOpen(false)}>Cancel</Button>
+            <Button type="submit" disabled>Submit</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

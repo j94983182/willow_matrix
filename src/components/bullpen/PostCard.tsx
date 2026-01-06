@@ -95,7 +95,9 @@ export function PostCard({ post }: PostCardProps) {
 
     // Get latest profile data for author
     const authorProfile = useMemo(() => getProfileData(post.authorId), [post.authorId]);
-    const displayAuthorName = authorProfile?.name || post.authorName;
+    const displayAuthorName = authorProfile?.firstName || authorProfile?.lastName
+        ? `${authorProfile.firstName} ${authorProfile.lastName}`.trim()
+        : post.authorName;
     const displayAuthorPhoto = authorProfile?.photoUrl || post.authorPhotoUrl;
 
     // Sync with prop changes

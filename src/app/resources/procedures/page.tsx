@@ -100,8 +100,35 @@ export default function ProceduresPage() {
     "principal-review-desk-trade-review-guidelines"
   ]);
 
-  const handleOpenExplorer = (teamName: string) => {
-    alert(`Opening file explorer for ${teamName}...`);
+  const handleOpenExplorer = async (teamName: string) => {
+    // Map team names to local folder paths
+    // For now, only "Advisor Services" is strictly defined by user, but we can add placeholders or logic for others.
+    const folderMap: Record<string, string> = {
+      "Advisor Services": "C:\\Users\\JoshuaBajorek\\Desktop\\Advisor Services",
+      "Principal Review Desk": "C:\\Users\\JoshuaBajorek\\Desktop\\Principal Review Desk",
+      "Compliance": "C:\\Users\\JoshuaBajorek\\Desktop\\Compliance",
+      "Direct Business": "C:\\Users\\JoshuaBajorek\\Desktop\\Direct Business",
+      "Alternative Investments": "C:\\Users\\JoshuaBajorek\\Desktop\\Alternative Investments",
+      "Asset Movement": "C:\\Users\\JoshuaBajorek\\Desktop\\Asset Movement",
+    };
+
+    const path = folderMap[teamName];
+    if (!path) {
+      console.warn(`No folder path defined for team: ${teamName}`);
+      return;
+    }
+
+    try {
+      await fetch("http://127.0.0.1:8000/open-folder", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ path }),
+      });
+    } catch (error) {
+      console.error("Failed to open folder:", error);
+    }
   };
 
   const toggleFavorite = (fileId: string) => {
@@ -192,8 +219,8 @@ export default function ProceduresPage() {
             }}
             title={`Open ${team.team} in File Explorer`}
           >
-            <FolderOpen className={cn("h-5 w-5 text-muted-foreground group-hover/header:text-primary transition-colors", isFavoritesCard && "text-primary")} />
-            <h3 className="font-semibold text-lg text-foreground tracking-tight group-hover/header:text-primary transition-colors">{team.team}</h3>
+            <FolderOpen className={cn("h-5 w-5 text-muted-foreground group-hover/header:text-foreground transition-colors")} />
+            <h3 className="font-semibold text-lg text-foreground tracking-tight group-hover/header:text-foreground transition-colors">{team.team}</h3>
           </button>
           <span className="text-xs font-medium text-muted-foreground bg-secondary/50 px-2.5 py-1 rounded-full">
             {team.files.length} {team.files.length === 1 ? 'doc' : 'docs'}

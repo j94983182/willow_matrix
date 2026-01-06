@@ -23,7 +23,11 @@ TOP_K_PAGES_PER_DOC = 2   # how many best pages per doc
 app = FastAPI()
 
 # Initialize storage client. It will use Application Default Credentials.
-storage_client = storage.Client()
+storage_client = None
+try:
+    storage_client = storage.Client()
+except Exception as e:
+    print(f"Warning: Could not enable GCS: {e}")
 
 # Allow local Next.js dev
 app.add_middleware(
@@ -43,12 +47,17 @@ class GenerateResponse(BaseModel):
     draft: str
     sources: List[Dict[str, str]]  # [{filename, page, snippet}]
 
+class OpenFolderRequest(BaseModel):
+    path: str
+
 # --- CORE LOGIC ---
 def extract_pdf_text_by_page(gcs_path: str) -> List[str]:
     """Downloads a PDF from GCS and extracts text from each page."""
     pages = []
     try:
         bucket_name, blob_name = gcs_path.replace("gs://", "").split("/", 1)
+        if not storage_client:
+             raise Exception("GCS client not initialized")
         bucket = storage_client.bucket(bucket_name)
         blob = bucket.blob(blob_name)
         
@@ -128,6 +137,15 @@ def build_draft(mode: str, question: str, hits: List[Dict], docs: List[Dict]) ->
 @app.get("/health")
 def health():
     return {"ok": True, "pdf_source": "GCS", "pdf_count": len(PDF_PATHS)}
+
+@app.post("/open-folder")
+def open_folder(req: OpenFolderRequest):
+    try:
+        # Windows-specific folder opening
+        os.startfile(req.path)
+        return {"status": "success", "message": f"Opened {req.path}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/generate", response_model=GenerateResponse)
 def generate(req: GenerateRequest):

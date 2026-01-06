@@ -154,7 +154,7 @@ const MARKET_INDICES = [
   { symbol: 'SPY', name: 'S&P 500' },
   { symbol: 'DIA', name: 'Dow Jones' },
   { symbol: 'QQQ', name: 'Nasdaq' },
-  { symbol: 'IYM', name: 'Russell 2000' }
+  { symbol: 'IWM', name: 'Russell 2000' }
 ];
 
 
@@ -185,7 +185,7 @@ function Card({
 
 /* ----------------------- Page ----------------------- */
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
   const fedRows = useMemo(() => FED_DATES_DUMMY, []);
 
   // State
@@ -463,7 +463,9 @@ export default function DashboardPage() {
 
       {/* Header Section */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-foreground">Dashboard Overview</h1>
+        <h1 className="text-2xl font-semibold text-foreground">
+          {userProfile?.firstName ? `Welcome ${userProfile.firstName}` : 'Dashboard Overview'}
+        </h1>
 
         {/* Market Status Component */}
         {marketStatusData && (
