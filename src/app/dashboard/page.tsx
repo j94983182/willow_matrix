@@ -200,6 +200,8 @@ export default function DashboardPage() {
   const [ipos, setIpos] = useState<IpoEvent[]>([]);
   const [usaSpending, setUsaSpending] = useState<UsaSpendingData | null>(null);
   const [isSpendingModalOpen, setIsSpendingModalOpen] = useState(false);
+  const [isNewsModalOpen, setIsNewsModalOpen] = useState(false);
+  const [isMoversModalOpen, setIsMoversModalOpen] = useState(false);
   const [selectedTicker, setSelectedTicker] = useState<string | null>(null);
   const [quoteData, setQuoteData] = useState<QuoteData | null>(null);
   const [loadingQuote, setLoadingQuote] = useState(false);
@@ -375,7 +377,7 @@ export default function DashboardPage() {
     return [...usaSpending.data].sort((a, b) => new Date(b.actionDate).getTime() - new Date(a.actionDate).getTime());
   }, [usaSpending]);
 
-  const previewSpendingData = useMemo(() => sortedSpendingData.slice(0, 5), [sortedSpendingData]);
+  const previewSpendingData = useMemo(() => sortedSpendingData.slice(0, 10), [sortedSpendingData]);
 
   // --- Macro Data Calculations ---
 
@@ -429,8 +431,8 @@ export default function DashboardPage() {
     <div className="rounded-xl border bg-card text-card-foreground shadow-sm">
       <div className="p-6 flex flex-row items-center justify-between">
         <div className="flex flex-col gap-1">
-          <span className="text-sm font-medium text-muted-foreground">{title}</span>
-          {subtext && <span className="text-xs text-muted-foreground opacity-50">{subtext}</span>}
+          <span className="text-base font-medium text-muted-foreground">{title}</span>
+          {subtext && <span className="text-sm text-muted-foreground opacity-50">{subtext}</span>}
         </div>
         <div className="text-right">
           <div className="text-2xl font-bold">{value}</div>
@@ -448,9 +450,9 @@ export default function DashboardPage() {
         onClick={() => handleMoverClick(mover.ticker)}
       >
         <div className="font-semibold text-sm text-left">{mover.ticker}</div>
-        <div className="text-right text-xs text-muted-foreground opacity-90">{parseInt(mover.volume).toLocaleString()}</div>
-        <div className="text-right text-sm font-medium">${parseFloat(mover.price).toFixed(2)}</div>
-        <div className={`text-right text-xs font-medium flex items-center justify-end ${isPositive ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500'}`}>
+        <div className="text-right text-sm text-muted-foreground opacity-90">{parseInt(mover.volume).toLocaleString()}</div>
+        <div className="text-right text-base font-medium">${parseFloat(mover.price).toFixed(2)}</div>
+        <div className={`text-right text-sm font-medium flex items-center justify-end ${isPositive ? 'text-emerald-400' : 'text-red-600 dark:text-red-500'}`}>
           {parseFloat(mover.change_percentage).toFixed(2)}%
         </div>
       </div>
@@ -555,15 +557,15 @@ export default function DashboardPage() {
             <div key={item.symbol} className="rounded-xl border bg-card text-card-foreground shadow-sm">
               <div className="p-6 flex flex-row items-center justify-between">
                 <div className="flex flex-col gap-1">
-                  <span className="text-sm font-medium text-muted-foreground">{item.name}</span>
-                  <span className="text-xs text-muted-foreground opacity-50 font-mono">{item.symbol}</span>
+                  <span className="text-base font-medium text-muted-foreground">{item.name}</span>
+                  <span className="text-sm text-muted-foreground opacity-50 font-mono">{item.symbol}</span>
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-bold">
                     {quote ? `$${quote.c.toFixed(2)}` : <div className="h-8 w-24 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />}
                   </div>
                   {quote ? (
-                    <div className={`text-xs font-medium mt-1 ${isPositive ? "text-green-600 dark:text-green-500" : "text-red-600 dark:text-red-500"}`}>
+                    <div className={`text-sm font-medium mt-1 ${isPositive ? "text-emerald-400" : "text-red-600 dark:text-red-500"}`}>
                       {isPositive ? "+" : ""}{quote.d.toFixed(2)} ({quote.dp.toFixed(2)}%)
                     </div>
                   ) : (
@@ -613,19 +615,19 @@ export default function DashboardPage() {
                 <TabsList className="bg-transparent p-0 gap-1 h-auto">
                   <TabsTrigger
                     value="gainers"
-                    className="h-6 rounded-md px-2 text-[10px] font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground data-[state=active]:font-bold bg-transparent data-[state=active]:bg-transparent transition-all"
+                    className="h-6 rounded-md px-2 text-xs font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground data-[state=active]:font-bold bg-transparent data-[state=active]:bg-transparent transition-all"
                   >
                     Gainers
                   </TabsTrigger>
                   <TabsTrigger
                     value="losers"
-                    className="h-6 rounded-md px-2 text-[10px] font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground data-[state=active]:font-bold bg-transparent data-[state=active]:bg-transparent transition-all"
+                    className="h-6 rounded-md px-2 text-xs font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground data-[state=active]:font-bold bg-transparent data-[state=active]:bg-transparent transition-all"
                   >
                     Losers
                   </TabsTrigger>
                   <TabsTrigger
                     value="active"
-                    className="h-6 rounded-md px-2 text-[10px] font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground data-[state=active]:font-bold bg-transparent data-[state=active]:bg-transparent transition-all"
+                    className="h-6 rounded-md px-2 text-xs font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground data-[state=active]:font-bold bg-transparent data-[state=active]:bg-transparent transition-all"
                   >
                     Active
                   </TabsTrigger>
@@ -651,17 +653,25 @@ export default function DashboardPage() {
                 {/* Scrollable Rows */}
                 <div className="overflow-y-auto pr-2">
                   <TabsContent value="gainers" className="mt-0 space-y-0">
-                    {marketMovers.top_gainers.slice(0, 13).map((m, i) => <MoverRow key={i} mover={m} type="gainer" />)}
+                    {marketMovers.top_gainers.slice(0, 11).map((m, i) => <MoverRow key={i} mover={m} type="gainer" />)}
                   </TabsContent>
                   <TabsContent value="losers" className="mt-0 space-y-0">
-                    {marketMovers.top_losers.slice(0, 13).map((m, i) => <MoverRow key={i} mover={m} type="loser" />)}
+                    {marketMovers.top_losers.slice(0, 11).map((m, i) => <MoverRow key={i} mover={m} type="loser" />)}
                   </TabsContent>
                   <TabsContent value="active" className="mt-0 space-y-0">
-                    {marketMovers.most_actively_traded.slice(0, 13).map((m, i) => <MoverRow key={i} mover={m} type="active" />)}
+                    {marketMovers.most_actively_traded.slice(0, 11).map((m, i) => <MoverRow key={i} mover={m} type="active" />)}
                   </TabsContent>
                 </div>
               </div>
             )}
+            <div className="border-t border-border mt-auto pt-2 text-center">
+              <button
+                className="text-xs font-medium text-muted-foreground hover:text-foreground w-full py-1"
+                onClick={() => setIsMoversModalOpen(true)}
+              >
+                See More
+              </button>
+            </div>
           </Card>
         </Tabs>
 
@@ -687,7 +697,7 @@ export default function DashboardPage() {
                     <TabsTrigger
                       key={sentiment}
                       value={sentiment}
-                      className="h-6 rounded-md px-2 text-[10px] font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground data-[state=active]:font-bold bg-transparent data-[state=active]:bg-transparent transition-all"
+                      className="h-6 rounded-md px-2 text-xs font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground data-[state=active]:font-bold bg-transparent data-[state=active]:bg-transparent transition-all"
                     >
                       {sentiment}
                     </TabsTrigger>
@@ -711,7 +721,7 @@ export default function DashboardPage() {
               news.slice(0, 6).map((n, i) => (
                 <div
                   key={i}
-                  className="group rounded-lg border border-border bg-background/50 p-3 hover:border-primary/20 transition-colors cursor-pointer"
+                  className="group rounded-lg border border-border bg-background dark:bg-background/50 p-3 hover:border-primary/20 transition-colors cursor-pointer"
                   onClick={() => window.open(n.url, '_blank')}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -728,10 +738,11 @@ export default function DashboardPage() {
                       {n.overall_sentiment_label && (
                         <Badge
                           variant="outline"
-                          className={`text-[9px] px-1.5 py-0 border-none 
-                                    ${n.overall_sentiment_label === 'Bullish' || n.overall_sentiment_label === 'Somewhat-Bullish' ? 'bg-green-500/10 text-green-500' :
+                          className={`text-xs px-1.5 py-0 border-none 
+                                    ${n.overall_sentiment_label === 'Bullish' || n.overall_sentiment_label === 'Somewhat-Bullish' ? 'bg-emerald-500/10 text-emerald-400' :
                               n.overall_sentiment_label === 'Bearish' || n.overall_sentiment_label === 'Somewhat-Bearish' ? 'bg-red-500/10 text-red-500' :
-                                'bg-slate-500/10 text-slate-500'}`}
+                                n.overall_sentiment_label === 'Neutral' ? 'bg-yellow-500/10 text-yellow-500' :
+                                  'bg-slate-500/10 text-slate-500'}`}
                         >
                           {n.overall_sentiment_label}
                         </Badge>
@@ -748,8 +759,79 @@ export default function DashboardPage() {
               ))
             )}
           </div>
+          {news.length > 6 && (
+            <div className="border-t border-border mt-3 pt-2 text-center">
+              <button
+                className="text-xs font-medium text-muted-foreground hover:text-foreground w-full py-1"
+                onClick={() => setIsNewsModalOpen(true)}
+              >
+                See More
+              </button>
+            </div>
+          )}
         </Card>
       </div>
+
+      {/* News Modal */}
+      {isNewsModalOpen && (
+        <Dialog open={isNewsModalOpen} onOpenChange={setIsNewsModalOpen}>
+          <DialogContent className="sm:max-w-2xl bg-card border-border text-card-foreground">
+            <DialogHeader>
+              <DialogTitle>Market News</DialogTitle>
+              <DialogDescription>
+                Latest market news and updates.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="max-h-[70vh] overflow-y-auto space-y-3 pr-2">
+              {news.length === 0 ? (
+                <div className="text-center text-muted-foreground py-8 text-sm">
+                  No news found.
+                </div>
+              ) : (
+                news.slice(0, 15).map((n, i) => (
+                  <div
+                    key={i}
+                    className="group rounded-lg border border-border bg-background dark:bg-background/50 p-3 hover:border-primary/20 transition-colors cursor-pointer"
+                    onClick={() => window.open(n.url, '_blank')}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="text-sm text-foreground leading-5 font-medium group-hover:text-primary transition-colors line-clamp-2">
+                        {n.title}
+                      </div>
+                      <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                        {timeAgo(n.time_published)}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="text-[11px] text-muted-foreground font-semibold">{n.source}</div>
+                        {n.overall_sentiment_label && (
+                          <Badge
+                            variant="outline"
+                            className={`text-xs px-1.5 py-0 border-none 
+                                      ${n.overall_sentiment_label === 'Bullish' || n.overall_sentiment_label === 'Somewhat-Bullish' ? 'bg-emerald-500/10 text-emerald-400' :
+                                n.overall_sentiment_label === 'Bearish' || n.overall_sentiment_label === 'Somewhat-Bearish' ? 'bg-red-500/10 text-red-500' :
+                                  n.overall_sentiment_label === 'Neutral' ? 'bg-yellow-500/10 text-yellow-500' :
+                                    'bg-slate-500/10 text-slate-500'}`}
+                          >
+                            {n.overall_sentiment_label}
+                          </Badge>
+                        )}
+                        {n.ticker_sentiment && n.ticker_sentiment.length > 0 && (
+                          <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                            {n.ticker_sentiment[0].ticker}
+                          </span>
+                        )}
+                      </div>
+                      <ExternalLink className="h-3 w-3 text-muted-foreground opacity-50" />
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
 
       {/* Bottom Row */}
       <div className="grid gap-6 lg:grid-cols-2">
@@ -779,7 +861,7 @@ export default function DashboardPage() {
                     const capitalizedStatus = ipo.status ? ipo.status.charAt(0).toUpperCase() + ipo.status.slice(1) : '';
                     return (
                       <tr key={i} className="hover:bg-accent/50 transition-colors">
-                        <td className="py-2.5 pl-2 text-foreground text-xs">{formatIpoDate(ipo.date)}</td>
+                        <td className="py-2.5 pl-2 text-foreground text-sm">{formatIpoDate(ipo.date)}</td>
                         <td className="py-2.5 pr-3">
                           <div
                             onClick={() => isPriced && handleTickerClick(ipo.symbol)}
@@ -791,14 +873,14 @@ export default function DashboardPage() {
                             {ipo.symbol || "—"}
                           </div>
                         </td>
-                        <td className="py-2.5 text-foreground/90 text-xs truncate max-w-[200px]" title={ipo.name}>
+                        <td className="py-2.5 text-foreground/90 text-sm truncate max-w-[200px]" title={ipo.name}>
                           {ipo.name}
                         </td>
-                        <td className="py-2.5 text-muted-foreground text-xs">{ipo.price || "TBD"}</td>
+                        <td className="py-2.5 text-foreground font-medium text-base">{ipo.price && ipo.price !== 'TBD' ? `$${ipo.price}` : "TBD"}</td>
                         <td className="py-2.5">
                           <Badge
                             variant="outline"
-                            className={`text-[10px] font-normal border-none px-2 py-0.5 ${ipo.status === 'priced' ? 'bg-emerald-500/10 text-emerald-500' :
+                            className={`text-xs font-normal border-none px-2 py-0.5 ${ipo.status === 'priced' ? 'bg-emerald-500/10 text-emerald-500' :
                               ipo.status === 'expected' ? 'bg-blue-500/10 text-blue-500' :
                                 ipo.status === 'withdrawn' ? 'bg-red-500/10 text-red-500' :
                                   'bg-muted text-muted-foreground'
@@ -854,7 +936,7 @@ export default function DashboardPage() {
               </tbody>
             </table>
           </div>
-          {sortedSpendingData.length > 5 && (
+          {sortedSpendingData.length > 10 && (
             <div className="border-t border-border mt-auto p-2 text-center">
               <button className="text-xs font-medium text-muted-foreground hover:text-foreground w-full py-1" onClick={() => setIsSpendingModalOpen(true)}>
                 See More
@@ -904,6 +986,47 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Market Movers Modal */}
+      {isMoversModalOpen && marketMovers && (
+        <Dialog open={isMoversModalOpen} onOpenChange={setIsMoversModalOpen}>
+          <DialogContent className="sm:max-w-2xl bg-card border-border text-card-foreground">
+            <DialogHeader>
+              <DialogTitle>Market Movers</DialogTitle>
+              <DialogDescription>
+                Top 20 Gainers, Losers, and Active Stocks
+              </DialogDescription>
+            </DialogHeader>
+            <Tabs defaultValue="gainers" className="w-full">
+              <TabsList className="grid w-full grid-cols-3 bg-muted/50">
+                <TabsTrigger value="gainers">Gainers</TabsTrigger>
+                <TabsTrigger value="losers">Losers</TabsTrigger>
+                <TabsTrigger value="active">Active</TabsTrigger>
+              </TabsList>
+
+              {/* Header Row for Modal */}
+              <div className="grid grid-cols-4 gap-2 px-2 py-2 text-[10px] font-semibold text-muted-foreground border-b border-border uppercase tracking-wider mt-4">
+                <div className="text-left">Ticker</div>
+                <div className="text-right">Volume</div>
+                <div className="text-right">Price</div>
+                <div className="text-right">Change</div>
+              </div>
+
+              <div className="max-h-[60vh] overflow-y-auto pr-2 mt-2">
+                <TabsContent value="gainers" className="mt-0 space-y-0">
+                  {marketMovers.top_gainers.slice(0, 20).map((m, i) => <MoverRow key={i} mover={m} type="gainer" />)}
+                </TabsContent>
+                <TabsContent value="losers" className="mt-0 space-y-0">
+                  {marketMovers.top_losers.slice(0, 20).map((m, i) => <MoverRow key={i} mover={m} type="loser" />)}
+                </TabsContent>
+                <TabsContent value="active" className="mt-0 space-y-0">
+                  {marketMovers.most_actively_traded.slice(0, 20).map((m, i) => <MoverRow key={i} mover={m} type="active" />)}
+                </TabsContent>
+              </div>
+            </Tabs>
+          </DialogContent>
+        </Dialog>
       )}
 
       {/* Treasury Yield Modal (Hidden until See More implementation restored later) */}

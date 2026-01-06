@@ -119,6 +119,7 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
       icon: Cloud
     },
   ],
+  'Calendar': [],
   'Analytics': [
     { name: 'Asset', icon: BarChart3, href: '/analytics/asset' },
     { name: 'Client', icon: Users, href: '/analytics/client' },
@@ -137,7 +138,7 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
   ],
   'Standalone': [
     { name: 'Dashboard', icon: LayoutGrid, href: '/dashboard' },
-    { name: 'AI Insights', icon: Bot, href: '/ai-insights' },
+
     { name: 'Alerts', icon: Bell, href: '/alerts' },
     { name: 'Ticket', icon: KanbanSquare, href: '/ticket' },
     { name: 'The Bullpen', icon: Megaphone, href: '/bullpen' },

@@ -4,8 +4,7 @@
 import * as React from "react";
 import { PlaceholderCard } from '@/components/dashboard/placeholder-card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { AlertOctagon, Repeat as RepeatIcon, UserX, Activity, Filter, CalendarDays, ShieldAlert } from 'lucide-react';
+import { Repeat as RepeatIcon, UserX, Activity, Filter, CalendarDays, ShieldAlert } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 
@@ -26,19 +25,21 @@ const summaryCardsData = [
   { title: "Trade Frequency Anomalies", value: "5", icon: Activity, iconClassName: "text-[hsl(var(--chart-2))]" },
 ];
 
-const getFlagBadgeClassName = (flag: FlaggedActivity["complianceFlag"]): string => {
-    const baseClasses = "text-white font-bold border-transparent whitespace-nowrap";
-    switch (flag) {
-      case "Excessive Trading":
-        return `${baseClasses} bg-red-600 animate-glow-trading`;
-      case "Trade Frequency Anomaly":
-        return `${baseClasses} bg-[#A259F7] animate-glow-anomaly`;
-      case "No Activity":
-        return `${baseClasses} bg-green-500 animate-glow-activity`;
-      default:
-        return "bg-slate-500/20 border-slate-500/50 text-slate-400";
-    }
-  };
+const getFlagStyle = (flag: FlaggedActivity["complianceFlag"]): string => {
+  switch (flag) {
+    case "Excessive Trading":
+      // Red - Matches "Vendor"
+      return "border-red-200 bg-red-100 text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400";
+    case "Trade Frequency Anomaly":
+      // Purple - Matches "Referral"
+      return "border-purple-200 bg-purple-100 text-purple-700 dark:border-purple-500/20 dark:bg-purple-500/10 dark:text-purple-400";
+    case "No Activity":
+      // Green/Emerald - Matches "VIP"
+      return "border-emerald-200 bg-emerald-100 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400";
+    default:
+      return "border-zinc-200 bg-zinc-100 text-zinc-600 dark:border-white/10 dark:bg-zinc-800 dark:text-zinc-400";
+  }
+};
 
 
 export default function ComplianceMatrixPage() {
@@ -70,10 +71,10 @@ export default function ComplianceMatrixPage() {
       { id: "fa11", accountType: "Managed", tradesLast30Days: 0, daysSinceLastTrade: 95, complianceFlag: "No Activity", aiSuggestion: "Extended period of no activity in a balanced portfolio. Initiate client contact for review." },
       { id: "fa12", accountType: "Managed", tradesLast30Days: 7, daysSinceLastTrade: 8, complianceFlag: "Trade Frequency Anomaly", aiSuggestion: "Portfolio includes non-income generating, high-volatility crypto assets. Re-evaluate suitability for income objective." }
     ];
-    
+
     const dataWithAccountNumbers = initialData.map(item => ({
-        ...item,
-        accountNumber: item.accountType === "Managed" ? `XYZ${generateUniqueSuffix()}` : `ABC${generateUniqueSuffix()}`
+      ...item,
+      accountNumber: item.accountType === "Managed" ? `XYZ${generateUniqueSuffix()}` : `ABC${generateUniqueSuffix()}`
     }));
 
     setFlaggedActivityData(dataWithAccountNumbers);
@@ -100,33 +101,33 @@ export default function ComplianceMatrixPage() {
 
       <PlaceholderCard title="Flagged Activity">
         <div className="flex flex-wrap gap-4 mb-4 items-center">
-            <Select defaultValue="all_flags">
-                <SelectTrigger className="w-full sm:w-auto bg-card border-none text-foreground shadow-white-glow-soft hover:shadow-white-glow-hover transition-shadow duration-200 ease-out">
-                <SelectValue placeholder="Filter by Flag Type" />
-                </SelectTrigger>
-                <SelectContent>
-                <SelectItem value="all_flags">All Flags</SelectItem>
-                <SelectItem value="excessive_trading">Excessive Trading</SelectItem>
-                <SelectItem value="no_activity">No Activity</SelectItem>
-                <SelectItem value="trade_frequency">Trade Frequency Anomaly</SelectItem>
-                </SelectContent>
-            </Select>
-             <Select defaultValue="all_accounts">
-                <SelectTrigger className="w-full sm:w-auto bg-card border-none text-foreground shadow-white-glow-soft hover:shadow-white-glow-hover transition-shadow duration-200 ease-out">
-                <SelectValue placeholder="Filter by Account Type" />
-                </SelectTrigger>
-                <SelectContent>
-                <SelectItem value="all_accounts">All Account Types</SelectItem>
-                <SelectItem value="managed">Managed</SelectItem>
-                <SelectItem value="non_managed">Non-Managed</SelectItem>
-                </SelectContent>
-            </Select>
-            <Button variant="outline" className="w-full sm:w-auto">
-                <CalendarDays className="mr-2 h-4 w-4" /> Date Range
-            </Button>
-             <Button variant="outline" className="w-full sm:w-auto">
-                <Filter className="mr-2 h-4 w-4" /> More Filters
-            </Button>
+          <Select defaultValue="all_flags">
+            <SelectTrigger className="w-full sm:w-auto bg-card border-none text-foreground shadow-white-glow-soft hover:shadow-white-glow-hover transition-shadow duration-200 ease-out">
+              <SelectValue placeholder="Filter by Flag Type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all_flags">All Flags</SelectItem>
+              <SelectItem value="excessive_trading">Excessive Trading</SelectItem>
+              <SelectItem value="no_activity">No Activity</SelectItem>
+              <SelectItem value="trade_frequency">Trade Frequency Anomaly</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select defaultValue="all_accounts">
+            <SelectTrigger className="w-full sm:w-auto bg-card border-none text-foreground shadow-white-glow-soft hover:shadow-white-glow-hover transition-shadow duration-200 ease-out">
+              <SelectValue placeholder="Filter by Account Type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all_accounts">All Account Types</SelectItem>
+              <SelectItem value="managed">Managed</SelectItem>
+              <SelectItem value="non_managed">Non-Managed</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button variant="outline" className="w-full sm:w-auto">
+            <CalendarDays className="mr-2 h-4 w-4" /> Date Range
+          </Button>
+          <Button variant="outline" className="w-full sm:w-auto">
+            <Filter className="mr-2 h-4 w-4" /> More Filters
+          </Button>
         </div>
         <Table>
           <TableHeader>
@@ -147,9 +148,9 @@ export default function ComplianceMatrixPage() {
                 <TableCell className="text-right">{activity.tradesLast30Days}</TableCell>
                 <TableCell className="text-right">{activity.daysSinceLastTrade === null ? "N/A" : activity.daysSinceLastTrade}</TableCell>
                 <TableCell>
-                  <Badge className={getFlagBadgeClassName(activity.complianceFlag)}>
+                  <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${getFlagStyle(activity.complianceFlag)}`}>
                     {activity.complianceFlag}
-                  </Badge>
+                  </span>
                 </TableCell>
                 <TableCell className="text-xs text-muted-foreground">{activity.aiSuggestion}</TableCell>
               </TableRow>

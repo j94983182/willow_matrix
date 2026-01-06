@@ -24,7 +24,7 @@ const fmt = new Intl.NumberFormat("en-US", {
 });
 const short = (n: number) =>
   n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(1)}M` :
-  n >= 1_000 ? `$${(n / 1_000).toFixed(0)}K` : fmt.format(n);
+    n >= 1_000 ? `$${(n / 1_000).toFixed(0)}K` : fmt.format(n);
 
 // --- Sample data (swap with real series later) ---
 const DATA_1M: Point[] = [
@@ -69,7 +69,7 @@ export default function InflowOutflowCard() {
   const OUTFLOW_COLOR = "hsl(var(--chart-5))";
 
   return (
-    <Card className="h-full">
+    <Card className="flex flex-col h-full">
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <CardTitle>Inflow v. Outflow</CardTitle>
         <Tabs value={range} onValueChange={(v) => setRange(v as any)} className="w-auto">
@@ -81,8 +81,8 @@ export default function InflowOutflowCard() {
         </Tabs>
       </CardHeader>
 
-      <CardContent className="space-y-4">
-        <div className="h-64 w-full">
+      <CardContent className="flex flex-col flex-1 space-y-4 pb-2">
+        <div className="flex-1 w-full min-h-[250px]">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
               {/* defs: gradient fills */}
@@ -118,10 +118,10 @@ export default function InflowOutflowCard() {
                 cursor={{ stroke: AXIS_LINE }}
                 formatter={(v: number) => fmt.format(v)}
                 labelStyle={{ color: "hsl(var(--foreground))" }}
-                contentStyle={{ 
-                    background: "hsl(var(--background))", 
-                    border: "1px solid hsl(var(--border))",
-                    borderRadius: "var(--radius)"
+                contentStyle={{
+                  background: "hsl(var(--background))",
+                  border: "1px solid hsl(var(--border))",
+                  borderRadius: "var(--radius)"
                 }}
               />
               <Legend wrapperStyle={{ color: AXIS_TICK }} />
@@ -167,24 +167,24 @@ export default function InflowOutflowCard() {
 
         {/* Totals row (unchanged) */}
         <div className="grid grid-cols-3 gap-3">
-          <Card className="bg-transparent border-border/50">
+          <Card className="bg-black border-none">
             <CardContent className="py-3">
               <div className="text-xs text-muted-foreground">Total Inflows</div>
               <div className="text-lg font-semibold">{fmt.format(t.totalIn)}</div>
             </CardContent>
           </Card>
-          <Card className="bg-transparent border-border/50">
+          <Card className="bg-black border-none">
+            <CardContent className="py-3">
+              <div className="text-xs text-muted-foreground">Total Outflows</div>
+              <div className="text-lg font-semibold">{fmt.format(t.totalOut)}</div>
+            </CardContent>
+          </Card>
+          <Card className="bg-black border-none">
             <CardContent className="py-3">
               <div className="text-xs text-muted-foreground">Net Flow</div>
               <div className="text-foreground text-lg font-semibold">
                 {fmt.format(t.net)}
               </div>
-            </CardContent>
-          </Card>
-          <Card className="bg-transparent border-border/50">
-            <CardContent className="py-3">
-              <div className="text-xs text-muted-foreground">Total Outflows</div>
-              <div className="text-lg font-semibold">{fmt.format(t.totalOut)}</div>
             </CardContent>
           </Card>
         </div>

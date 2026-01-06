@@ -19,7 +19,7 @@ import {
   CalendarDays,
   LayoutGrid,
   Bell,
-  Robot,
+
   FileText,
   Globe,
   Bot,
@@ -40,7 +40,7 @@ const resourceItems: NavItem[] = navigationData['Resources'];
 
 // Standalone items
 const dashboardItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Dashboard')!;
-const insightsItem: NavItem = navigationData['Standalone'].find(item => item.name === 'AI Insights')!;
+
 const alertsItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Alerts')!;
 const ticketItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Ticket')!;
 const bullpenItem: NavItem = navigationData['Standalone'].find(item => item.name === 'The Bullpen')!;
@@ -83,20 +83,20 @@ export default function Sidebar({
   const isMail = useMemo(() => pathname?.startsWith("/mail") || pathname === "/calendar", [pathname]);
 
   const isAnalytics = useMemo(() => [
-    "/analytics/asset", "/analytics/client", "/analytics/financial", 
+    "/analytics/asset", "/analytics/client", "/analytics/financial",
     "/analytics/conversion", "/analytics/compliance", "/analytics/contribution"
   ].some(p => pathname.startsWith(p)), [pathname]);
-  
+
   const isResources = useMemo(() => pathname?.startsWith("/resources"), [pathname]);
-  
+
   const isDashboard = useMemo(() => pathname === "/dashboard", [pathname]);
-  const isInsights = useMemo(() => pathname === "/ai-insights", [pathname]);
+
   const isAlerts = useMemo(() => pathname === "/alerts", [pathname]);
   const isTicket = useMemo(() => pathname === "/ticket", [pathname]);
   const isBullpen = useMemo(() => pathname === "/bullpen", [pathname]);
   const isWallStreet = useMemo(() => pathname === "/wall-street", [pathname]);
-  const isSettings  = useMemo(() => pathname === "/settings", [pathname]);
-  
+  const isSettings = useMemo(() => pathname === "/settings", [pathname]);
+
 
   const [openReports, setOpenReports] = useState(isReports);
   const [openCRM, setOpenCRM] = useState(isCRM);
@@ -145,37 +145,38 @@ export default function Sidebar({
         setOpen(!open);
       }
     };
-    
+
     // Determine if the header should act as a link or a button
     const HeaderComponent = href && !items.length ? Link : 'button';
     const headerProps: any = href && !items.length ? { href } : { onClick: onHeaderClick };
-    
-    return (
-    <div className="mb-1">
-       <HeaderComponent
-        {...headerProps}
-        aria-expanded={items.length > 0 ? open : undefined}
-        className={`flex w-full items-center rounded-xl py-2 text-left font-medium text-muted-foreground
-         hover:bg-accent hover:text-accent-foreground ${collapsed ? 'px-0 justify-center' : 'px-3 justify-between'}`}
-       >
-        <span className="flex items-center gap-3">
-          <Icon className={cn("h-5 w-5 shrink-0", iconClassName)} />
-          {!collapsed && title}
-        </span>
 
-        {!collapsed && items.length > 0 && (open ? <ChevronUp className="h-4 w-4 shrink-0"/> : <ChevronDown className="h-4 w-4 shrink-0"/>)}
-      </HeaderComponent>
-      {items.length > 0 && (
-        <div className={`overflow-hidden transition-[max-height] duration-200 ease-in-out ${open && !collapsed ? "max-h-[500px]" : "max-h-0"}`}>
-          <div className="mt-1 space-y-1 pl-2 pr-1">
-            {items.map((it) => (
-              <Row key={it.href} item={it} active={pathname === it.href} hiddenLabel={!!collapsed} />
-            ))}
+    return (
+      <div className="mb-1">
+        <HeaderComponent
+          {...headerProps}
+          aria-expanded={items.length > 0 ? open : undefined}
+          className={`flex w-full items-center rounded-xl py-2 text-left font-medium text-muted-foreground
+         hover:bg-accent hover:text-accent-foreground ${collapsed ? 'px-0 justify-center' : 'px-3 justify-between'}`}
+        >
+          <span className="flex items-center gap-3">
+            <Icon className={cn("h-5 w-5 shrink-0", iconClassName)} />
+            {!collapsed && title}
+          </span>
+
+          {!collapsed && items.length > 0 && (open ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />)}
+        </HeaderComponent>
+        {items.length > 0 && (
+          <div className={`overflow-hidden transition-[max-height] duration-200 ease-in-out ${open && !collapsed ? "max-h-[500px]" : "max-h-0"}`}>
+            <div className="mt-1 space-y-1 pl-2 pr-1">
+              {items.map((it) => (
+                <Row key={it.href} item={it} active={pathname === it.href} hiddenLabel={!!collapsed} />
+              ))}
+            </div>
           </div>
-        </div>
-      )}
-    </div>
-  )};
+        )}
+      </div>
+    )
+  };
 
   const StandaloneItem = ({ item, isActive, iconClassName }: { item: NavItem, isActive: boolean, iconClassName?: string }) => {
     if (!item || !item.icon) return null; // Safety check
@@ -192,7 +193,7 @@ export default function Sidebar({
             {!collapsed && item.name}
           </span>
         </Link>
-    </div>
+      </div>
     )
   };
 
@@ -201,36 +202,24 @@ export default function Sidebar({
     <div className="flex h-full w-full flex-col p-3 pt-2">
       {/* sections */}
       <div className="h-[calc(100%-60px)] overflow-y-auto">
-        
+
         <StandaloneItem item={dashboardItem} isActive={isDashboard} iconClassName="text-emerald-500" />
-        
+
         <Section keyName="mail" title="Mail" icon={Mail} open={openMail} setOpen={setOpenMail} items={mailItems} iconClassName="text-[hsl(var(--icon-color-1))]" />
-        
-        <Section keyName="analytics" title="Analytics" icon={BarChart3}  open={openAnalytics} setOpen={setOpenAnalytics} items={analyticsItems} iconClassName="text-[hsl(var(--icon-color-2))]"/>
-        
-        <Section 
-          keyName="resources" 
-          title="Resources" 
-          icon={BookOpenText} 
-          open={openResources} 
-          setOpen={setOpenResources} 
-          items={resourceItems} 
+
+        <Section keyName="analytics" title="Analytics" icon={BarChart3} open={openAnalytics} setOpen={setOpenAnalytics} items={analyticsItems} iconClassName="text-[hsl(var(--icon-color-2))]" />
+
+        <Section
+          keyName="resources"
+          title="Resources"
+          icon={BookOpenText}
+          open={openResources}
+          setOpen={setOpenResources}
+          items={resourceItems}
           iconClassName="text-yellow-500"
         />
-        
-        <div className="mb-1">
-          <Link
-            href={insightsItem.href}
-            title={insightsItem.name}
-            data-active={isInsights}
-            className={`flex w-full items-center rounded-xl py-2 text-left font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground ${isInsights ? 'bg-accent text-accent-foreground' : ''} ${collapsed ? 'justify-center px-0' : 'px-3'}`}
-          >
-            <span className="flex items-center gap-3">
-              <Bot className="h-5 w-5 shrink-0 text-green-400" />
-              {!collapsed && insightsItem.name}
-            </span>
-          </Link>
-        </div>
+
+
 
         <Section keyName="crm" title="CRM" icon={Users} open={openCRM} setOpen={setOpenCRM} items={crmItems} href="/CRM" iconClassName="text-teal-400" />
 

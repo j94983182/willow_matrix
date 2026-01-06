@@ -3,21 +3,15 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { FileText, FileSpreadsheet, File, Search, FolderOpen, Star, MoreVertical } from "lucide-react";
+import { FileText, FileSpreadsheet, File, Search, FolderOpen, Star, MoreVertical, LifeBuoy, AlertCircle, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 // Helper to generate IDs
 const slugify = (str: string) => str.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
+// General Support category removed and moved to sidebar
 const documentCategoriesRaw = [
-    {
-        category: "General Support",
-        files: [
-            { name: "Request a Missing Resource", type: "form", date: "2024-03-01" },
-            { name: "Report a Broken Link", type: "form", date: "2024-03-01" },
-        ],
-    },
     {
         category: "Discretionary Forms",
         files: [
@@ -236,6 +230,45 @@ export default function DocumentsPage() {
 
                 {/* Sidebar */}
                 <div className="xl:col-span-1 space-y-6">
+                    {/* Support Card - MOVED HERE */}
+                    <Card className="group hover:shadow-md transition-all duration-200 border-border/60">
+                        <div className="p-6 space-y-4">
+                            <div className="flex items-center gap-2">
+                                <LifeBuoy className="h-5 w-5 text-muted-foreground" />
+                                <h3 className="font-semibold text-lg text-foreground tracking-tight">Support</h3>
+                            </div>
+                            <div className="space-y-3 pt-2">
+                                <Button
+                                    variant="outline"
+                                    className="w-full justify-start gap-3 h-auto py-3 border-dashed hover:border-solid hover:bg-background hover:text-primary transition-all group/btn"
+                                    onClick={() => alert("Requesting missing resource...")}
+                                >
+                                    <div className="p-1.5 rounded-full bg-secondary/80 group-hover/btn:bg-primary/10 transition-colors">
+                                        <HelpCircle className="h-4 w-4 text-muted-foreground group-hover/btn:text-primary" />
+                                    </div>
+                                    <div className="flex flex-col items-start text-sm">
+                                        <span className="font-medium text-foreground">Request Resource</span>
+                                        <span className="text-xs text-muted-foreground font-normal">Don't see what you need?</span>
+                                    </div>
+                                </Button>
+
+                                <Button
+                                    variant="outline"
+                                    className="w-full justify-start gap-3 h-auto py-3 border-dashed hover:border-solid hover:bg-background hover:text-destructive transition-all group/btn"
+                                    onClick={() => alert("Reporting broken link...")}
+                                >
+                                    <div className="p-1.5 rounded-full bg-secondary/80 group-hover/btn:bg-destructive/10 transition-colors">
+                                        <AlertCircle className="h-4 w-4 text-muted-foreground group-hover/btn:text-destructive" />
+                                    </div>
+                                    <div className="flex flex-col items-start text-sm">
+                                        <span className="font-medium text-foreground">Report Broken Link</span>
+                                        <span className="text-xs text-muted-foreground font-normal">Let us know about issues</span>
+                                    </div>
+                                </Button>
+                            </div>
+                        </div>
+                    </Card>
+
                     {/* Favorites Card */}
                     {favoriteFiles.length > 0 && (
                         <Card className="group hover:shadow-md transition-all duration-200 border-border/60">
