@@ -1,5 +1,6 @@
 import { Team } from "@/types/ticket";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
 interface TeamSelectorProps {
     value?: Team;
@@ -23,7 +24,7 @@ export function TeamSelector({ value, onChange, exclude = [], className }: TeamS
 
     return (
         <Select value={value} onValueChange={(val) => onChange(val as Team)}>
-            <SelectTrigger className={className}>
+            <SelectTrigger className={cn("w-full text-foreground bg-background border-input", className)}>
                 <SelectValue placeholder="Select Destination Team" />
             </SelectTrigger>
             <SelectContent>

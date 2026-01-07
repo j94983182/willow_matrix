@@ -1,4 +1,5 @@
 import { Ticket } from "@/types/ticket";
+import { useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -11,13 +12,40 @@ interface TicketListProps {
 }
 
 export function TicketList({ tickets, selectedTicketId, onSelectTicket, title }: TicketListProps) {
+    const [priorityFilter, setPriorityFilter] = useState<'All' | 'Low' | 'Medium' | 'High'>('All');
+
+    const filteredTickets = tickets.filter(t => {
+        if (priorityFilter === 'All') return true;
+        return t.priority === priorityFilter;
+    });
+
+
     return (
         <div className="h-full flex flex-col">
-            <div className="p-4">
+            <div className="p-4 flex items-center justify-between">
                 <h3 className="font-semibold text-lg">{title} <span className="text-muted-foreground text-sm ml-2">({tickets.length})</span></h3>
+                <div className="flex gap-1">
+                    {(['All', 'Low', 'Medium', 'High'] as const).map((p) => (
+                        <button
+                            key={p}
+                            onClick={(e) => { e.stopPropagation(); setPriorityFilter(current => current === p ? 'All' : p); }}
+                            className={cn(
+                                "text-[10px] px-2 py-0.5 rounded-full border transition-colors",
+                                priorityFilter === p
+                                    ? p === 'High' ? "bg-red-500 text-white border-red-500"
+                                        : p === 'Medium' ? "bg-yellow-500 text-white border-yellow-500"
+                                            : p === 'Low' ? "bg-green-500 text-white border-green-500"
+                                                : "bg-primary text-primary-foreground border-primary font-medium" // Style for All
+                                    : "bg-transparent text-muted-foreground border-border hover:bg-accent"
+                            )}
+                        >
+                            {p}
+                        </button>
+                    ))}
+                </div>
             </div>
             <div className="flex-1 overflow-y-auto p-2 space-y-2">
-                {tickets.map((ticket) => (
+                {filteredTickets.map((ticket) => (
                     <div
                         key={ticket.id}
                         onClick={() => onSelectTicket(ticket)}
@@ -50,12 +78,22 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title }:
                             ) : (
                                 <Badge variant="outline" className="text-[10px] h-5 px-1">{ticket.status}</Badge>
                             )}
+
+                            {/* Priority Badge */}
+                            <Badge variant="secondary" className={cn(
+                                "text-[10px] h-5 px-1",
+                                ticket.priority === 'High' && "bg-red-500/10 text-red-500 hover:bg-red-500/20",
+                                ticket.priority === 'Medium' && "bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20",
+                                ticket.priority === 'Low' && "bg-green-500/10 text-green-500 hover:bg-green-500/20"
+                            )}>
+                                {ticket.priority}
+                            </Badge>
                         </div>
                     </div>
                 ))}
-                {tickets.length === 0 && (
+                {filteredTickets.length === 0 && (
                     <div className="p-4 text-center text-muted-foreground text-sm">
-                        No tickets in this queue.
+                        No tickets match filter.
                     </div>
                 )}
             </div>

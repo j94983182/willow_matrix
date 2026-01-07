@@ -13,7 +13,7 @@ export interface Ticket {
     title: string;
     clientName: string;
     accountNumber?: string;
-    status: "Open" | "Closed" | "Pending" | "Resolved";
+    status: "Open" | "Closed" | "Pending" | "Completed";
     assignedTeam: Team;
     attachments?: string[]; // URLs or file names
 

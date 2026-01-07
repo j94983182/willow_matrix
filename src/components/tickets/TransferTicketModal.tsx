@@ -32,7 +32,7 @@ export function TransferTicketModal({ ticket, isOpen, onClose, onTransfer }: Tra
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2">
+                    <DialogTitle className="flex items-center gap-2 text-foreground">
                         <ArrowRightLeft className="h-5 w-5" />
                         Reassign Ticket
                     </DialogTitle>
@@ -42,7 +42,7 @@ export function TransferTicketModal({ ticket, isOpen, onClose, onTransfer }: Tra
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="team">Select Destination Team</Label>
+                        <Label htmlFor="team" className="text-foreground font-medium">Select Destination Team</Label>
                         <TeamSelector
                             value={selectedTeam}
                             onChange={setSelectedTeam}
@@ -50,13 +50,18 @@ export function TransferTicketModal({ ticket, isOpen, onClose, onTransfer }: Tra
                         />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="reason">Reason for Reassignment</Label>
+                        <Label htmlFor="reason" className="text-foreground font-medium">Reason for Reassignment</Label>
                         <Textarea
                             id="reason"
                             placeholder="e.g., Wire amount over $500k, requires Principal Review"
                             value={reason}
+                            maxLength={100}
+                            className="resize-none h-24"
                             onChange={(e) => setReason(e.target.value)}
                         />
+                        <div className="text-xs text-muted-foreground text-right relative -top-1">
+                            {reason.length}/100
+                        </div>
                     </div>
                 </div>
                 <DialogFooter>

@@ -80,6 +80,7 @@ const MOCK_TICKETS: Ticket[] = [
         clientName: "Tyler Durden",
         status: "Pending",
         assignedTeam: "Direct Business",
+        priority: "Low",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString(),
         transferHistory: [],
     },
@@ -89,6 +90,7 @@ const MOCK_TICKETS: Ticket[] = [
         clientName: "Chloe Walsh",
         status: "Pending",
         assignedTeam: "Principal Review Desk",
+        priority: "Medium",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
         transferHistory: [],
     },
@@ -98,6 +100,7 @@ const MOCK_TICKETS: Ticket[] = [
         clientName: "Raymond K. Hessel",
         status: "Pending",
         assignedTeam: "Asset Movement",
+        priority: "High",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString(),
         transferHistory: [],
     },
@@ -107,6 +110,7 @@ const MOCK_TICKETS: Ticket[] = [
         clientName: "Angel Face",
         status: "Pending",
         assignedTeam: "Compliance",
+        priority: "High",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 1).toISOString(),
         transferHistory: [],
     },
@@ -124,7 +128,7 @@ const MOCK_TICKETS: Ticket[] = [
         id: "11",
         title: "Resolved Inquiry",
         clientName: "Rupert",
-        status: "Resolved",
+        status: "Completed",
         assignedTeam: "Operations",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 50).toISOString(),
         transferHistory: [],
@@ -147,7 +151,7 @@ export default function TicketingPage() {
     const watchList = tickets.filter(t => t.assignedTeam !== "Operations");
 
     const pendingTickets = tickets.filter(t => t.status === "Pending");
-    const resolvedTickets = tickets.filter(t => t.status === "Resolved");
+    const completedTickets = tickets.filter(t => t.status === "Completed");
     const closedTickets = tickets.filter(t => t.status === "Closed");
 
     // Aggregate all activities
@@ -305,8 +309,8 @@ export default function TicketingPage() {
                                     <DropdownMenuItem onClick={() => setActiveTab("pending")}>
                                         Pending
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => setActiveTab("resolved")}>
-                                        Resolved
+                                    <DropdownMenuItem onClick={() => setActiveTab("completed")}>
+                                        Completed
                                     </DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => setActiveTab("closed")}>
                                         Closed
@@ -340,12 +344,12 @@ export default function TicketingPage() {
                             title="Pending"
                         />
                     </TabsContent>
-                    <TabsContent value="resolved" className="flex-1 overflow-hidden m-0">
+                    <TabsContent value="completed" className="flex-1 overflow-hidden m-0">
                         <TicketList
-                            tickets={resolvedTickets}
+                            tickets={completedTickets}
                             selectedTicketId={selectedTicketId}
                             onSelectTicket={(t) => setSelectedTicketId(t.id)}
-                            title="Resolved"
+                            title="Completed"
                         />
                     </TabsContent>
                     <TabsContent value="closed" className="flex-1 overflow-hidden m-0">

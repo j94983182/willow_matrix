@@ -21,7 +21,7 @@ interface TicketDetailPanelProps {
 export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, onUnassign, onAddActivity }: TicketDetailPanelProps) {
     const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const [replyMode, setReplyMode] = useState<'internal' | 'client' | 'activity'>('internal');
+    const [replyMode, setReplyMode] = useState<'internal' | 'client' | 'activity'>('client');
     const [message, setMessage] = useState("");
 
     const handleSend = () => {
@@ -49,7 +49,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
 
     const filteredLog = ticket.activityLog?.filter(item => {
         if (replyMode === 'client') return item.type === 'reply';
-        if (replyMode === 'internal') return item.type === 'note' || item.type === 'transfer' || item.type === 'status_change';
+        if (replyMode === 'internal') return item.type === 'note';
         return true; // activity mode shows all
     });
 
@@ -59,7 +59,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
             <div className="flex items-center justify-between p-6">
                 <div>
                     <div className="flex items-center gap-2 mb-1">
-                        <span className="text-sm font-mono text-muted-foreground/70">{ticket.id}</span>
+                        <span className="text-lg font-mono font-semibold text-muted-foreground/70">{ticket.id}</span>
                     </div>
                     <h2 className="text-xl font-bold">{ticket.title}</h2>
                     <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
@@ -137,10 +137,12 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
 
                     {/* Activity Feed */}
                     <div>
-                        <h3 className="mb-4 text-sm font-semibold text-muted-foreground">Activity Log</h3>
+                        <h3 className="mb-4 text-sm font-semibold text-muted-foreground">
+                            {replyMode === 'activity' ? 'Activity Log' : replyMode === 'client' ? 'Conversation' : 'Internal Notes'}
+                        </h3>
                         <div className="space-y-4">
                             {filteredLog?.length === 0 && (
-                                <p className="text-sm text-muted-foreground italic">No activity to display.</p>
+                                <p className="text-sm text-muted-foreground italic">No messages to display.</p>
                             )}
                             {filteredLog?.map((bg) => (
                                 <div key={bg.id} className="flex flex-col gap-1 text-sm">
@@ -149,7 +151,11 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
                                         <span className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(bg.timestamp), { addSuffix: true })}</span>
                                     </div>
                                     <p className={`${bg.type === 'transfer' ? 'text-blue-400 italic' : ''}`}>
-                                        {bg.message}
+                                        {replyMode === 'activity' ? (
+                                            bg.type === 'reply' ? "Responded to client" :
+                                                bg.type === 'note' ? "Internal note added" :
+                                                    bg.message
+                                        ) : bg.message}
                                     </p>
                                 </div>
                             ))}
@@ -166,16 +172,16 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
             <div className="border-t border-white/10 p-4">
                 <div className="flex gap-4 mb-2">
                     <button
-                        onClick={() => setReplyMode('internal')}
-                        className={`text-sm transition-colors ${replyMode === 'internal' ? 'text-foreground font-bold' : 'text-muted-foreground font-medium hover:text-foreground'}`}
-                    >
-                        Add internal note
-                    </button>
-                    <button
                         onClick={() => setReplyMode('client')}
                         className={`text-sm transition-colors ${replyMode === 'client' ? 'text-foreground font-bold' : 'text-muted-foreground font-medium hover:text-foreground'}`}
                     >
                         Reply to client
+                    </button>
+                    <button
+                        onClick={() => setReplyMode('internal')}
+                        className={`text-sm transition-colors ${replyMode === 'internal' ? 'text-foreground font-bold' : 'text-muted-foreground font-medium hover:text-foreground'}`}
+                    >
+                        Add internal note
                     </button>
                     <button
                         onClick={() => setReplyMode('activity')}
