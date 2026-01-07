@@ -1,87 +1,92 @@
-
 // components/chrome/FullscreenToggle.tsx
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "../ui/button";
 
-declare global {
-  interface Document {
-    webkitExitFullscreen?: () => Promise<void> | void;
-    webkitFullscreenElement?: Element | null;
-  }
-  interface HTMLElement {
-    webkitRequestFullscreen?: () => Promise<void> | void;
-  }
-}
-
-export default function FullscreenToggle({
-  className,
-  onEnter,
-  onExit,
-}: {
-  className?: string;
-  onEnter?: () => void;
-  onExit?: () => void;
-}) {
+export default function FullscreenToggle() {
   const [isFs, setIsFs] = useState(false);
-  const [isSupported, setIsSupported] = useState(true);
-
-  const inFullscreen = () =>
-    !!(document.fullscreenElement || document.webkitFullscreenElement);
-
-  const enter = useCallback(async () => {
-    const root = document.documentElement as HTMLElement;
-    try {
-      if (root.requestFullscreen) await root.requestFullscreen();
-      else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
-      else throw new Error("Fullscreen API not available");
-      onEnter?.();
-    } catch {
-      document.documentElement.classList.add("presentation-mode");
-      setIsSupported(false);
-      setIsFs(true);
-      onEnter?.();
-    }
-  }, [onEnter]);
-
-  const exit = useCallback(async () => {
-    try {
-      if (document.exitFullscreen) await document.exitFullscreen();
-      else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
-    } finally {
-      document.documentElement.classList.remove("presentation-mode");
-      onExit?.();
-    }
-  }, [onExit]);
-
-  const toggle = async () => (isFs ? exit() : enter());
 
   useEffect(() => {
-    const sync = () => setIsFs(inFullscreen());
-    document.addEventListener("fullscreenchange", sync);
-    document.addEventListener("webkitfullscreenchange", sync);
+    const handleFullscreenChange = () => {
+      const doc = document as any;
+      const isFullscreen = !!(
+        doc.fullscreenElement ||
+        doc.webkitFullscreenElement ||
+        doc.mozFullScreenElement ||
+        doc.msFullscreenElement
+      );
+      setIsFs(isFullscreen);
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    document.addEventListener("mozfullscreenchange", handleFullscreenChange);
+    document.addEventListener("MSFullscreenChange", handleFullscreenChange);
+
+    // Initial check
+    handleFullscreenChange();
+
     return () => {
-      document.removeEventListener("fullscreenchange", sync);
-      document.removeEventListener("webkitfullscreenchange", sync);
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener("webkitfullscreenchange", handleFullscreenChange);
+      document.removeEventListener("mozfullscreenchange", handleFullscreenChange);
+      document.removeEventListener("MSFullscreenChange", handleFullscreenChange);
     };
   }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      const doc = document as any;
+      const docEl = document.documentElement as any;
+
+      const requestFullScreen =
+        docEl.requestFullscreen ||
+        docEl.mozRequestFullScreen ||
+        docEl.webkitRequestFullscreen ||
+        docEl.msRequestFullscreen;
+
+      const cancelFullScreen =
+        doc.exitFullscreen ||
+        doc.mozCancelFullScreen ||
+        doc.webkitExitFullscreen ||
+        doc.msExitFullscreen;
+
+      const isFullscreen = !!(
+        doc.fullscreenElement ||
+        doc.webkitFullscreenElement ||
+        doc.mozFullScreenElement ||
+        doc.msFullscreenElement
+      );
+
+      if (!isFullscreen) {
+        if (requestFullScreen) {
+          await requestFullScreen.call(docEl);
+        } else {
+          alert("Fullscreen API is not supported in this browser.");
+        }
+      } else {
+        if (cancelFullScreen) {
+          await cancelFullScreen.call(doc);
+        }
+      }
+    } catch (error) {
+      console.error("Fullscreen toggle failed:", error);
+      alert("Error toggling fullscreen: " + String(error));
+    }
+  };
 
   return (
     <Button
       variant="ghost"
       size="icon"
-      aria-label={isFs ? "Exit fullscreen" : "Enter fullscreen"}
-      onClick={toggle}
+      onClick={toggleFullscreen}
       className="h-9 w-9 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-      title={isFs ? "Exit fullscreen (Esc)" : "Fullscreen"}
+      title={isFs ? "Exit Fullscreen" : "Enter Fullscreen"}
+      aria-label={isFs ? "Exit Fullscreen" : "Enter Fullscreen"}
     >
-      {isFs ? (
-        <Minimize2 className="w-5 h-5" />
-      ) : (
-        <Maximize2 className="w-5 h-5" />
-      )}
+      {isFs ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
     </Button>
   );
 }

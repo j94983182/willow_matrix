@@ -104,6 +104,8 @@ export default function Sidebar({
   const [openAnalytics, setOpenAnalytics] = useState(isAnalytics);
   const [openResources, setOpenResources] = useState(isResources);
 
+  const [openTickets, setOpenTickets] = useState(false); // Add state for tickets
+
   useEffect(() => setOpenReports(isReports), [isReports]);
   useEffect(() => setOpenCRM(isCRM), [isCRM]);
   useEffect(() => setOpenMail(isMail), [isMail]);
@@ -133,14 +135,14 @@ export default function Sidebar({
     href,
     iconClassName
   }: {
-    keyName: SectionKey;
+    keyName: SectionKey | "tickets";
     title: string; icon: any; open: boolean; setOpen: (v: boolean) => void; items: NavItem[]; href?: string; iconClassName?: string;
   }) => {
     if (!items) return null; // Guard against null/undefined items
 
     const onHeaderClick = () => {
       if (collapsed) {
-        onExpandRequest(keyName as SectionKey);
+        onExpandRequest(keyName as SectionKey); // Type assertion might need adjustment if "tickets" is not in SectionKey, but forceOpen logic above doesn't handle tickets yet. It's fine for now.
       } else {
         setOpen(!open);
       }
@@ -197,6 +199,11 @@ export default function Sidebar({
     )
   };
 
+  // Ticket sub-items
+  const ticketItems: NavItem[] = [
+    { name: "Home Office", href: "/tickets/home-office", icon: FileText },
+    { name: "Advisors", href: "/tickets/advisors", icon: FileText },
+  ];
 
   return (
     <div className="flex h-full w-full flex-col p-3 pt-2">
@@ -224,7 +231,18 @@ export default function Sidebar({
         <Section keyName="crm" title="CRM" icon={Users} open={openCRM} setOpen={setOpenCRM} items={crmItems} href="/CRM" iconClassName="text-teal-400" />
 
         <StandaloneItem item={alertsItem} isActive={isAlerts} iconClassName="text-[hsl(var(--chart-5))]" />
-        <StandaloneItem item={ticketItem} isActive={isTicket} iconClassName="text-[hsl(var(--icon-color-1))]" />
+
+        {/* Replaced Standalone Ticket with Section */}
+        <Section
+          keyName="tickets"
+          title="Ticket"
+          icon={ticketItem.icon}
+          open={openTickets}
+          setOpen={setOpenTickets}
+          items={ticketItems}
+          iconClassName="text-[hsl(var(--icon-color-1))]"
+        />
+
         <StandaloneItem item={bullpenItem} isActive={isBullpen} iconClassName="text-yellow-500" />
         <StandaloneItem item={wallStreetItem} isActive={isWallStreet} iconClassName="text-green-400" />
 

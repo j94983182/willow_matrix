@@ -431,11 +431,11 @@ export default function DashboardPage() {
     <div className="rounded-xl border bg-card text-card-foreground shadow-sm">
       <div className="p-6 flex flex-row items-center justify-between">
         <div className="flex flex-col gap-1">
-          <span className="text-base font-medium text-muted-foreground">{title}</span>
+          <span className="text-lg font-medium text-muted-foreground">{title}</span>
           {subtext && <span className="text-sm text-muted-foreground opacity-50">{subtext}</span>}
         </div>
         <div className="text-right">
-          <div className="text-2xl font-bold">{value}</div>
+          <div className="text-3xl font-bold">{value}</div>
         </div>
       </div>
     </div>
@@ -465,7 +465,7 @@ export default function DashboardPage() {
 
       {/* Header Section */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-foreground">
+        <h1 className="text-4xl font-semibold text-foreground">
           {userProfile?.firstName ? `Welcome ${userProfile.firstName}` : 'Dashboard Overview'}
         </h1>
 
@@ -557,11 +557,11 @@ export default function DashboardPage() {
             <div key={item.symbol} className="rounded-xl border bg-card text-card-foreground shadow-sm">
               <div className="p-6 flex flex-row items-center justify-between">
                 <div className="flex flex-col gap-1">
-                  <span className="text-base font-medium text-muted-foreground">{item.name}</span>
+                  <span className="text-lg font-medium text-muted-foreground">{item.name}</span>
                   <span className="text-sm text-muted-foreground opacity-50 font-mono">{item.symbol}</span>
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-bold">
+                  <div className="text-3xl font-bold">
                     {quote ? `$${quote.c.toFixed(2)}` : <div className="h-8 w-24 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />}
                   </div>
                   {quote ? (
@@ -866,7 +866,7 @@ export default function DashboardPage() {
                           <div
                             onClick={() => isPriced && handleTickerClick(ipo.symbol)}
                             className={`
-                          font-medium text-blue-600 
+                          font-medium text-blue-600 dark:text-blue-400
                           ${isPriced ? 'cursor-pointer hover:underline' : 'cursor-default'}
                         `}
                           >
