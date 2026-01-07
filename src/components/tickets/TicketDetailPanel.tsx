@@ -14,7 +14,7 @@ interface TicketDetailPanelProps {
     onTransfer: (ticketId: string, toTeam: Team) => void;
     onAssignToMe?: (ticketId: string) => void;
     onUnassign?: (ticketId: string) => void;
-    onCreate: (ticketData: { title: string; clientName: string; accountNumber: string; priority: "Low" | "Medium" | "High"; description: string; attachments?: File[] }) => void;
+    onCreate: (ticketData: { title: string; clientName: string; accountNumber: string; household: string; priority: "Low" | "Medium" | "High"; description: string; attachments?: File[] }) => void;
     onAddActivity: (ticketId: string, message: string, type: 'note' | 'reply') => void;
 }
 
@@ -65,24 +65,28 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
                         {/* 2. Title */}
                         <h2 className="text-xl font-bold">{ticket.title}</h2>
 
-                        {/* Client Name */}
-                        <div className="flex items-center gap-2 text-sm text-foreground/80">
-                            <UserCircle2 className="h-4 w-4" />
-                            <span className="font-medium">{ticket.clientName}</span>
+
+                        {/* 3. Household */}
+                        <div className="flex items-center gap-2 text-sm mt-1">
+                            <span className="font-bold text-foreground">Household:</span>
+                            <span className="text-foreground">{ticket.household || "N/A"}</span>
                         </div>
 
-                        {/* 3. Creator */}
-                        <div className="text-sm text-muted-foreground">
-                            Creator: {ticket.creator}
+                        {/* 4. Account Number */}
+                        <div className="flex items-center gap-2 text-sm">
+                            <span className="font-bold text-foreground">Account:</span>
+                            <span className="text-foreground">{ticket.accountNumber || "N/A"}</span>
                         </div>
 
-                        {/* 4. Owner */}
-                        <div className="text-sm text-muted-foreground">
-                            Owner: {ticket.owner || "Pending"}
+                        {/* 5. Creator */}
+                        <div className="flex items-center gap-2 text-sm mt-1">
+                            <span className="font-bold text-foreground">Creator:</span>
+                            <span className="text-foreground">{ticket.creator}</span>
                         </div>
 
-                        {/* 5. Priority & Status */}
+                        {/* 6. Priority (and Status typically goes with it) */}
                         <div className="mt-1 flex items-center gap-2">
+                            <span className="text-sm font-bold text-foreground">Priority:</span>
                             {ticket.priority && (
                                 <Badge
                                     variant="secondary"
@@ -94,13 +98,36 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
                                     {ticket.priority}
                                 </Badge>
                             )}
-                            {ticket.status === 'Pending' ? (
+                        </div>
+
+                        {/* Status (New Line) */}
+                        <div className="mt-1 flex items-center gap-2">
+                            <span className="text-sm font-bold text-foreground">Status:</span>
+                            {ticket.status === 'Open' ? (
                                 <Badge variant="secondary" className="text-xs bg-blue-500/10 text-blue-500 hover:bg-blue-500/20">
+                                    {ticket.status}
+                                </Badge>
+                            ) : ticket.status === 'Awaiting Input' ? (
+                                <Badge variant="secondary" className="text-xs bg-purple-500/10 text-purple-500 hover:bg-purple-500/20">
+                                    {ticket.status}
+                                </Badge>
+                            ) : ticket.status === 'Action Required' ? (
+                                <Badge variant="secondary" className="text-xs bg-red-500/10 text-red-500 hover:bg-red-500/20">
+                                    {ticket.status}
+                                </Badge>
+                            ) : ticket.status === 'Closed' ? (
+                                <Badge variant="secondary" className="text-xs bg-orange-600/10 text-orange-600 hover:bg-orange-600/20 dark:text-orange-500">
                                     {ticket.status}
                                 </Badge>
                             ) : (
                                 <Badge variant="outline" className="text-xs">{ticket.status}</Badge>
                             )}
+                        </div>
+
+                        {/* 7. Owner */}
+                        <div className="flex items-center gap-2 text-sm">
+                            <span className="font-bold text-foreground">Owner:</span>
+                            <span className="text-foreground">{(ticket.owner && ticket.owner !== 'Pending') ? ticket.owner : "N/A"}</span>
                         </div>
                     </div>
                 </div>
@@ -110,31 +137,31 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
                         // But for now, user said "Assign to Me" for "Unassigned" items.
                         // Let's keep simpler check: if it's NOT operations, we can assign to self (or transfer).
                         // Actually user specifically laid out flow for "Unassigned" -> "Assign to me".
-                        <Button onClick={() => onAssignToMe && onAssignToMe(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 hover:text-blue-600">
+                        <Button onClick={() => onAssignToMe && onAssignToMe(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
                             <UserCircle2 className="h-4 w-4" />
                             Assign to Me
                         </Button>
                     )}
                     {/* Logic for Unassigned items specifically */}
                     {ticket.assignedTeam === 'Unassigned' && (
-                        <Button onClick={() => onAssignToMe && onAssignToMe(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 hover:text-blue-600">
+                        <Button onClick={() => onAssignToMe && onAssignToMe(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
                             <UserCircle2 className="h-4 w-4" />
                             Assign to Me
                         </Button>
                     )}
 
                     {ticket.assignedTeam === 'Operations' && (
-                        <Button onClick={() => onUnassign && onUnassign(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-red-500/10 text-red-500 hover:bg-red-500/20 hover:text-red-600">
+                        <Button onClick={() => onUnassign && onUnassign(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
                             <UserMinus className="h-4 w-4" />
                             Unassign
                         </Button>
                     )}
 
-                    <Button onClick={() => setIsCreateModalOpen(true)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-green-500/10 text-green-500 hover:bg-green-500/20 hover:text-green-600">
+                    <Button onClick={() => setIsCreateModalOpen(true)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
                         <PlusCircle className="h-4 w-4" />
                         Create Ticket
                     </Button>
-                    <Button onClick={() => setIsTransferModalOpen(true)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-purple-500/10 text-purple-500 hover:bg-purple-500/20 hover:text-purple-600">
+                    <Button onClick={() => setIsTransferModalOpen(true)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
                         <ArrowRightLeft className="h-4 w-4" />
                         Reassign
                     </Button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Ticket, Team } from "@/types/ticket";
 import { TicketList } from "@/components/tickets/TicketList";
 import { TicketDetailPanel } from "@/components/tickets/TicketDetailPanel";
@@ -22,7 +22,7 @@ const MOCK_TICKETS: Ticket[] = [
         clientName: "John & Jane Smith",
         creator: "Sarah Advisor",
         owner: "You",
-        status: "Pending",
+        status: "Open", // Was Pending
         assignedTeam: "Operations",
         createdAt: new Date(Date.now() - 1000 * 60 * 20).toISOString(), // 20m ago
         description: "Client requested wire transfer of $500k to external account. Signature verification needed.",
@@ -39,7 +39,7 @@ const MOCK_TICKETS: Ticket[] = [
         clientName: "Bob Jones",
         creator: "Mike Advisor",
         owner: "You",
-        status: "Pending",
+        status: "Open", // Was Pending
         assignedTeam: "Operations",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), // 2h ago
         description: "Missing ID copy for joint owner.",
@@ -54,8 +54,8 @@ const MOCK_TICKETS: Ticket[] = [
         title: "Trade Correction",
         clientName: "Alice Wonderland",
         creator: "Tom Trader",
-        owner: "Pending",
-        status: "Pending",
+        owner: "N/A",
+        status: "Open", // Was Pending
         assignedTeam: "Principal Review Desk",
         priority: "Low",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
@@ -66,8 +66,8 @@ const MOCK_TICKETS: Ticket[] = [
         title: "Roth Conversion Request",
         clientName: "Robert Paulson",
         creator: "Sarah Advisor",
-        owner: "Pending",
-        status: "Pending",
+        owner: "N/A",
+        status: "Open", // Was Pending
         assignedTeam: "Advisor Services",
         priority: "Medium",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
@@ -78,8 +78,8 @@ const MOCK_TICKETS: Ticket[] = [
         title: "Beneficiary Update",
         clientName: "Marla Singer",
         creator: "Mike Advisor",
-        owner: "Pending",
-        status: "Pending",
+        owner: "N/A",
+        status: "Open", // Was Pending
         assignedTeam: "Compliance",
         priority: "High",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
@@ -90,8 +90,8 @@ const MOCK_TICKETS: Ticket[] = [
         title: "Address Change Verification",
         clientName: "Tyler Durden",
         creator: "Tom Trader",
-        owner: "Pending",
-        status: "Pending",
+        owner: "N/A",
+        status: "Open", // Was Pending
         assignedTeam: "Direct Business",
         priority: "Low",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString(),
@@ -102,8 +102,8 @@ const MOCK_TICKETS: Ticket[] = [
         title: "Margin Agreement Review",
         clientName: "Chloe Walsh",
         creator: "Sarah Advisor",
-        owner: "Pending",
-        status: "Pending",
+        owner: "N/A",
+        status: "Open", // Was Pending
         assignedTeam: "Principal Review Desk",
         priority: "Medium",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
@@ -114,8 +114,8 @@ const MOCK_TICKETS: Ticket[] = [
         title: "External Asset Transfer",
         clientName: "Raymond K. Hessel",
         creator: "Mike Advisor",
-        owner: "Pending",
-        status: "Pending",
+        owner: "N/A",
+        status: "Open", // Was Pending
         assignedTeam: "Asset Movement",
         priority: "High",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString(),
@@ -126,8 +126,8 @@ const MOCK_TICKETS: Ticket[] = [
         title: "Large Cash Deposit Alert",
         clientName: "Angel Face",
         creator: "System Alert",
-        owner: "Pending",
-        status: "Pending",
+        owner: "N/A",
+        status: "Open", // Was Pending
         assignedTeam: "Compliance",
         priority: "High",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 1).toISOString(),
@@ -163,19 +163,36 @@ export default function TicketingPage() {
     const [selectedTicketId, setSelectedTicketId] = useState<string | undefined>(undefined);
     const [activeTab, setActiveTab] = useState("my-queue");
 
+    // Migration effect to fix stale state (Pending -> Open)
+    useEffect(() => {
+        setTickets(prev => prev.map(t => {
+            let updated = { ...t };
+            let changed = false;
+            // @ts-ignore - Handle legacy 'Pending' status if present in state
+            if (t.status === 'Pending') {
+                updated.status = 'Open';
+                changed = true;
+            }
+            if (t.owner === 'Pending') {
+                updated.owner = 'N/A';
+                changed = true;
+            }
+            return changed ? updated : t;
+        }));
+    }, []);
+
     // Filter tickets for "My Queue" (Assigned to Operations)
-    const myQueue = tickets.filter(t => t.assignedTeam === "Operations" && t.status === "Pending");
-    // Unassigned list: Explicitly "Unassigned" OR tickets from other teams (legacy "watchlist" behavior)
-    // Based on user request "unassigned should stay as a constant", and tickets go back to "unassigned inbox".
-    // So "Unassigned" tab should show items with assignedTeam="Unassigned".
-    // But previously we treated everything NOT Operations as "Unassigned/Watchlist".
-    // I will broaden "Unassigned" to mean: assignedTeam === 'Unassigned' OR assignedTeam not in ['Operations'].
-    // Effectively the same as before, but ensuring our new "Unassigned" team type is caught.
+    // "My Queue" generally means tickets I need to look at.
+    // If we assume "Operations" is "My Queue", we show Open, Awaiting Input, Action Required.
+    const myQueue = tickets.filter(t => t.assignedTeam === "Operations" && ["Open", "Awaiting Input", "Action Required"].includes(t.status));
+
     const watchList = tickets.filter(t => t.assignedTeam !== "Operations");
 
-    const pendingTickets = tickets.filter(t => t.status === "Pending");
+    const openTickets = tickets.filter(t => t.status === "Open" || t.status === "Awaiting Input" || t.status === "Action Required");
     const completedTickets = tickets.filter(t => t.status === "Completed");
     const closedTickets = tickets.filter(t => t.status === "Closed");
+    // All tickets
+    const allStatusTickets = tickets.filter(t => ["Open", "Awaiting Input", "Action Required", "Completed", "Closed"].includes(t.status));
 
     // Aggregate all activities
     const allActivities = tickets.flatMap(t =>
@@ -219,16 +236,17 @@ export default function TicketingPage() {
         }));
     };
 
-    const handleCreateTicket = (data: { title: string; clientName: string; accountNumber: string; priority: "Low" | "Medium" | "High"; description: string }) => {
+    const handleCreateTicket = (data: { title: string; clientName: string; accountNumber: string; household: string; priority: "Low" | "Medium" | "High"; description: string }) => {
         const newTicket: Ticket = {
             id: `ASH-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`,
             title: data.title,
             clientName: data.clientName,
             accountNumber: data.accountNumber,
-            status: "Pending",
-            assignedTeam: "Operations",
+            household: data.household,
+            status: "Open", // Start as Open
+            assignedTeam: "Unassigned",
             creator: "You",
-            owner: "Pending",
+            owner: "N/A",
             createdAt: new Date().toISOString(),
             description: data.description,
             priority: data.priority,
@@ -243,7 +261,7 @@ export default function TicketingPage() {
         };
         setTickets(prev => [newTicket, ...prev]);
         setSelectedTicketId(newTicket.id);
-        setActiveTab("my-queue");
+        setActiveTab("watchlist");
     };
 
     const handleAssignToMe = (ticketId: string) => {
@@ -253,7 +271,7 @@ export default function TicketingPage() {
                 return {
                     ...t,
                     assignedTeam: "Operations",
-                    status: "Pending",
+                    status: "Open", // Reset to Open when assigned? Or keep current status? Usually if unassigned it might be open.
                     owner: "You",
                     transferHistory: [
                         ...t.transferHistory,
@@ -276,8 +294,8 @@ export default function TicketingPage() {
                 return {
                     ...t,
                     assignedTeam: "Unassigned",
-                    status: "Pending",
-                    owner: "Pending",
+                    status: "Open",
+                    owner: "N/A",
                     transferHistory: [
                         ...t.transferHistory,
                         { from: t.assignedTeam, to: "Unassigned", timestamp: new Date().toISOString(), reason }
@@ -295,8 +313,15 @@ export default function TicketingPage() {
     const handleAddActivity = (ticketId: string, message: string, type: 'note' | 'reply') => {
         setTickets(prev => prev.map(t => {
             if (t.id === ticketId) {
+                // If replying to client, status becomes "Awaiting Input"
+                let newStatus = t.status;
+                if (type === 'reply') {
+                    newStatus = 'Awaiting Input';
+                }
+
                 return {
                     ...t,
+                    status: newStatus,
                     activityLog: [
                         ...(t.activityLog || []),
                         {
@@ -329,15 +354,18 @@ export default function TicketingPage() {
                                         role="button"
                                         className={cn(
                                             "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-background/50 hover:text-foreground cursor-pointer",
-                                            ["pending", "completed", "closed"].includes(activeTab) && "bg-background text-foreground shadow-sm"
+                                            ["pending", "completed", "closed", "all_status"].includes(activeTab) && "bg-background text-foreground shadow-sm"
                                         )}
                                     >
-                                        All <ChevronDown className="ml-1 h-3 w-3" />
+                                        {activeTab === 'all_status' ? 'All' : 'All'} <ChevronDown className="ml-1 h-3 w-3" />
                                     </div>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                    <DropdownMenuItem onClick={() => setActiveTab("pending")}>
-                                        Pending
+                                    <DropdownMenuItem onClick={() => setActiveTab("all_status")}>
+                                        All
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => setActiveTab("open")}>
+                                        Open
                                     </DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => setActiveTab("completed")}>
                                         Completed
@@ -366,12 +394,12 @@ export default function TicketingPage() {
                             title="Unassigned"
                         />
                     </TabsContent>
-                    <TabsContent value="pending" className="flex-1 overflow-hidden m-0">
+                    <TabsContent value="open" className="flex-1 overflow-hidden m-0">
                         <TicketList
-                            tickets={pendingTickets}
+                            tickets={openTickets}
                             selectedTicketId={selectedTicketId}
                             onSelectTicket={(t) => setSelectedTicketId(t.id)}
-                            title="Pending"
+                            title="Open"
                         />
                     </TabsContent>
                     <TabsContent value="completed" className="flex-1 overflow-hidden m-0">
@@ -382,12 +410,21 @@ export default function TicketingPage() {
                             title="Completed"
                         />
                     </TabsContent>
+
                     <TabsContent value="closed" className="flex-1 overflow-hidden m-0">
                         <TicketList
                             tickets={closedTickets}
                             selectedTicketId={selectedTicketId}
                             onSelectTicket={(t) => setSelectedTicketId(t.id)}
                             title="Closed"
+                        />
+                    </TabsContent>
+                    <TabsContent value="all_status" className="flex-1 overflow-hidden m-0">
+                        <TicketList
+                            tickets={allStatusTickets}
+                            selectedTicketId={selectedTicketId}
+                            onSelectTicket={(t) => setSelectedTicketId(t.id)}
+                            title="All Tickets"
                         />
                     </TabsContent>
                     <TabsContent value="activity" className="flex-1 overflow-y-auto p-0 m-0">

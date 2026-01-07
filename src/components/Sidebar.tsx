@@ -92,7 +92,7 @@ export default function Sidebar({
   const isDashboard = useMemo(() => pathname === "/dashboard", [pathname]);
 
   const isAlerts = useMemo(() => pathname === "/alerts", [pathname]);
-  const isTicket = useMemo(() => pathname === "/ticket", [pathname]);
+  const isTicket = useMemo(() => pathname?.startsWith("/tickets"), [pathname]);
   const isBullpen = useMemo(() => pathname === "/bullpen", [pathname]);
   const isWallStreet = useMemo(() => pathname === "/wall-street", [pathname]);
   const isSettings = useMemo(() => pathname === "/settings", [pathname]);
@@ -104,7 +104,7 @@ export default function Sidebar({
   const [openAnalytics, setOpenAnalytics] = useState(isAnalytics);
   const [openResources, setOpenResources] = useState(isResources);
 
-  const [openTickets, setOpenTickets] = useState(false); // Add state for tickets
+
 
   useEffect(() => setOpenReports(isReports), [isReports]);
   useEffect(() => setOpenCRM(isCRM), [isCRM]);
@@ -199,11 +199,7 @@ export default function Sidebar({
     )
   };
 
-  // Ticket sub-items
-  const ticketItems: NavItem[] = [
-    { name: "Home Office", href: "/tickets/home-office", icon: FileText },
-    { name: "Advisors", href: "/tickets/advisors", icon: FileText },
-  ];
+
 
   return (
     <div className="flex h-full w-full flex-col p-3 pt-2">
@@ -213,6 +209,10 @@ export default function Sidebar({
         <StandaloneItem item={dashboardItem} isActive={isDashboard} iconClassName="text-emerald-500" />
 
         <Section keyName="mail" title="Mail" icon={Mail} open={openMail} setOpen={setOpenMail} items={mailItems} iconClassName="text-[hsl(var(--icon-color-1))]" />
+
+        <StandaloneItem item={ticketItem} isActive={isTicket} iconClassName="text-[hsl(var(--icon-color-1))]" />
+
+        <Section keyName="crm" title="CRM" icon={Users} open={openCRM} setOpen={setOpenCRM} items={crmItems} href="/CRM" iconClassName="text-teal-400" />
 
         <Section keyName="analytics" title="Analytics" icon={BarChart3} open={openAnalytics} setOpen={setOpenAnalytics} items={analyticsItems} iconClassName="text-[hsl(var(--icon-color-2))]" />
 
@@ -228,20 +228,12 @@ export default function Sidebar({
 
 
 
-        <Section keyName="crm" title="CRM" icon={Users} open={openCRM} setOpen={setOpenCRM} items={crmItems} href="/CRM" iconClassName="text-teal-400" />
+
 
         <StandaloneItem item={alertsItem} isActive={isAlerts} iconClassName="text-[hsl(var(--chart-5))]" />
 
         {/* Replaced Standalone Ticket with Section */}
-        <Section
-          keyName="tickets"
-          title="Ticket"
-          icon={ticketItem.icon}
-          open={openTickets}
-          setOpen={setOpenTickets}
-          items={ticketItems}
-          iconClassName="text-[hsl(var(--icon-color-1))]"
-        />
+
 
         <StandaloneItem item={bullpenItem} isActive={isBullpen} iconClassName="text-yellow-500" />
         <StandaloneItem item={wallStreetItem} isActive={isWallStreet} iconClassName="text-green-400" />

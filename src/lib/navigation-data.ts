@@ -140,7 +140,7 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
     { name: 'Dashboard', icon: LayoutGrid, href: '/dashboard' },
 
     { name: 'Alerts', icon: Bell, href: '/alerts' },
-    { name: 'Ticket', icon: KanbanSquare, href: '/ticket' },
+    { name: 'Ticket', icon: KanbanSquare, href: '/tickets/home-office' },
     { name: 'The Bullpen', icon: Megaphone, href: '/bullpen' },
     { name: 'Wall Street', icon: TrendingUp, href: '/wall-street' },
   ]

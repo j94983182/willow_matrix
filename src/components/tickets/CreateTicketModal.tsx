@@ -10,24 +10,26 @@ import { PlusCircle } from "lucide-react";
 interface CreateTicketModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onCreate: (ticketData: { title: string; clientName: string; accountNumber: string; priority: "Low" | "Medium" | "High"; description: string; attachments?: File[] }) => void;
+    onCreate: (ticketData: { title: string; clientName: string; accountNumber: string; household: string; priority: "Low" | "Medium" | "High"; description: string; attachments?: File[] }) => void;
 }
 
 export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketModalProps) {
     const [title, setTitle] = useState("");
     const [clientName, setClientName] = useState("");
     const [accountNumber, setAccountNumber] = useState("");
+    const [household, setHousehold] = useState("");
     const [priority, setPriority] = useState<"Low" | "Medium" | "High">("Medium");
     const [description, setDescription] = useState("");
 
     const handleCreate = () => {
         if (title.trim() && clientName.trim()) {
-            onCreate({ title, clientName, accountNumber, priority, description });
+            onCreate({ title, clientName, accountNumber, household, priority, description });
             onClose();
             // Reset
             setTitle("");
             setClientName("");
             setAccountNumber("");
+            setHousehold("");
             setPriority("Medium");
             setDescription("");
         }
@@ -37,7 +39,7 @@ export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketMod
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2">
+                    <DialogTitle className="flex items-center gap-2 text-foreground">
                         <PlusCircle className="h-5 w-5" />
                         Create New Ticket
                     </DialogTitle>
@@ -47,7 +49,7 @@ export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketMod
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="title">Subject</Label>
+                        <Label htmlFor="title" className="text-foreground dark:text-foreground">Subject</Label>
                         <Input
                             id="title"
                             placeholder="e.g. Wire Transfer Request"
@@ -57,7 +59,7 @@ export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketMod
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="client">Client Name</Label>
+                            <Label htmlFor="client" className="text-foreground dark:text-foreground">Client Name</Label>
                             <Input
                                 id="client"
                                 placeholder="e.g. John Doe"
@@ -66,7 +68,7 @@ export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketMod
                             />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="accountNumber">Account Number</Label>
+                            <Label htmlFor="accountNumber" className="text-foreground dark:text-foreground">Account Number</Label>
                             <Input
                                 id="accountNumber"
                                 placeholder="e.g. 12345678"
@@ -74,11 +76,20 @@ export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketMod
                                 onChange={(e) => setAccountNumber(e.target.value)}
                             />
                         </div>
+                        <div className="grid gap-2 col-span-2">
+                            <Label htmlFor="household" className="text-foreground dark:text-foreground">Household</Label>
+                            <Input
+                                id="household"
+                                placeholder="e.g. The Smith Family"
+                                value={household}
+                                onChange={(e) => setHousehold(e.target.value)}
+                            />
+                        </div>
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="priority">Priority</Label>
+                        <Label htmlFor="priority" className="text-foreground dark:text-foreground">Priority</Label>
                         <Select value={priority} onValueChange={(v: "Low" | "Medium" | "High") => setPriority(v)}>
-                            <SelectTrigger>
+                            <SelectTrigger className="text-foreground">
                                 <SelectValue placeholder="Select priority" />
                             </SelectTrigger>
                             <SelectContent>
@@ -89,7 +100,7 @@ export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketMod
                         </Select>
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="description">Description</Label>
+                        <Label htmlFor="description" className="text-foreground dark:text-foreground">Description</Label>
                         <Textarea
                             id="description"
                             placeholder="Detailed description of the request..."
@@ -98,7 +109,7 @@ export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketMod
                         />
                     </div>
                     <div className="grid gap-2">
-                        <Label>Attachments</Label>
+                        <Label className="text-foreground dark:text-foreground">Attachments</Label>
                         <div className="border border-dashed rounded-md p-4 flex flex-col items-center justify-center text-sm text-muted-foreground hover:bg-muted/50 cursor-pointer">
                             <PlusCircle className="h-6 w-6 mb-2 text-muted-foreground/50" />
                             <span>Click to add screenshots or photos</span>
