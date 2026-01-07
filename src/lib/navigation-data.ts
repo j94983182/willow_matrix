@@ -143,5 +143,6 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
     { name: 'Ticket', icon: KanbanSquare, href: '/tickets/home-office' },
     { name: 'The Bullpen', icon: Megaphone, href: '/bullpen' },
     { name: 'Wall Street', icon: TrendingUp, href: '/wall-street' },
+    { name: 'Agents', icon: Bot, href: '/agents' },
   ]
 };

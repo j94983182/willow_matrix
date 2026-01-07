@@ -45,6 +45,7 @@ const alertsItem: NavItem = navigationData['Standalone'].find(item => item.name 
 const ticketItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Ticket')!;
 const bullpenItem: NavItem = navigationData['Standalone'].find(item => item.name === 'The Bullpen')!;
 const wallStreetItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Wall Street')!;
+const agentsItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Agents')!;
 const settingsItem: NavItem = navigationData['Other'][0];
 
 
@@ -95,6 +96,7 @@ export default function Sidebar({
   const isTicket = useMemo(() => pathname?.startsWith("/tickets"), [pathname]);
   const isBullpen = useMemo(() => pathname === "/bullpen", [pathname]);
   const isWallStreet = useMemo(() => pathname === "/wall-street", [pathname]);
+  const isAgents = useMemo(() => pathname === "/agents", [pathname]);
   const isSettings = useMemo(() => pathname === "/settings", [pathname]);
 
 
@@ -237,6 +239,7 @@ export default function Sidebar({
 
         <StandaloneItem item={bullpenItem} isActive={isBullpen} iconClassName="text-yellow-500" />
         <StandaloneItem item={wallStreetItem} isActive={isWallStreet} iconClassName="text-green-400" />
+        <StandaloneItem item={agentsItem} isActive={isAgents} iconClassName="text-purple-500" />
 
       </div>
 
