@@ -12,6 +12,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // Mock Data
 const MOCK_TICKETS: Ticket[] = [
@@ -19,6 +20,8 @@ const MOCK_TICKETS: Ticket[] = [
         id: "ASH-0001",
         title: "Wire Transfer - Smith Household",
         clientName: "John & Jane Smith",
+        creator: "Sarah Advisor",
+        owner: "You",
         status: "Pending",
         assignedTeam: "Operations",
         createdAt: new Date(Date.now() - 1000 * 60 * 20).toISOString(), // 20m ago
@@ -34,6 +37,8 @@ const MOCK_TICKETS: Ticket[] = [
         id: "ASH-0002",
         title: "New Account Opening - Jones",
         clientName: "Bob Jones",
+        creator: "Mike Advisor",
+        owner: "You",
         status: "Pending",
         assignedTeam: "Operations",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), // 2h ago
@@ -48,6 +53,8 @@ const MOCK_TICKETS: Ticket[] = [
         id: "ASH-0003",
         title: "Trade Correction",
         clientName: "Alice Wonderland",
+        creator: "Tom Trader",
+        owner: "Pending",
         status: "Pending",
         assignedTeam: "Principal Review Desk",
         priority: "Low",
@@ -58,6 +65,8 @@ const MOCK_TICKETS: Ticket[] = [
         id: "ASH-0004",
         title: "Roth Conversion Request",
         clientName: "Robert Paulson",
+        creator: "Sarah Advisor",
+        owner: "Pending",
         status: "Pending",
         assignedTeam: "Advisor Services",
         priority: "Medium",
@@ -68,6 +77,8 @@ const MOCK_TICKETS: Ticket[] = [
         id: "ASH-0005",
         title: "Beneficiary Update",
         clientName: "Marla Singer",
+        creator: "Mike Advisor",
+        owner: "Pending",
         status: "Pending",
         assignedTeam: "Compliance",
         priority: "High",
@@ -78,6 +89,8 @@ const MOCK_TICKETS: Ticket[] = [
         id: "ASH-0006",
         title: "Address Change Verification",
         clientName: "Tyler Durden",
+        creator: "Tom Trader",
+        owner: "Pending",
         status: "Pending",
         assignedTeam: "Direct Business",
         priority: "Low",
@@ -88,6 +101,8 @@ const MOCK_TICKETS: Ticket[] = [
         id: "ASH-0007",
         title: "Margin Agreement Review",
         clientName: "Chloe Walsh",
+        creator: "Sarah Advisor",
+        owner: "Pending",
         status: "Pending",
         assignedTeam: "Principal Review Desk",
         priority: "Medium",
@@ -98,6 +113,8 @@ const MOCK_TICKETS: Ticket[] = [
         id: "ASH-0008",
         title: "External Asset Transfer",
         clientName: "Raymond K. Hessel",
+        creator: "Mike Advisor",
+        owner: "Pending",
         status: "Pending",
         assignedTeam: "Asset Movement",
         priority: "High",
@@ -108,6 +125,8 @@ const MOCK_TICKETS: Ticket[] = [
         id: "9",
         title: "Large Cash Deposit Alert",
         clientName: "Angel Face",
+        creator: "System Alert",
+        owner: "Pending",
         status: "Pending",
         assignedTeam: "Compliance",
         priority: "High",
@@ -119,6 +138,8 @@ const MOCK_TICKETS: Ticket[] = [
         id: "10",
         title: "Closed Account Archive",
         clientName: "Cornelius",
+        creator: "System",
+        owner: "You",
         status: "Closed",
         assignedTeam: "Operations",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 100).toISOString(),
@@ -128,6 +149,8 @@ const MOCK_TICKETS: Ticket[] = [
         id: "11",
         title: "Resolved Inquiry",
         clientName: "Rupert",
+        creator: "Sarah Advisor",
+        owner: "You",
         status: "Completed",
         assignedTeam: "Operations",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 50).toISOString(),
@@ -204,6 +227,8 @@ export default function TicketingPage() {
             accountNumber: data.accountNumber,
             status: "Pending",
             assignedTeam: "Operations",
+            creator: "You",
+            owner: "Pending",
             createdAt: new Date().toISOString(),
             description: data.description,
             priority: data.priority,
@@ -229,6 +254,7 @@ export default function TicketingPage() {
                     ...t,
                     assignedTeam: "Operations",
                     status: "Pending",
+                    owner: "You",
                     transferHistory: [
                         ...t.transferHistory,
                         { from: t.assignedTeam, to: "Operations", timestamp: new Date().toISOString(), reason }
@@ -251,6 +277,7 @@ export default function TicketingPage() {
                     ...t,
                     assignedTeam: "Unassigned",
                     status: "Pending",
+                    owner: "Pending",
                     transferHistory: [
                         ...t.transferHistory,
                         { from: t.assignedTeam, to: "Unassigned", timestamp: new Date().toISOString(), reason }
@@ -298,14 +325,17 @@ export default function TicketingPage() {
                             <TabsTrigger value="activity">Activity</TabsTrigger>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <TabsTrigger value="all" className="data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                                    <div
+                                        role="button"
+                                        className={cn(
+                                            "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-background/50 hover:text-foreground cursor-pointer",
+                                            ["pending", "completed", "closed"].includes(activeTab) && "bg-background text-foreground shadow-sm"
+                                        )}
+                                    >
                                         All <ChevronDown className="ml-1 h-3 w-3" />
-                                    </TabsTrigger>
+                                    </div>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                    <DropdownMenuItem onClick={() => setActiveTab("watchlist")}>
-                                        Unassigned
-                                    </DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => setActiveTab("pending")}>
                                         Pending
                                     </DropdownMenuItem>

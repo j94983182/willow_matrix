@@ -58,32 +58,50 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
             {/* Header */}
             <div className="flex items-center justify-between p-6">
                 <div>
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex flex-col gap-1">
+                        {/* 1. Ticket Number */}
                         <span className="text-lg font-mono font-semibold text-muted-foreground/70">{ticket.id}</span>
-                    </div>
-                    <h2 className="text-xl font-bold">{ticket.title}</h2>
-                    <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                        <UserCircle2 className="h-4 w-4" />
-                        <span>{ticket.clientName}</span>
-                        <span>•</span>
-                        {ticket.status === 'Pending' ? (
-                            <Badge variant="secondary" className="text-xs bg-blue-500/10 text-blue-500 hover:bg-blue-500/20">
-                                {ticket.status}
-                            </Badge>
-                        ) : (
-                            <Badge variant="outline" className="text-xs">{ticket.status}</Badge>
-                        )}
-                        {ticket.priority && (
-                            <Badge
-                                variant="secondary"
-                                className={`text-xs ${ticket.priority === 'Low' ? 'bg-green-500/10 text-green-500 hover:bg-green-500/20' :
-                                    ticket.priority === 'Medium' ? 'bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20' :
-                                        'bg-red-500/10 text-red-500 hover:bg-red-500/20'
-                                    }`}
-                            >
-                                {ticket.priority}
-                            </Badge>
-                        )}
+
+                        {/* 2. Title */}
+                        <h2 className="text-xl font-bold">{ticket.title}</h2>
+
+                        {/* Client Name */}
+                        <div className="flex items-center gap-2 text-sm text-foreground/80">
+                            <UserCircle2 className="h-4 w-4" />
+                            <span className="font-medium">{ticket.clientName}</span>
+                        </div>
+
+                        {/* 3. Creator */}
+                        <div className="text-sm text-muted-foreground">
+                            Creator: {ticket.creator}
+                        </div>
+
+                        {/* 4. Owner */}
+                        <div className="text-sm text-muted-foreground">
+                            Owner: {ticket.owner || "Pending"}
+                        </div>
+
+                        {/* 5. Priority & Status */}
+                        <div className="mt-1 flex items-center gap-2">
+                            {ticket.priority && (
+                                <Badge
+                                    variant="secondary"
+                                    className={`text-xs ${ticket.priority === 'Low' ? 'bg-green-500/10 text-green-500 hover:bg-green-500/20' :
+                                        ticket.priority === 'Medium' ? 'bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20' :
+                                            'bg-red-500/10 text-red-500 hover:bg-red-500/20'
+                                        }`}
+                                >
+                                    {ticket.priority}
+                                </Badge>
+                            )}
+                            {ticket.status === 'Pending' ? (
+                                <Badge variant="secondary" className="text-xs bg-blue-500/10 text-blue-500 hover:bg-blue-500/20">
+                                    {ticket.status}
+                                </Badge>
+                            ) : (
+                                <Badge variant="outline" className="text-xs">{ticket.status}</Badge>
+                            )}
+                        </div>
                     </div>
                 </div>
                 <div className="flex gap-2">

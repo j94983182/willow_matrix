@@ -12,6 +12,8 @@ export interface Ticket {
     id: string;
     title: string;
     clientName: string;
+    creator: string;
+    owner?: string; // Defaults to "Pending" if undefined? Or explicitly set.
     accountNumber?: string;
     status: "Open" | "Closed" | "Pending" | "Completed";
     assignedTeam: Team;
