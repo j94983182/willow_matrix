@@ -6,7 +6,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { TransferTicketModal } from "./TransferTicketModal";
-import { CreateTicketModal } from "./CreateTicketModal";
 import { CloseTicketModal } from "./CloseTicketModal";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -21,14 +20,12 @@ interface TicketDetailPanelProps {
     onTransfer: (ticketId: string, toTeam: Team) => void;
     onAssignToMe?: (ticketId: string) => void;
     onUnassign?: (ticketId: string) => void;
-    onCreate: (ticketData: { title: string; clientName: string; accountNumber: string; household: string; priority: "Low" | "Medium" | "High"; description: string; attachments?: File[] }) => void;
     onAddActivity: (ticketId: string, message: string, type: 'note' | 'reply') => void;
     onCloseTicket?: (ticketId: string, status: 'Completed' | 'Closed', message: string, type: 'note' | 'reply') => void;
 }
 
-export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, onUnassign, onAddActivity, onCloseTicket }: TicketDetailPanelProps) {
+export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign, onAddActivity, onCloseTicket }: TicketDetailPanelProps) {
     const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
-    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
     const [closeStatus, setCloseStatus] = useState<'Completed' | 'Closed'>('Completed');
 
@@ -50,15 +47,9 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
         return (
             <div className="flex h-full items-center justify-center text-muted-foreground flex-col gap-4">
                 <p>Select a ticket to view details</p>
-                <Button onClick={() => setIsCreateModalOpen(true)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20">
-                    <PlusCircle className="h-4 w-4" />
-                    New Ticket
-                </Button>
-                <CreateTicketModal
-                    isOpen={isCreateModalOpen}
-                    onClose={() => setIsCreateModalOpen(false)}
-                    onCreate={onCreate}
-                />
+                <div className="flex h-full items-center justify-center text-muted-foreground flex-col gap-4">
+                    <p>Select a ticket to view details</p>
+                </div>
             </div>
         );
     }
@@ -171,10 +162,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
                         </Button>
                     )}
 
-                    <Button onClick={() => setIsCreateModalOpen(true)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
-                        <PlusCircle className="h-4 w-4" />
-                        New Ticket
-                    </Button>
+
 
                     {!isClosed && (
                         <Button onClick={() => setIsTransferModalOpen(true)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
@@ -296,11 +284,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
                 onClose={() => setIsTransferModalOpen(false)}
                 onTransfer={onTransfer}
             />
-            <CreateTicketModal
-                isOpen={isCreateModalOpen}
-                onClose={() => setIsCreateModalOpen(false)}
-                onCreate={onCreate}
-            />
+
             {onCloseTicket && (
                 <CloseTicketModal
                     ticket={ticket}

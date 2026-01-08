@@ -29,9 +29,10 @@ const toastVariants = cva(
   {
     variants: {
       variant: {
-        default: "border text-foreground",
+        default: "border bg-background text-foreground",
         destructive:
-          "destructive group border-destructive/50 text-destructive",
+          "destructive group border-destructive/50 text-destructive", /* kept original text-destructive */
+        success: "border-green-600 bg-green-600 text-white",
       },
     },
     defaultVariants: {
@@ -43,7 +44,7 @@ const toastVariants = cva(
 const Toast = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Root>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root> &
-    VariantProps<typeof toastVariants>
+  VariantProps<typeof toastVariants>
 >(({ className, variant, ...props }, ref) => {
   return (
     <ToastPrimitives.Root

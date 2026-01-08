@@ -46,6 +46,11 @@ import {
   Bell,
   Bot,
   Megaphone,
+  PlusCircle,
+  Activity,
+  MessageSquare,
+  // Calendar is already imported as CalendarDays but let's check imports
+  Phone,
 } from "lucide-react";
 
 export const toolbarSections: ToolbarSection[] = [
@@ -55,7 +60,7 @@ export const toolbarSections: ToolbarSection[] = [
   { id: 'Resources', title: 'Resources' },
 ];
 
-export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' | 'Mail' | 'Agents', NavItem[]> = {
+export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' | 'Mail' | 'Agents' | 'Tickets', NavItem[]> = {
   'Reports': [
     { name: 'Advisory Fees', icon: BadgeDollarSign, href: '/reports/advisory-fees' },
     { name: 'Cash', icon: Wallet, href: '/reports/cash' },
@@ -71,6 +76,7 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
       href: "/CRM/advisors",
       icon: ContactIcon,
     },
+
   ],
   'Mail': [
     {
@@ -143,8 +149,17 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
     { name: 'Dashboard', icon: LayoutGrid, href: '/dashboard' },
 
     { name: 'Alerts', icon: Bell, href: '/alerts' },
-    { name: 'Ticket', icon: KanbanSquare, href: '/tickets/home-office' },
     { name: 'The Bullpen', icon: Megaphone, href: '/bullpen' },
     { name: 'Wall Street', icon: TrendingUp, href: '/wall-street' },
+  ],
+  'Tickets': [
+    { name: 'Create Ticket', icon: PlusCircle, href: '/tickets/create' },
+    { name: 'Inbox', icon: Inbox, href: '/tickets/home-office' }
+  ],
+  'Teams': [
+    { name: 'Activity', icon: Activity, href: '/teams/activity' },
+    { name: 'Chat', icon: MessageSquare, href: '/teams/chat' },
+    { name: 'Calendar', icon: CalendarDays, href: '/teams/calendar' },
+    { name: 'Calls', icon: Phone, href: '/teams/calls' },
   ]
 };

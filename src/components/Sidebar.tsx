@@ -39,11 +39,14 @@ const analyticsItems: NavItem[] = navigationData['Analytics'];
 const resourceItems: NavItem[] = navigationData['Resources'];
 const agentsItems: NavItem[] = navigationData['Agents'];
 
+const ticketsItems: NavItem[] = navigationData['Tickets'];
+const teamsItems: NavItem[] = navigationData['Teams'];
+
 // Standalone items
 const dashboardItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Dashboard')!;
 
 const alertsItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Alerts')!;
-const ticketItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Ticket')!;
+// const ticketItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Ticket')!;
 const bullpenItem: NavItem = navigationData['Standalone'].find(item => item.name === 'The Bullpen')!;
 const wallStreetItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Wall Street')!;
 const settingsItem: NavItem = navigationData['Other'][0];
@@ -93,7 +96,9 @@ export default function Sidebar({
   const isDashboard = useMemo(() => pathname === "/dashboard", [pathname]);
 
   const isAlerts = useMemo(() => pathname === "/alerts", [pathname]);
-  const isTicket = useMemo(() => pathname?.startsWith("/tickets"), [pathname]);
+
+  const isTickets = useMemo(() => pathname?.startsWith("/tickets"), [pathname]);
+  const isTeams = useMemo(() => pathname?.startsWith("/teams"), [pathname]);
   const isBullpen = useMemo(() => pathname === "/bullpen", [pathname]);
   const isWallStreet = useMemo(() => pathname === "/wall-street", [pathname]);
   const isAgents = useMemo(() => pathname?.startsWith("/agents"), [pathname]);
@@ -105,7 +110,11 @@ export default function Sidebar({
   const [openMail, setOpenMail] = useState(isMail);
   const [openAnalytics, setOpenAnalytics] = useState(isAnalytics);
   const [openResources, setOpenResources] = useState(isResources);
+
   const [openAgents, setOpenAgents] = useState(isAgents);
+  const [openTickets, setOpenTickets] = useState(isTickets);
+  const [openTeams, setOpenTeams] = useState(isTeams);
+
 
 
 
@@ -114,7 +123,11 @@ export default function Sidebar({
   useEffect(() => setOpenMail(isMail), [isMail]);
   useEffect(() => setOpenAnalytics(isAnalytics), [isAnalytics]);
   useEffect(() => setOpenResources(isResources), [isResources]);
+
   useEffect(() => setOpenAgents(isAgents), [isAgents]);
+  useEffect(() => setOpenTickets(isTickets), [isTickets]);
+  useEffect(() => setOpenTeams(isTeams), [isTeams]);
+
 
   // When parent asks to open a specific section (after expanding)
   useEffect(() => {
@@ -125,7 +138,9 @@ export default function Sidebar({
 
     setOpenAnalytics(forceOpen === "analytics");
     setOpenResources(forceOpen === "resources");
+    setOpenResources(forceOpen === "resources");
     setOpenAgents(forceOpen === "agents");
+    // setOpenTeams(forceOpen === 'teams'); // if needed
     onForceOpenHandled?.();
   }, [forceOpen, onForceOpenHandled]);
 
@@ -140,7 +155,7 @@ export default function Sidebar({
     href,
     iconClassName
   }: {
-    keyName: SectionKey | "tickets";
+    keyName: SectionKey | "tickets" | "teams";
     title: string; icon: any; open: boolean; setOpen: (v: boolean) => void; items: NavItem[]; href?: string; iconClassName?: string;
   }) => {
     if (!items) return null; // Guard against null/undefined items
@@ -170,7 +185,7 @@ export default function Sidebar({
             {!collapsed && title}
           </span>
 
-          {!collapsed && items.length > 0 && (open ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />)}
+          {!collapsed && (items.length > 0 || keyName === "teams") && (open ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />)}
         </HeaderComponent>
         {items.length > 0 && (
           <div className={`overflow-hidden transition-[max-height] duration-200 ease-in-out ${open && !collapsed ? "max-h-[500px]" : "max-h-0"}`}>
@@ -215,7 +230,9 @@ export default function Sidebar({
 
         <Section keyName="mail" title="Mail" icon={Mail} open={openMail} setOpen={setOpenMail} items={mailItems} iconClassName="text-[hsl(var(--icon-color-1))]" />
 
-        <StandaloneItem item={ticketItem} isActive={isTicket} iconClassName="text-[hsl(var(--icon-color-1))]" />
+        <Section keyName="teams" title="Teams" icon={Users} open={openTeams} setOpen={setOpenTeams} items={teamsItems} href="/teams" iconClassName="text-indigo-400" />
+
+        {/* <StandaloneItem item={ticketItem} isActive={isTicket} iconClassName="text-[hsl(var(--icon-color-1))]" /> */}
 
         <Section keyName="crm" title="CRM" icon={Users} open={openCRM} setOpen={setOpenCRM} items={crmItems} href="/CRM" iconClassName="text-teal-400" />
 
@@ -237,7 +254,15 @@ export default function Sidebar({
 
         <StandaloneItem item={alertsItem} isActive={isAlerts} iconClassName="text-[hsl(var(--chart-5))]" />
 
-        {/* Replaced Standalone Ticket with Section */}
+        <Section
+          keyName="tickets"
+          title="Ticket"
+          icon={KanbanSquare}
+          open={openTickets}
+          setOpen={setOpenTickets}
+          items={ticketsItems}
+          iconClassName="text-[hsl(var(--icon-color-1))]"
+        />
 
 
         <StandaloneItem item={bullpenItem} isActive={isBullpen} iconClassName="text-yellow-500" />

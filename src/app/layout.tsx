@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/auth-context";
 import { NavigationProvider } from '@/contexts/navigation-context';
 import { ThemeProvider } from '@/components/theme-provider';
+import { TicketProvider } from '@/contexts/ticket-context';
 import AppShell from '@/components/AppShell';
 import { ClientLayout } from "@/components/ClientLayout";
 import Image from 'next/image';
@@ -30,10 +31,12 @@ export default function RootLayout({
           >
             <AuthProvider>
               <NavigationProvider>
-                <TooltipProvider delayDuration={0}>
-                  <AppShell>{children}</AppShell>
-                  <Toaster />
-                </TooltipProvider>
+                <TicketProvider>
+                  <TooltipProvider delayDuration={0}>
+                    <AppShell>{children}</AppShell>
+                    <Toaster />
+                  </TooltipProvider>
+                </TicketProvider>
               </NavigationProvider>
             </AuthProvider>
           </ThemeProvider>
