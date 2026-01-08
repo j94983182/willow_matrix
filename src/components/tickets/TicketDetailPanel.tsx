@@ -1,13 +1,20 @@
 import { Ticket, Team } from "@/types/ticket";
 import { Button } from "@/components/ui/button";
-import { ArrowRightLeft, UserCircle2, PlusCircle, UserMinus } from "lucide-react";
+import { ArrowRightLeft, UserCircle2, PlusCircle, UserMinus, ChevronDown, CheckCircle2, XCircle } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { TransferTicketModal } from "./TransferTicketModal";
 import { CreateTicketModal } from "./CreateTicketModal";
+import { CloseTicketModal } from "./CloseTicketModal";
 import { formatDistanceToNow } from "date-fns";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface TicketDetailPanelProps {
     ticket: Ticket | undefined;
@@ -16,11 +23,15 @@ interface TicketDetailPanelProps {
     onUnassign?: (ticketId: string) => void;
     onCreate: (ticketData: { title: string; clientName: string; accountNumber: string; household: string; priority: "Low" | "Medium" | "High"; description: string; attachments?: File[] }) => void;
     onAddActivity: (ticketId: string, message: string, type: 'note' | 'reply') => void;
+    onCloseTicket?: (ticketId: string, status: 'Completed' | 'Closed', message: string, type: 'note' | 'reply') => void;
 }
 
-export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, onUnassign, onAddActivity }: TicketDetailPanelProps) {
+export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, onUnassign, onAddActivity, onCloseTicket }: TicketDetailPanelProps) {
     const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
+    const [closeStatus, setCloseStatus] = useState<'Completed' | 'Closed'>('Completed');
+
     const [replyMode, setReplyMode] = useState<'internal' | 'client' | 'activity'>('client');
     const [message, setMessage] = useState("");
 
@@ -30,13 +41,18 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
         setMessage("");
     };
 
+    const handleOpenCloseModal = (status: 'Completed' | 'Closed') => {
+        setCloseStatus(status);
+        setIsCloseModalOpen(true);
+    };
+
     if (!ticket) {
         return (
             <div className="flex h-full items-center justify-center text-muted-foreground flex-col gap-4">
                 <p>Select a ticket to view details</p>
                 <Button onClick={() => setIsCreateModalOpen(true)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20">
                     <PlusCircle className="h-4 w-4" />
-                    Create Ticket
+                    New Ticket
                 </Button>
                 <CreateTicketModal
                     isOpen={isCreateModalOpen}
@@ -53,10 +69,12 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
         return true; // activity mode shows all
     });
 
+    const isClosed = ticket.status === 'Completed' || ticket.status === 'Closed';
+
     return (
         <div className="flex h-full flex-col">
             {/* Header */}
-            <div className="flex items-center justify-between p-6">
+            <div className="flex items-start justify-between p-6">
                 <div>
                     <div className="flex flex-col gap-1">
                         {/* 1. Ticket Number */}
@@ -132,25 +150,21 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
                     </div>
                 </div>
                 <div className="flex gap-2">
-                    {ticket.assignedTeam !== 'Operations' && ticket.assignedTeam !== 'Unassigned' && (
-                        // If it's another team, maybe can't just take it? logic says unassigned list is where we take from.
-                        // But for now, user said "Assign to Me" for "Unassigned" items.
-                        // Let's keep simpler check: if it's NOT operations, we can assign to self (or transfer).
-                        // Actually user specifically laid out flow for "Unassigned" -> "Assign to me".
+                    {/* Action Buttons */}
+                    {ticket.assignedTeam !== 'Operations' && ticket.assignedTeam !== 'Unassigned' && !isClosed && (
                         <Button onClick={() => onAssignToMe && onAssignToMe(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
                             <UserCircle2 className="h-4 w-4" />
                             Assign to Me
                         </Button>
                     )}
-                    {/* Logic for Unassigned items specifically */}
-                    {ticket.assignedTeam === 'Unassigned' && (
+                    {ticket.assignedTeam === 'Unassigned' && !isClosed && (
                         <Button onClick={() => onAssignToMe && onAssignToMe(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
                             <UserCircle2 className="h-4 w-4" />
                             Assign to Me
                         </Button>
                     )}
 
-                    {ticket.assignedTeam === 'Operations' && (
+                    {ticket.assignedTeam === 'Operations' && !isClosed && (
                         <Button onClick={() => onUnassign && onUnassign(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
                             <UserMinus className="h-4 w-4" />
                             Unassign
@@ -159,12 +173,38 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
 
                     <Button onClick={() => setIsCreateModalOpen(true)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
                         <PlusCircle className="h-4 w-4" />
-                        Create Ticket
+                        New Ticket
                     </Button>
-                    <Button onClick={() => setIsTransferModalOpen(true)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
-                        <ArrowRightLeft className="h-4 w-4" />
-                        Reassign
-                    </Button>
+
+                    {!isClosed && (
+                        <Button onClick={() => setIsTransferModalOpen(true)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
+                            <ArrowRightLeft className="h-4 w-4" />
+                            Reassign
+                        </Button>
+                    )}
+
+                    {/* Completion Dropdown */}
+                    {!isClosed && onCloseTicket && (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-green-600 text-white hover:bg-green-700">
+                                    <CheckCircle2 className="h-4 w-4" />
+                                    Resolve
+                                    <ChevronDown className="h-4 w-4 ml-1 opacity-70" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => handleOpenCloseModal('Completed')}>
+                                    <CheckCircle2 className="mr-2 h-4 w-4 text-green-500" />
+                                    <span>Mark as Completed</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleOpenCloseModal('Closed')}>
+                                    <XCircle className="mr-2 h-4 w-4 text-orange-500" />
+                                    <span>Mark as Closed</span>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
                 </div>
             </div>
 
@@ -243,8 +283,9 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
                             onChange={(e) => setMessage(e.target.value)}
                             placeholder={replyMode === 'internal' ? "Add an internal note..." : "Type a reply to the client..."}
                             className="w-full rounded-md border bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            disabled={isClosed}
                         />
-                        <Button size="sm" className="absolute right-1 top-1 h-8" onClick={handleSend} disabled={!message.trim()}>Send</Button>
+                        <Button size="sm" className="absolute right-1 top-1 h-8" onClick={handleSend} disabled={!message.trim() || isClosed}>Send</Button>
                     </div>
                 )}
             </div>
@@ -260,6 +301,15 @@ export function TicketDetailPanel({ ticket, onTransfer, onCreate, onAssignToMe, 
                 onClose={() => setIsCreateModalOpen(false)}
                 onCreate={onCreate}
             />
+            {onCloseTicket && (
+                <CloseTicketModal
+                    ticket={ticket}
+                    isOpen={isCloseModalOpen}
+                    onClose={() => setIsCloseModalOpen(false)}
+                    initialStatus={closeStatus}
+                    onConfirm={(status, msg, type) => onCloseTicket(ticket.id, status, msg, type)}
+                />
+            )}
         </div >
     );
 }
