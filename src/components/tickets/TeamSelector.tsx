@@ -10,7 +10,6 @@ interface TeamSelectorProps {
 }
 
 const ALL_TEAMS: Team[] = [
-    "Operations",
     "Advisor Services",
     "Compliance",
     "Principal Review Desk",

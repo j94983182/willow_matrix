@@ -36,7 +36,9 @@ export async function processSeleniumPdf(formData: FormData) {
         const command = `python "${scriptPath}" "${filePath}"`;
 
         console.log(`Executing: ${command}`);
-        const { stdout, stderr } = await execAsync(command);
+        const { stdout, stderr } = await execAsync(command, {
+            env: { ...process.env, GEMINI_API_KEY: process.env.GEMINI_API_KEY }
+        });
 
         console.log('Python Output:', stdout);
         if (stderr) console.error('Python Stderr:', stderr);

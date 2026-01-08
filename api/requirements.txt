@@ -8,3 +8,7 @@ python-multipart
 google-cloud-storage
 
 openpyxl
+
+google-generativeai
+
+python-dotenv

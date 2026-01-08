@@ -19,7 +19,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { ChevronDown } from "lucide-react";
+import { Input } from "@/components/ui/input"; // Added Import
+import { ChevronDown, Search } from "lucide-react"; // Added Search icon
 import { cn } from "@/lib/utils";
 
 
@@ -29,6 +30,7 @@ export default function TicketingPage() {
     const [selectedTicketId, setSelectedTicketId] = useState<string | undefined>(undefined);
     const [activeTab, setActiveTab] = useState("my-queue");
     const [selectedTeam, setSelectedTeam] = useState<Team>("Advisor Services");
+    const [activitySearch, setActivitySearch] = useState(""); // Added state
 
     // Migration effect removed as it is handled in provider
 
@@ -64,7 +66,17 @@ export default function TicketingPage() {
                 ticketTitle: t.title,
                 ticketId: t.id
             }))
-        ).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+        )
+        .filter(a => { // Added filter
+            if (!activitySearch) return true;
+            const searchLower = activitySearch.toLowerCase();
+            return (
+                a.message.toLowerCase().includes(searchLower) ||
+                a.author.toLowerCase().includes(searchLower) ||
+                a.ticketTitle.toLowerCase().includes(searchLower)
+            );
+        })
+        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
     const selectedTicket = tickets.find(t => t.id === selectedTicketId) || undefined;
 
@@ -74,6 +86,7 @@ export default function TicketingPage() {
                 return {
                     ...t,
                     assignedTeam: toTeam,
+                    owner: "N/A", // Explicitly unassign
                     transferHistory: [
                         ...t.transferHistory,
                         {
@@ -234,8 +247,8 @@ export default function TicketingPage() {
     return (
         <div className="flex h-[calc(100vh-6rem)] w-full gap-4 p-4">
             {/* Sidebar / List View */}
-            <div className="w-1/3 min-w-[300px] flex flex-col rounded-xl border bg-card shadow-sm">
-                <div className="p-2 border-b">
+            <div className="w-1/3 min-w-[300px] flex flex-col rounded-xl border dark:border-white/10 bg-card shadow-sm">
+                <div className="p-2 border-b dark:border-white/10">
                     <Select
                         value={selectedTeam}
                         onValueChange={(v) => setSelectedTeam(v as Team)}
@@ -308,7 +321,7 @@ export default function TicketingPage() {
                             tickets={unassignedItems}
                             selectedTicketId={selectedTicketId}
                             onSelectTicket={(t) => setSelectedTicketId(t.id)}
-                            title={`${selectedTeam} Unassigned`}
+                            title="Unassigned"
                         />
                     </TabsContent>
 
@@ -346,8 +359,17 @@ export default function TicketingPage() {
                         />
                     </TabsContent>
                     <TabsContent value="activity" className="flex-1 overflow-y-auto p-0 m-0">
-                        <div className="p-4">
-                            <h3 className="font-semibold text-lg">{selectedTeam} Activity</h3>
+                        <div className="p-4 space-y-4">
+                            <h3 className="font-semibold text-lg">Activity</h3>
+                            <div className="relative">
+                                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                    placeholder="Search activity..."
+                                    value={activitySearch}
+                                    onChange={(e) => setActivitySearch(e.target.value)}
+                                    className="pl-8"
+                                />
+                            </div>
                         </div>
                         <div className="p-2 space-y-3">
                             {allActivities.map((activity) => (
@@ -383,7 +405,6 @@ export default function TicketingPage() {
             <div className="flex-1 rounded-xl border bg-card shadow-sm overflow-hidden">
                 <TicketDetailPanel
                     ticket={selectedTicketId ? tickets.find(t => t.id === selectedTicketId) : undefined}
-                    onTransfer={(id, team) => handleTransfer(id, team, "Manual transfer")}
                     onTransfer={(id, team) => handleTransfer(id, team, "Manual transfer")}
                     onAssignToMe={handleAssignToMe}
                     onUnassign={handleUnassign}

@@ -143,20 +143,20 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                 <div className="flex gap-2">
                     {/* Action Buttons */}
                     {ticket.assignedTeam !== 'Operations' && ticket.assignedTeam !== 'Unassigned' && !isClosed && (
-                        <Button onClick={() => onAssignToMe && onAssignToMe(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
+                        <Button onClick={() => onAssignToMe && onAssignToMe(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700">
                             <UserCircle2 className="h-4 w-4" />
                             Assign to Me
                         </Button>
                     )}
                     {ticket.assignedTeam === 'Unassigned' && !isClosed && (
-                        <Button onClick={() => onAssignToMe && onAssignToMe(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
+                        <Button onClick={() => onAssignToMe && onAssignToMe(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700">
                             <UserCircle2 className="h-4 w-4" />
                             Assign to Me
                         </Button>
                     )}
 
                     {ticket.assignedTeam === 'Operations' && !isClosed && (
-                        <Button onClick={() => onUnassign && onUnassign(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
+                        <Button onClick={() => onUnassign && onUnassign(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700">
                             <UserMinus className="h-4 w-4" />
                             Unassign
                         </Button>
@@ -165,7 +165,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
 
 
                     {!isClosed && (
-                        <Button onClick={() => setIsTransferModalOpen(true)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700">
+                        <Button onClick={() => setIsTransferModalOpen(true)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700">
                             <ArrowRightLeft className="h-4 w-4" />
                             Reassign
                         </Button>

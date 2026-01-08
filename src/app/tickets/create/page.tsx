@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function CreateTicketPage() {
     const [title, setTitle] = useState("");
-    const [clientName, setClientName] = useState("");
+    // const [clientName, setClientName] = useState(""); // Removed
     const [accountNumber, setAccountNumber] = useState("");
     const [household, setHousehold] = useState("");
     const [team, setTeam] = useState<Team>("Unassigned");
@@ -26,13 +26,13 @@ export default function CreateTicketPage() {
     const { toast } = useToast();
 
     const handleCreate = () => {
-        if (title.trim() && clientName.trim()) {
-            console.log({ title, clientName, accountNumber, household, team, priority, description });
+        if (title.trim() && description.trim()) {
+            console.log({ title, accountNumber, household, team, priority, description });
 
             const newTicket: Ticket = {
                 id: `T-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`,
                 title,
-                clientName,
+                clientName: "N/A", // Removed field, setting default
                 accountNumber,
                 household,
                 status: "Open",
@@ -65,7 +65,7 @@ export default function CreateTicketPage() {
 
             // Reset
             setTitle("");
-            setClientName("");
+            // setClientName("");
             setAccountNumber("");
             setHousehold("");
             setTeam("Unassigned");
@@ -75,7 +75,7 @@ export default function CreateTicketPage() {
     };
 
     return (
-        <div className="container mx-auto py-10 max-w-2xl">
+        <div className="container mx-auto py-10 mt-12 max-w-2xl bg-card rounded-lg dark:border-none border border-gray-200/50 shadow-sm transition-all duration-200 p-8">
             <div className="mb-8">
                 <h1 className="text-2xl font-bold flex items-center gap-2">
                     <PlusCircle className="h-6 w-6" />
@@ -93,7 +93,7 @@ export default function CreateTicketPage() {
                 </div>
 
                 <div className="grid gap-2">
-                    <Label htmlFor="title">Subject</Label>
+                    <Label htmlFor="title">Subject <span className="text-red-500">*</span></Label>
                     <Input
                         id="title"
                         placeholder="e.g. Wire Transfer Request"
@@ -104,15 +104,6 @@ export default function CreateTicketPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="client">Client Name</Label>
-                        <Input
-                            id="client"
-                            placeholder="e.g. John Doe"
-                            value={clientName}
-                            onChange={(e) => setClientName(e.target.value)}
-                        />
-                    </div>
-                    <div className="grid gap-2">
                         <Label htmlFor="accountNumber">Account Number</Label>
                         <Input
                             id="accountNumber"
@@ -121,7 +112,6 @@ export default function CreateTicketPage() {
                             onChange={(e) => setAccountNumber(e.target.value)}
                         />
                     </div>
-
                 </div>
 
                 <div className="grid gap-2">
@@ -149,7 +139,7 @@ export default function CreateTicketPage() {
                 </div>
 
                 <div className="grid gap-2">
-                    <Label htmlFor="description">Description</Label>
+                    <Label htmlFor="description">Description <span className="text-red-500">*</span></Label>
                     <Textarea
                         id="description"
                         placeholder="Detailed description of the request..."
@@ -169,7 +159,7 @@ export default function CreateTicketPage() {
                 </div>
 
                 <div className="flex justify-end pt-4">
-                    <Button onClick={handleCreate} disabled={!title.trim() || !clientName.trim()} className="w-full sm:w-auto">
+                    <Button onClick={handleCreate} disabled={!title.trim() || !description.trim()} className="w-full sm:w-auto">
                         Create Ticket
                     </Button>
                 </div>
