@@ -55,7 +55,7 @@ export const toolbarSections: ToolbarSection[] = [
   { id: 'Resources', title: 'Resources' },
 ];
 
-export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' | 'Mail', NavItem[]> = {
+export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' | 'Mail' | 'Agents', NavItem[]> = {
   'Reports': [
     { name: 'Advisory Fees', icon: BadgeDollarSign, href: '/reports/advisory-fees' },
     { name: 'Cash', icon: Wallet, href: '/reports/cash' },
@@ -133,6 +133,9 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
     { name: 'Documents', icon: FileStack, href: '/resources/documents' },
     { name: 'External', icon: Globe, href: '/resources/external' },
   ],
+  'Agents': [
+    { name: 'Advisory', icon: FileText, href: '/agents/advisory' },
+  ],
   'Other': [
     { name: 'Settings', icon: Settings, href: '/settings' },
   ],
@@ -143,6 +146,5 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
     { name: 'Ticket', icon: KanbanSquare, href: '/tickets/home-office' },
     { name: 'The Bullpen', icon: Megaphone, href: '/bullpen' },
     { name: 'Wall Street', icon: TrendingUp, href: '/wall-street' },
-    { name: 'Agents', icon: Bot, href: '/agents' },
   ]
 };

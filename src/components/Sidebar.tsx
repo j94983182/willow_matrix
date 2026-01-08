@@ -30,13 +30,14 @@ import { navigationData } from "@/lib/navigation-data";
 import { useNavigation, type NavItem } from "@/contexts/navigation-context";
 import { cn } from "@/lib/utils";
 
-export type SectionKey = "reports" | "crm" | "analytics" | "resources" | "mail";
+export type SectionKey = "reports" | "crm" | "analytics" | "resources" | "mail" | "agents";
 
 const reportItems: NavItem[] = navigationData['Reports'];
 const crmItems: NavItem[] = navigationData['CRM'];
 const mailItems: NavItem[] = navigationData['Mail'];
 const analyticsItems: NavItem[] = navigationData['Analytics'];
 const resourceItems: NavItem[] = navigationData['Resources'];
+const agentsItems: NavItem[] = navigationData['Agents'];
 
 // Standalone items
 const dashboardItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Dashboard')!;
@@ -45,7 +46,6 @@ const alertsItem: NavItem = navigationData['Standalone'].find(item => item.name 
 const ticketItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Ticket')!;
 const bullpenItem: NavItem = navigationData['Standalone'].find(item => item.name === 'The Bullpen')!;
 const wallStreetItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Wall Street')!;
-const agentsItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Agents')!;
 const settingsItem: NavItem = navigationData['Other'][0];
 
 
@@ -96,7 +96,7 @@ export default function Sidebar({
   const isTicket = useMemo(() => pathname?.startsWith("/tickets"), [pathname]);
   const isBullpen = useMemo(() => pathname === "/bullpen", [pathname]);
   const isWallStreet = useMemo(() => pathname === "/wall-street", [pathname]);
-  const isAgents = useMemo(() => pathname === "/agents", [pathname]);
+  const isAgents = useMemo(() => pathname?.startsWith("/agents"), [pathname]);
   const isSettings = useMemo(() => pathname === "/settings", [pathname]);
 
 
@@ -105,6 +105,7 @@ export default function Sidebar({
   const [openMail, setOpenMail] = useState(isMail);
   const [openAnalytics, setOpenAnalytics] = useState(isAnalytics);
   const [openResources, setOpenResources] = useState(isResources);
+  const [openAgents, setOpenAgents] = useState(isAgents);
 
 
 
@@ -113,6 +114,7 @@ export default function Sidebar({
   useEffect(() => setOpenMail(isMail), [isMail]);
   useEffect(() => setOpenAnalytics(isAnalytics), [isAnalytics]);
   useEffect(() => setOpenResources(isResources), [isResources]);
+  useEffect(() => setOpenAgents(isAgents), [isAgents]);
 
   // When parent asks to open a specific section (after expanding)
   useEffect(() => {
@@ -123,6 +125,7 @@ export default function Sidebar({
 
     setOpenAnalytics(forceOpen === "analytics");
     setOpenResources(forceOpen === "resources");
+    setOpenAgents(forceOpen === "agents");
     onForceOpenHandled?.();
   }, [forceOpen, onForceOpenHandled]);
 
@@ -239,7 +242,16 @@ export default function Sidebar({
 
         <StandaloneItem item={bullpenItem} isActive={isBullpen} iconClassName="text-yellow-500" />
         <StandaloneItem item={wallStreetItem} isActive={isWallStreet} iconClassName="text-green-400" />
-        <StandaloneItem item={agentsItem} isActive={isAgents} iconClassName="text-purple-500" />
+
+        <Section
+          keyName="agents"
+          title="Agents"
+          icon={Bot}
+          open={openAgents}
+          setOpen={setOpenAgents}
+          items={agentsItems}
+          iconClassName="text-purple-500"
+        />
 
       </div>
 
