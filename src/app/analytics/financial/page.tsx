@@ -9,24 +9,28 @@ const topMetricCardsData = [
   {
     title: "Total Revenue",
     value: "$2.3M",
+    description: "+10% from last month",
     icon: DollarSign,
     iconClassName: "text-[hsl(var(--chart-1))]",
   },
   {
     title: "Net Profit Margin",
     value: "18.5%",
+    description: "+2.1% from last month",
     icon: TrendingUp,
     iconClassName: "text-[hsl(var(--chart-3))]",
   },
   {
     title: "Operational Costs",
     value: "$850K",
+    description: "-5% from last month",
     icon: CreditCard,
     iconClassName: "text-[hsl(var(--chart-5))]",
   },
   {
     title: "Average Revenue per Client",
     value: "$12,450",
+    description: "+4% from last month",
     icon: DollarSign,
     iconClassName: "text-[hsl(var(--chart-2))]",
   },

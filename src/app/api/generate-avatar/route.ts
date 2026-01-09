@@ -14,7 +14,7 @@ export async function POST(req: Request) {
         }
 
         console.log("Calling generateAvatarFlow...");
-        const result = await generateAvatarFlow({ image });
+        const result = await generateAvatarFlow({ photoUrl: image });
         console.log("generateAvatarFlow success");
 
         return Response.json(result);

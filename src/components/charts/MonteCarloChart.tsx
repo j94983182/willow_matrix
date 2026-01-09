@@ -77,7 +77,7 @@ export function MonteCarloChart({ data }: MonteCarloChartProps) {
           stroke="hsl(var(--muted-foreground))"
         />
         <ChartTooltip
-          cursorLine={false}
+          cursor={false}
           content={
             <ChartTooltipContent
               indicator="dot"
@@ -117,7 +117,7 @@ export function MonteCarloChart({ data }: MonteCarloChartProps) {
           stroke="transparent"
           stackId="percentiles"
           activeDot={false}
-          nameKey="p05_p95"
+          name="p05_p95"
           yAxisId={0}
         />
          <Area
@@ -127,7 +127,7 @@ export function MonteCarloChart({ data }: MonteCarloChartProps) {
           stroke="transparent"
           stackId="percentiles" // Must match the one above
           activeDot={false}
-          nameKey="p05_p95" // This is just for the tooltip content, not for direct rendering
+          name="p05_p95" // This is just for the tooltip content, not for direct rendering
           yAxisId={0}
         />
          <Area
@@ -138,7 +138,7 @@ export function MonteCarloChart({ data }: MonteCarloChartProps) {
           stroke="transparent"
           stackId="percentilesInner"
           activeDot={false}
-          nameKey="p25_p75"
+          name="p25_p75"
           yAxisId={0}
         />
         <Area
@@ -148,7 +148,7 @@ export function MonteCarloChart({ data }: MonteCarloChartProps) {
           stroke="transparent"
           stackId="percentilesInner"
           activeDot={false}
-          nameKey="p25_p75" 
+          name="p25_p75"
           yAxisId={0}
         />
         <Line
@@ -158,7 +158,7 @@ export function MonteCarloChart({ data }: MonteCarloChartProps) {
           strokeWidth={2.5}
           dot={false}
           activeDot={{ r: 5, fill: "var(--color-median)", strokeWidth: 0 }}
-          nameKey="median"
+          name="median"
           yAxisId={0}
         />
         <ChartLegend content={<ChartLegendContent />} />

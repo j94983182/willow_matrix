@@ -4,7 +4,7 @@
 import * as React from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { DropTile } from "./DropTile";
+import UploadCard from "@/components/UploadCard";
 
 type SelectReportsModalProps = {
   open: boolean;
@@ -33,9 +33,9 @@ export function SelectReportsModal({ open, onOpenChange, onComplete }: SelectRep
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <DropTile label="Report 1" file={report1} onFile={setReport1} />
-          <DropTile label="Report 2" file={report2} onFile={setReport2} />
-          <DropTile label="Report 3" file={report3} onFile={setReport3} />
+          <UploadCard dropzoneText="Report 1" file={report1} onFileChange={setReport1} />
+          <UploadCard dropzoneText="Report 2" file={report2} onFileChange={setReport2} />
+          <UploadCard dropzoneText="Report 3" file={report3} onFileChange={setReport3} />
         </div>
 
         <DialogFooter className="flex items-center justify-between sm:justify-between w-full">
