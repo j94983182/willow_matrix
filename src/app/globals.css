@@ -239,7 +239,7 @@
 /* ===== GLOBAL BORDER OVERRIDE FOR DARK THEME ===== */
 
 .dark {
-  --nav-divider: rgba(255, 255, 255, 0.06) !important;
+  --nav-divider: rgba(255, 255, 255, 0.04) !important;
 }
 
 /* Remove all hardcoded bright borders from dark mode tables and cards */
@@ -257,10 +257,10 @@
    Applies to EVERY card globally
 ============================ */
 :root {
-  --card-border-global-light: rgba(0,0,0,0.08);
+  --card-border-global-light: rgba(0,0,0,0.08); /* Keep light mode as is */
 }
 .dark {
-  --card-border-global-dark: rgba(255,255,255,0.08);
+  --card-border-global-dark: rgba(255,255,255,0.04); /* Reduced from 0.08 to 0.04 */
 }
 
 /* All cards use the same subtle border */

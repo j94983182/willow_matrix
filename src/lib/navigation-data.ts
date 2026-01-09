@@ -13,6 +13,7 @@ import {
   BarChart3,
   Users,
   TrendingUp,
+  TrendingDown,
   Repeat,
   ShieldAlert,
   PieChart,
@@ -142,6 +143,7 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
   'Agents': [
     { name: 'Advisory', icon: FileText, href: '/agents/advisory' },
     { name: 'Reminders', icon: ListChecks, href: '/agents/reminders' },
+    { name: 'Margin', icon: TrendingDown, href: '/agents/margin' },
   ],
   'Other': [
     { name: 'Settings', icon: Settings, href: '/settings' },
