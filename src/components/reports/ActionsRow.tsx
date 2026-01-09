@@ -12,10 +12,15 @@ type Props = {
   runState: RunState;
   onRun: () => void;
   onExcel?: () => void;
+  onDownloadExcel?: () => void; // Alias for compatibility
   excelEnabled?: boolean;
   onToggleKeyMetrics?: () => void;
-  onModalComplete: (files: File[]) => void;
+  onModalComplete?: (files: File[]) => void;
   requiredFileCount?: number;
+  activeView?: "maven" | "key-metrics";
+  onToggleMaven?: () => void;
+  isMavenOpen?: boolean;
+  canOpenMaven?: boolean;
 };
 
 export default function ActionsRow({
@@ -23,13 +28,21 @@ export default function ActionsRow({
   runState,
   onRun,
   onExcel,
+  onDownloadExcel,
   excelEnabled,
   onToggleKeyMetrics,
   onModalComplete,
   requiredFileCount = 1,
+  activeView,
+  onToggleMaven,
+  isMavenOpen,
+  canOpenMaven,
 }: Props) {
     const [modalOpen, setModalOpen] = React.useState(false);
-    
+
+    // Use onDownloadExcel if provided, otherwise onExcel
+    const handleExcel = onDownloadExcel || onExcel;
+
   return (
     <>
       <div className="report-actions flex items-center justify-center gap-3">
@@ -38,20 +51,22 @@ export default function ActionsRow({
           filesReady={filesReady}
           running={runState === 'running'}
           downloadHref={"#"} // Download templates is always available
-          onExcel={onExcel}
-          excelEnabled={excelEnabled}
+          onExcel={handleExcel}
+          excelEnabled={excelEnabled !== undefined ? excelEnabled : !!handleExcel}
           onKeyMetrics={runState === 'success' ? onToggleKeyMetrics : undefined}
           onDownloadClick={() => setModalOpen(true)}
         />
       </div>
 
-      <ReportDownloadModal
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        title="Download Required Reports"
-        onComplete={onModalComplete}
-        requiredFileCount={requiredFileCount}
-      />
+      {onModalComplete && (
+        <ReportDownloadModal
+          open={modalOpen}
+          onOpenChange={setModalOpen}
+          title="Download Required Reports"
+          onComplete={onModalComplete}
+          requiredFileCount={requiredFileCount}
+        />
+      )}
     </>
   );
 }

@@ -30,7 +30,7 @@ export function PieAutoColors(props: PieProps & { autoCellsCount?: number }) {
     (c: any) => c?.type?.displayName === "Cell"
   );
   return (
-    <RCPie {...rest}>
+    <RCPie {...(rest as any)}>
       {hasCells
         ? children
         : typeof autoCellsCount === "number" && autoCellsCount > 0
@@ -53,6 +53,6 @@ function withSeriesColor<T extends { stroke?: string; fill?: string }>(
   };
 }
 
-export const BarAutoColors  = withSeriesColor<BarProps>(RCBar);
-export const LineAutoColors = withSeriesColor<LineProps>(RCLine);
-export const AreaAutoColors = withSeriesColor<AreaProps>(RCArea);
+export const BarAutoColors  = withSeriesColor<BarProps>(RCBar as any);
+export const LineAutoColors = withSeriesColor<LineProps>(RCLine as any);
+export const AreaAutoColors = withSeriesColor<AreaProps>(RCArea as any);

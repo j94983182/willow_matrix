@@ -12,7 +12,7 @@ const GenerateAvatarOutputSchema = z.object({
     error: z.string().optional(),
 });
 
-export async function generateAvatar(input: z.infer<typeof GenerateAvatarInputSchema>) {
+export async function generateAvatarFlow(input: z.infer<typeof GenerateAvatarInputSchema>) {
     if (!process.env.GEMINI_API_KEY) {
         console.error("GEMINI_API_KEY is missing");
         // Fallback to demo mode if no key

@@ -69,7 +69,8 @@ export function OverallContributionDonutChart({
             strokeWidth={2}
             stroke="hsl(var(--card))" 
             activeIndex={activeIndex ?? undefined}
-            activeShape={({ cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill, payload, percent }) => {
+            activeShape={(props: any) => {
+              const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill, payload, percent } = props;
               return (
                 <g>
                   <text x={cx} y={cy! - 15} textAnchor="middle" dominantBaseline="central" className="text-4xl font-bold" style={{ fill: 'hsl(var(--primary))' }}>

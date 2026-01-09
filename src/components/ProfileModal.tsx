@@ -107,30 +107,6 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
         }
     };
 
-    const handleGenerateAvatar = async () => {
-        if (!photoPreview) return;
-
-        setIsGeneratingAvatar(true);
-        try {
-            const result = await generateAvatar({ photoUrl: photoPreview });
-            if (result.avatarUrl) {
-                setPhotoPreview(result.avatarUrl);
-                setProfileData(prev => ({ ...prev, photoUrl: result.avatarUrl! }));
-                // Immediate save for avatar
-                updateProfile({ photoUrl: result.avatarUrl! });
-            } else if (result.error) {
-                console.error(result.error);
-                // Ideally show a toast here, but alert for now as per minimal changes
-                alert(result.error);
-            }
-        } catch (error) {
-            console.error("Failed to generate avatar:", error);
-            alert("An error occurred while generating the avatar.");
-        } finally {
-            setIsGeneratingAvatar(false);
-        }
-    };
-
     if (!isOpen) return null;
 
     return createPortal(
@@ -183,7 +159,7 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                             <Button
                                 type="button"
                                 variant="secondary"
-                                onClick={() => {/* AI generation will go here */ }}
+                                onClick={handleGenerateAIAvatar}
                                 disabled={isGeneratingAvatar || !photoPreview}
                                 className="gap-2"
                             >

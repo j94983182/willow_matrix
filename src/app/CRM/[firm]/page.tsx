@@ -92,7 +92,7 @@ export default function FirmProfile() {
   }
 
   const teamMembers = [
-    ...(data.advisors || []).map((a, index) => ({
+    ...(data.advisors || []).map((a: any, index: number) => ({
       ...a,
       role: "Financial Advisor",
       isAdvisor: true,
@@ -101,7 +101,7 @@ export default function FirmProfile() {
       crd: a.crd || generateCrd(),
       pin: a.pin || generatePin(),
     })),
-    ...(data.associates || []).map((a, index) => ({
+    ...(data.associates || []).map((a: any, index: number) => ({
       ...a,
       role: a.role || "Client Associate",
       isAdvisor: false,

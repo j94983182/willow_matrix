@@ -21,10 +21,12 @@ function norm(p?: number) {
   return p <= 1 ? Math.round(Math.max(0, Math.min(1, p)) * 100) : Math.round(Math.max(0, Math.min(100, p)));
 }
 
+type FeedbackIssues = NonNullable<NonNullable<TrainingEvent["feedback"]>["issues"]>[number];
+
 export default function ResponseFeedback(props: Props) {
   const [submitted, setSubmitted] = useState(false);
   const [helpful, setHelpful] = useState<boolean | null>(null);
-  const [issues, setIssues] = useState<Array<TrainingEvent["feedback"]["issues"][number]>>([]);
+  const [issues, setIssues] = useState<Array<FeedbackIssues>>([]);
   const [correction, setCorrection] = useState("");
   const [citationsOk, setCitationsOk] = useState<boolean | null>(null);
   const [sourcesOk, setSourcesOk] = useState<boolean | null>(null);
@@ -33,7 +35,7 @@ export default function ResponseFeedback(props: Props) {
   const pct = useMemo(() => norm(props.confidence), [props.confidence]);
   const srcs = props.sources ?? [];
 
-  function toggleIssue(k: TrainingEvent["feedback"]["issues"][number]) {
+  function toggleIssue(k: FeedbackIssues) {
     setIssues((arr) => (arr.includes(k) ? arr.filter(x => x !== k) : [...arr, k]));
   }
 

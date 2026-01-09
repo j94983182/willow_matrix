@@ -61,17 +61,18 @@ export function AssetAllocationDonutChart({ data }: { data: ChartDataItem[] }) {
             activeIndex={activeIndex ?? undefined}
             onMouseEnter={(_, index) => setActiveIndex(index)}
             onMouseLeave={() => setActiveIndex(null)}
-            activeShape={({
-              cx,
-              cy,
-              innerRadius,
-              outerRadius,
-              startAngle,
-              endAngle,
-              fill,
-              payload,
-              percent,
-            }) => {
+            activeShape={(props: any) => {
+              const {
+                cx,
+                cy,
+                innerRadius,
+                outerRadius,
+                startAngle,
+                endAngle,
+                fill,
+                payload,
+                percent,
+              } = props;
               return (
                 <g>
                   <text

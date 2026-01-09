@@ -3,7 +3,7 @@
 "use client";
 
 import type { User } from "firebase/auth";
-import { signInWithPopup, signOut as firebaseSignOut, onAuthStateChanged, type OAuthCredential } from "firebase/auth";
+import { signInWithPopup, signOut as firebaseSignOut, onAuthStateChanged, type OAuthCredential, GoogleAuthProvider } from "firebase/auth";
 import * as React from "react";
 import { auth, googleAuthProvider } from "@/firebase/config";
 
@@ -67,7 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const result = await signInWithPopup(auth, googleAuthProvider);
       // This gives you a Google Access Token. You can use it to access the Google API.
-      const credential = result.credential as OAuthCredential; // Cast to specific type
+      const credential = GoogleAuthProvider.credentialFromResult(result);
       if (credential && credential.accessToken) {
         // The onAuthStateChanged listener will handle setting the user and app-level token.
         // We can store the google-specific one if we need it for gmail, etc.
