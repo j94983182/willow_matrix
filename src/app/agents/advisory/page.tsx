@@ -22,6 +22,7 @@ export default function AdvisoryAgentsPage() {
     const [isProcessing, setIsProcessing] = useState(false);
     const [status, setStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null);
     const [history, setHistory] = useState<HistoryItem[]>([]);
+    const [searchQuery, setSearchQuery] = useState('');
 
     // Handlers
     const onDrop = useCallback((acceptedFiles: File[]) => {
@@ -89,10 +90,15 @@ export default function AdvisoryAgentsPage() {
         isDragReject
     } = useDropzone({
         onDrop,
-        accept: { 'application/pdf': ['.pdf'] },
+        accept: { 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'] },
         maxFiles: 1,
         multiple: false,
     });
+
+    const filteredHistory = history.filter(item =>
+        item.fileName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (item.fee && item.fee.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
 
     return (
         <div className="p-8 max-w-5xl mx-auto space-y-8">
@@ -183,10 +189,10 @@ export default function AdvisoryAgentsPage() {
                                     </div>
                                     <div className="space-y-2">
                                         <p className="text-xl font-medium">
-                                            {isDragActive ? "Drop the PDF here" : "Upload Advisory Document"}
+                                            {isDragActive ? "Drop the file here" : "Upload Advisory Document"}
                                         </p>
                                         <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                                            Drag and drop your PDF file here, or click to browse.
+                                            Drag and drop your Word Document (.docx) here, or click to browse.
                                         </p>
                                     </div>
                                 </>
@@ -197,21 +203,39 @@ export default function AdvisoryAgentsPage() {
 
                 {/* 2. History Card (Below) */}
                 <div className="w-full rounded-3xl border border-border bg-card shadow-sm p-8">
-                    <div className="flex items-center gap-3 mb-6">
-                        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                            <History className="w-5 h-5" />
+                    <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-muted/30 flex items-center justify-center text-muted-foreground">
+                                <History className="w-5 h-5" />
+                            </div>
+                            <h2 className="text-xl font-semibold">History</h2>
                         </div>
-                        <h2 className="text-xl font-semibold">History</h2>
+
+                        {/* Search Bar */}
+                        <div className="relative w-64">
+                            <input
+                                type="text"
+                                placeholder="Search history..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full h-10 pl-4 pr-10 rounded-xl border border-border bg-muted/20 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/50"
+                            />
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground/50">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+                            </div>
+                        </div>
                     </div>
 
                     <div className="space-y-4">
-                        {history.length === 0 ? (
+                        {filteredHistory.length === 0 ? (
                             <div className="py-12 flex flex-col items-center justify-center text-muted-foreground/50 gap-2 border-2 border-dashed border-muted-foreground/10 rounded-2xl">
                                 <History className="w-10 h-10 opacity-20" />
-                                <p className="text-sm">No files processed yet</p>
+                                <p className="text-sm">
+                                    {searchQuery ? "No matching records found" : "No files processed yet"}
+                                </p>
                             </div>
                         ) : (
-                            history.map((item) => (
+                            filteredHistory.map((item) => (
                                 <div key={item.id} className="group flex items-center justify-between p-5 rounded-2xl border border-border/50 bg-muted/20 hover:bg-muted/40 transition-all">
                                     <div className="flex items-start gap-4">
                                         <div className={cn(

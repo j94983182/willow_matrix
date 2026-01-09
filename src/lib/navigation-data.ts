@@ -141,6 +141,7 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
   ],
   'Agents': [
     { name: 'Advisory', icon: FileText, href: '/agents/advisory' },
+    { name: 'Reminders', icon: ListChecks, href: '/agents/reminders' },
   ],
   'Other': [
     { name: 'Settings', icon: Settings, href: '/settings' },

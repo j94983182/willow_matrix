@@ -1,6 +1,6 @@
 import sys
 import json
-import pdfplumber
+import docx
 import os
 import re
 import webbrowser
@@ -10,7 +10,7 @@ from openpyxl.styles import Font
 import google.generativeai as genai
 from dotenv import load_dotenv
 
-def extract_and_update(pdf_path, excel_path):
+def extract_and_update(doc_path, excel_path):
     extraction_results = {
         "fee": None, # Kept for backward compatibility with frontend
         "gemini_data": {},
@@ -32,69 +32,77 @@ def extract_and_update(pdf_path, excel_path):
         genai.configure(api_key=api_key)
         model = genai.GenerativeModel('models/gemini-2.0-flash')
         
-        # 1. Extract Text from Specific Pages
-        # Pages handling (0-indexed):
-        # Page 1 -> 0
-        # Page 10 -> 9
-        # Page 11 -> 10
-        # Page 12 -> 11
-        # Page 13 -> 12
-        # Page 14 -> 13
-        target_pages = {
-            0: "Page 1",
-            9: "Page 10",
-            10: "Page 11",
-            11: "Page 12", 
-            12: "Page 13", 
-            13: "Page 14"
-        }
+        # 1. Extract Text from DOCX
+        # We will extract text from Paragraphs and Tables
         
-        pdf_text_content = ""
+        doc_text_content = ""
         
-        with pdfplumber.open(pdf_path) as pdf:
-            total_pages = len(pdf.pages)
-            for page_idx, page_label in target_pages.items():
-                if page_idx < total_pages:
-                    text = pdf.pages[page_idx].extract_text()
-                    if text:
-                        pdf_text_content += f"\n--- {page_label} ---\n{text}\n"
-                    else:
-                        extraction_results["debug_notes"].append(f"No text extracted from {page_label}")
-                else:
-                    extraction_results["debug_notes"].append(f"{page_label} does not exist in PDF")
+        try:
+            doc = docx.Document(doc_path)
+            
+            # Extract Paragraphs
+            doc_text_content += "\n--- DOC CONTENT ---\n"
+            for para in doc.paragraphs:
+                if para.text.strip():
+                   doc_text_content += para.text + "\n"
+            
+            # Extract Tables (often where fees are)
+            doc_text_content += "\n--- TABLE CONTENT ---\n"
+            for table in doc.tables:
+                for row in table.rows:
+                    row_text = []
+                    for cell in row.cells:
+                        if cell.text.strip():
+                            row_text.append(cell.text.strip())
+                    if row_text:
+                        doc_text_content += " | ".join(row_text) + "\n"
+                        
+        except Exception as doc_err:
+             extraction_results["debug_notes"].append(f"Error reading .docx: {doc_err}")
+             return {"error": f"Failed to read .docx file: {doc_err}", "status": "failed"}
 
-        if not pdf_text_content:
-             return {"error": "No text could be extracted from the target pages.", "status": "failed"}
+        if not doc_text_content:
+             return {"error": "No text could be extracted from the document.", "status": "failed"}
+
+        # DEBUG: Write extracted text to file for User Verification
+        debug_path = os.path.join(os.path.dirname(excel_path), "debug_extracted_text.txt")
+        with open(debug_path, "w", encoding="utf-8") as f:
+            f.write(doc_text_content)
 
         # DEBUG: Print extracted text to stderr
         import sys
         print("=" * 50, file=sys.stderr)
-        print("EXTRACTED PDF TEXT:", file=sys.stderr)
-        print(pdf_text_content[:3000], file=sys.stderr)  # First 3000 chars
+        print("EXTRACTED DOC TEXT:", file=sys.stderr)
+        print(doc_text_content[:3000], file=sys.stderr)  # First 3000 chars
         print("=" * 50, file=sys.stderr)
 
         # 2. Query Gemini
         prompt = f"""
-        Analyze the following text extracted from an advisory financial document and extract the specific data points.
+        Analyze the following text extracted from an Advisory Agreement and extract the specific data points.
         Return ONLY a raw JSON object. No markdown.
 
-        Data Points to Extract (Use these specific hints):
+        CRITICAL INSTRUCTIONS:
+        1. **Fee:** Look at the "Annualized Investment Advisory Fee" table. IF EMPTY, look immediately below at "Other Arrangements" or "Flat Fee". (Target value in text is often like 'Flat 1%' or similar).
+        2. **Client Name:** Distinguish between the "Entity/Trust Name" (often Top line) and the "Signer Name" (often Bottom line).
+        3. **Date:** Use the "Effective Date" found on Page 1.
 
-        1. "Discretionary or Non-Discretionary" (Page 1) -> Look at the top right header. Only return "Discretionary" if you see "Discretionary Advisory Agreement", or "Non-Discretionary" if you see that.
-        2. "Wrap or Non-Wrap" (Page 1) -> Look at the top right header under the agreement title. Return "Wrap" if you see "WRAP Fee Arrangement", otherwise "Non-Wrap".
-        3. "Client Name" (Page 1) -> The name is visually located ABOVE the label "Print Client Name (Trustee or Authorized Signor)". In the text stream, it might appear just before or after that label. Example from document: "Josh Bajorek" is above that line. Extract the name found in that context.
-        4. "Effective Date" (Page 1) -> Look for the paragraph starting "This agreement...". Find the phrase "effective date of". The date (e.g., 01/08/2026) will be immediately after that phrase.
-        5. "ADV Received Date" (Page 10) -> Look for the text "date received ADV". Extract the date associated with it.
-        6. "Client Signed & Dated (Page 11)" -> Return "Yes" if you see a signature line being filled or a date next to a signature on Page 11, otherwise "No".
-        7. "Account Number" (Page 12) -> Look for the section/table with "Account Registration Name & Type". Extract the value corresponding to "Account Number" or any number listed in that account grid.
-        8. "Fee Type" (Page 13) -> Look for "Other Arrangements (flat fee or otherwise)". If the text mentions "flat fee", return "Flat". If it mentions "tiered", return "Tiered".
-        9. "Fee Amount" (Page 13) -> Look for the percentage value (e.g. "1%", "1.00%") listed under or near the "Other Arrangements" or "Investment Advisory Fee" section.
-        10. "Client Signed & Dated (Page 14)" -> Return "Yes" if you see a signature/date on Page 14, otherwise "No".
+        Data Points to Extract:
+
+        1. "Client Entity Name" -> The legal name of the trust or entity (e.g., "Ted Smith Trust").
+        2. "Authorized Signer" -> The name of the person signing (e.g., "Joshua Bajorek").
+        3. "Rep Code" -> Look for a Rep Code (e.g., "TSM") usually on Page 1 or with the rep signature.
+        4. "Effective Date" -> The date the agreement is effective (MM/DD/YYYY).
+        5. "Account Type" -> Combine Discretionary/Non-Discretionary AND Wrap/Non-Wrap status (e.g., "Discretionary Wrap").
+        6. "Fee Structure" -> The fee percentage or arrangement (e.g., "Flat 1%", "Tiered", "1.00%"). PRIORITIZE "Other Arrangements" if standard table is empty.
+        7. "Account Number" -> Look for "Account Number" in registration tables.
+        8. "ADV Received Date" -> Look for "date received ADV".
+        9. "Client Signed P11" -> "Yes" if signature/date present on Agreement page (approx Page 11), else "No".
+        10. "Client Signed P14" -> "Yes" if signature/date present on Fee page (approx Page 13-14), else "No".
 
         If a value is absolutely not found, return "Not Found".
 
         Extracted Document Text:
-        {pdf_text_content}
+        {doc_text_content}
         """
 
         response = model.generate_content(prompt)
@@ -110,15 +118,13 @@ def extract_and_update(pdf_path, excel_path):
         extraction_results["gemini_data"] = data
         
         # Set "fee" top level key for the Frontend History Card
-        # Combine Type and Amount for display
-        fee_display = f"{data.get('Fee Amount', '')} ({data.get('Fee Type', '')})"
-        extraction_results["fee"] = fee_display.strip()
+        # Use new 'Fee Structure' key
+        extraction_results["fee"] = data.get('Fee Structure', 'Not Found')
 
         # 3. Update Excel
         os.makedirs(os.path.dirname(excel_path), exist_ok=True)
         
-        # Always create new workbook or overwrite active sheet for cleanliness as requested
-        # "i want it clean and simple to read" -> Header Col A, Value Col B
+        # Open or Create Workbook
         if os.path.exists(excel_path):
              try:
                  wb = load_workbook(excel_path)
@@ -128,23 +134,47 @@ def extract_and_update(pdf_path, excel_path):
              wb = Workbook()
              
         ws = wb.active
-        ws.delete_rows(1, ws.max_row + 1) # Clear sheet
         
-        # Headers
-        ws['A1'] = "Data Point"
-        ws['B1'] = "Value"
-        ws['A1'].font = Font(bold=True)
-        ws['B1'].font = Font(bold=True)
+        # Define Fixed Headers for the Master List
+        HEADERS = [
+            "Client Entity Name",
+            "Authorized Signer",
+            "Rep Code",
+            "Effective Date",
+            "Account Type",
+            "Fee Structure",
+            "Account Number",
+            "ADV Received Date",
+            "Client Signed P11",
+            "Client Signed P14"
+        ]
         
-        row = 2
-        for key, value in data.items():
-            ws[f'A{row}'] = key
-            ws[f'B{row}'] = value
-            row += 1
+        # Check if headers exist (row 1), if not, write them
+        if ws.max_row == 0 or (ws.max_row == 1 and ws['A1'].value is None):
+            for col_num, header in enumerate(HEADERS, 1):
+                cell = ws.cell(row=1, column=col_num, value=header)
+                cell.font = Font(bold=True)
+        
+        # Check if headers match what we expect (Optional safety, or just append)
+        # We will just append to the next row based on our definition
+        
+        # Prepare row data
+        next_row = ws.max_row + 1
+        
+        # Map Gemini keys to our Ordered Headers
+        for col_num, header in enumerate(HEADERS, 1):
+            # Gemini keys usually match the headers due to prompt, but use .get() for safety
+            val = data.get(header, "") 
             
-        # Adjust column widths
-        ws.column_dimensions['A'].width = 30
-        ws.column_dimensions['B'].width = 40
+            # Fallback checks if Gemini used slight variations (robustness)
+            if not val and header == "Fee Structure":
+                val = data.get("Fee Amount", "") or data.get("Fee", "")
+            
+            ws.cell(row=next_row, column=col_num, value=val)
+            
+        # Adjust column widths for readability
+        for col in range(1, len(HEADERS) + 1):
+             ws.column_dimensions[chr(64 + col)].width = 25
 
         wb.save(excel_path)
         
@@ -183,9 +213,9 @@ if __name__ == "__main__":
         print(json.dumps({"error": "Missing arguments"}))
         sys.exit(1)
         
-    pdf_path = sys.argv[1]
+    doc_path = sys.argv[1]
     # Hardcoded path as requested
-    excel_path = r"C:\Users\JoshuaBajorek\Desktop\Claude Code\Claude Code.xlsx"
+    excel_path = r"C:\Users\JoshuaBajorek\Desktop\Advisory Agent.xlsx"
     
-    result = extract_and_update(pdf_path, excel_path)
+    result = extract_and_update(doc_path, excel_path)
     print(json.dumps(result))

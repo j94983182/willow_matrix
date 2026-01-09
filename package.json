@@ -14,7 +14,7 @@
     "postinstall": "patch-package"
   },
   "dependencies": {
-    "@azure/msal-browser": "^3.16.0",
+    "@azure/msal-browser": "^4.27.0",
     "@azure/msal-react": "^3.0.23",
     "@faker-js/faker": "^10.2.0",
     "@genkit-ai/googleai": "^1.8.0",
