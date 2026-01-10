@@ -4,24 +4,31 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { askMaven } from "@/lib/askmaven/ask";
 
-export function MavenChat({ onClose }: { onClose: () => void }) {
+export function MavenChat({ onClose, initialMessage }: { onClose: () => void; initialMessage?: string }) {
   const [msg, setMsg] = useState("");
   // TODO: wire messages state to your backend
   const [messages, setMessages] = useState<{ id: string; role: "user" | "assistant"; text: string }[]>([]);
   const [loading, setLoading] = useState(false);
+  const [hasInitialized, setHasInitialized] = useState(false);
 
   const handleAsk = async (question: string) => {
-    if(!question) return;
+    if (!question) return;
     setLoading(true);
     setMessages(prev => [...prev, { id: String(Date.now()), role: 'user', text: question }]);
     try {
-        const result = await askMaven(question);
-        setMessages(prev => [...prev, { id: String(Date.now()), role: 'assistant', text: result.answer}]);
+      const result = await askMaven(question);
+      setMessages(prev => [...prev, { id: String(Date.now()), role: 'assistant', text: result.answer }]);
     } catch (e: any) {
-        setMessages(prev => [...prev, { id: String(Date.now()), role: 'assistant', text: "Sorry, I had trouble with that question."}]);
+      setMessages(prev => [...prev, { id: String(Date.now()), role: 'assistant', text: "Sorry, I had trouble with that question." }]);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
+  }
+
+  // Auto-ask initial message if provided
+  if (initialMessage && !hasInitialized) {
+    setHasInitialized(true);
+    handleAsk(initialMessage);
   }
 
   return (
@@ -58,7 +65,7 @@ export function MavenChat({ onClose }: { onClose: () => void }) {
             </div>
           ))
         )}
-         {loading && <div className="text-xs opacity-60">Thinking...</div>}
+        {loading && <div className="text-xs opacity-60">Thinking...</div>}
       </div>
 
       {/* Composer (always inside the card) */}

@@ -38,6 +38,16 @@ export default function AgentsPage() {
                         <p className="text-sm text-muted-foreground">Real-time margin call detection and autonomous cure strategies.</p>
                     </Link>
 
+
+                    {/* Morning Brief Agent */}
+                    <Link href="/agents/morning-brief" className="group block p-6 rounded-3xl border border-border bg-card hover:border-amber-500/50 hover:bg-amber-500/5 transition-all duration-300">
+                        <div className="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-500 mb-4 group-hover:scale-110 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5" /><path d="M12 1v2" /><path d="M12 21v2" /><path d="M4.22 4.22l1.42 1.42" /><path d="M18.36 18.36l1.42 1.42" /><path d="M1 12h2" /><path d="M21 12h2" /><path d="M4.22 19.78l1.42-1.42" /><path d="M18.36 5.64l1.42-1.42" /></svg>
+                        </div>
+                        <h2 className="text-xl font-semibold mb-2">Morning Brief</h2>
+                        <p className="text-sm text-muted-foreground">Daily digest of market updates, client news, and actionable insights.</p>
+                    </Link>
+
                 </div>
             </div>
         </div>

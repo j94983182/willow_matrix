@@ -13,6 +13,8 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+import { MavenChat } from '@/components/reports/maven/MavenChat';
+
 export default function MarginAgentPage() {
     const [accounts, setAccounts] = useState<MarginAccount[]>([]);
     const [loading, setLoading] = useState(true);
@@ -21,6 +23,10 @@ export default function MarginAgentPage() {
     const [diagnosing, setDiagnosing] = useState(false);
     const [filterStatus, setFilterStatus] = useState<'All' | 'Call' | 'Warning'>('All');
     const [searchQuery, setSearchQuery] = useState('');
+
+    // Chat state
+    const [showChat, setShowChat] = useState(false);
+    const [chatInitialMessage, setChatInitialMessage] = useState('');
 
     useEffect(() => {
         loadData();
@@ -49,6 +55,12 @@ export default function MarginAgentPage() {
         }
     };
 
+    const handleOpenChat = (e: React.MouseEvent, account: MarginAccount) => {
+        e.stopPropagation();
+        setChatInitialMessage(`Analyze the margin status for account ${account.accountNumber} (${account.accountName}) and provide a suggestion.`);
+        setShowChat(true);
+    };
+
     const filteredAccounts = accounts.filter(account => {
         if (filterStatus === 'All') return true;
         if (filterStatus === 'Call') return account.status === 'Call' || account.status === 'House Call';
@@ -70,8 +82,8 @@ export default function MarginAgentPage() {
     };
 
     return (
-        <div className="min-h-screen bg-background p-8">
-            <div className="max-w-6xl mx-auto space-y-8">
+        <div className="min-h-screen bg-background p-8 relative">
+            <div className="max-w-[1800px] mx-auto space-y-8">
                 {/* Header */}
                 <div className="flex items-center gap-4">
                     <div className="w-16 h-16 rounded-3xl bg-red-500/10 flex items-center justify-center text-red-500">
@@ -79,7 +91,6 @@ export default function MarginAgentPage() {
                     </div>
                     <div>
                         <h1 className="text-4xl font-bold tracking-tight">Margin Monitor</h1>
-
                     </div>
                 </div>
 
@@ -126,7 +137,6 @@ export default function MarginAgentPage() {
                 <Card className="border-border/50 shadow-sm">
                     <CardHeader>
                         <CardTitle>Account Status {filterStatus !== 'All' && <span className="text-muted-foreground font-normal ml-2 text-base">({filterStatus === 'Call' ? 'In Call' : 'At Risk'})</span>}</CardTitle>
-
                     </CardHeader>
                     <CardContent className="p-0">
                         {loading ? (
@@ -141,31 +151,41 @@ export default function MarginAgentPage() {
                                     <AccordionItem key={account.id} value={account.id} className="border-b border-border/40 dark:border-white/5 last:border-0">
                                         <AccordionTrigger className="px-6 hover:bg-muted/30 transition-colors hover:no-underline py-4">
                                             {(() => {
-                                                const marketValue = account.positions.reduce((sum, p) => p.assetClass !== 'Cash' ? sum + p.marketValue : sum, 0);
-                                                const cashValue = account.totalEquity - marketValue;
+                                                const moneyMarketValue = account.positions.reduce((sum, p) => p.assetClass === 'Cash' ? sum + p.marketValue : sum, 0);
+                                                const securityMarketValue = account.positions.reduce((sum, p) => p.assetClass !== 'Cash' ? sum + p.marketValue : sum, 0);
+                                                // Cash Balance is the residual: Total Equity - (Securities + Money Market)
+                                                // This effectively isolates "Pure Cash" vs "Money Market"
+                                                const cashBalance = account.totalEquity - (securityMarketValue + moneyMarketValue);
 
                                                 return (
-                                                    <div className="grid grid-cols-12 gap-4 items-center w-full pr-4 text-sm">
-                                                        <div className="col-span-2 font-semibold text-base flex items-center gap-2">
+                                                    <div className="grid grid-cols-[1.2fr_1.5fr_1.5fr_1.5fr_1.5fr_1.5fr_0.8fr_1fr] gap-4 items-center w-full pr-4 text-sm">
+                                                        <div className="font-semibold text-base flex items-center gap-2">
                                                             {account.accountNumber}
                                                         </div>
 
-                                                        <div className="col-span-2 text-right">
+                                                        <div className="text-right">
                                                             <div className="text-muted-foreground text-xs uppercase tracking-wider">Market Value</div>
-                                                            <div className="font-mono font-medium">{formatCurrency(marketValue)}</div>
+                                                            <div className="font-mono font-medium">{formatCurrency(securityMarketValue)}</div>
                                                         </div>
 
-                                                        <div className="col-span-2 text-right">
+                                                        <div className="text-right">
+                                                            <div className="text-muted-foreground text-xs uppercase tracking-wider">Money Market Funds</div>
+                                                            <div className="font-mono font-medium text-emerald-500">{formatCurrency(moneyMarketValue)}</div>
+                                                        </div>
+
+                                                        <div className="text-right">
                                                             <div className="text-muted-foreground text-xs uppercase tracking-wider">Cash</div>
-                                                            <div className="font-mono font-medium">{formatCurrency(cashValue)}</div>
+                                                            <div className={cn("font-mono font-medium", cashBalance < 0 ? "text-destructive" : "")}>
+                                                                {formatCurrency(cashBalance)}
+                                                            </div>
                                                         </div>
 
-                                                        <div className="col-span-2 text-right">
+                                                        <div className="text-right">
                                                             <div className="text-muted-foreground text-xs uppercase tracking-wider">Total Value</div>
                                                             <div className="font-mono font-bold">{formatCurrency(account.totalEquity)}</div>
                                                         </div>
 
-                                                        <div className="col-span-2 text-right">
+                                                        <div className="text-right">
                                                             <div className="text-muted-foreground text-xs uppercase tracking-wider">Excess Liq</div>
                                                             <div className={cn("font-mono font-bold", account.excessLiquidity < 0 ? "text-destructive" : "text-emerald-500")}>
                                                                 {account.excessLiquidity < 0 ? (
@@ -179,10 +199,25 @@ export default function MarginAgentPage() {
                                                             </div>
                                                         </div>
 
-                                                        <div className="col-span-2 flex justify-end">
+                                                        <div className="flex justify-end">
                                                             <Badge variant="outline" className={cn("text-xs font-normal", getStatusColor(account.status))}>
                                                                 {account.status}
                                                             </Badge>
+                                                        </div>
+
+                                                        <div className="text-right flex flex-col items-end">
+                                                            <div className="text-muted-foreground text-xs uppercase tracking-wider mb-1">Suggestion</div>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                className="h-6 px-2 text-xs text-primary dark:text-blue-400 hover:text-primary/80 dark:hover:text-blue-300 hover:bg-primary/10 dark:hover:bg-blue-400/10"
+                                                                onClick={(e) => handleOpenChat(e, account)}
+                                                            >
+                                                                <span className="flex items-center gap-1">
+                                                                    <Bot className="w-3 h-3" />
+                                                                    Ask Maven
+                                                                </span>
+                                                            </Button>
                                                         </div>
                                                     </div>
                                                 );
@@ -249,7 +284,7 @@ export default function MarginAgentPage() {
                                                                     <div className="text-right">Value</div>
                                                                     <div className="text-right">YTD</div>
                                                                 </div>
-                                                                <div className="divide-y divide-border/50 w-full">
+                                                                <div className="divide-y divide-border/5 dark:divide-white/5 w-full">
                                                                     {account.positions
                                                                         .filter(pos =>
                                                                             pos.symbol.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -300,7 +335,7 @@ export default function MarginAgentPage() {
                                                                     <div className="col-span-1 text-right">Amount</div>
                                                                     <div className="col-span-2 text-right">Type</div>
                                                                 </div>
-                                                                <div className="divide-y divide-border/50 w-full">
+                                                                <div className="divide-y divide-border/5 dark:divide-white/5 w-full">
                                                                     {account.activity?.filter(tx =>
                                                                         tx.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
                                                                         tx.type.toLowerCase().includes(searchQuery.toLowerCase())
@@ -320,7 +355,7 @@ export default function MarginAgentPage() {
                                                                                     {formatCurrency(tx.amount)}
                                                                                 </div>
                                                                                 <div className="col-span-2 text-right">
-                                                                                    <Badge variant="outline" className="text-xs font-normal">
+                                                                                    <Badge variant="outline" className="text-xs font-normal border-border/10 dark:border-white/5">
                                                                                         {tx.type}
                                                                                     </Badge>
                                                                                 </div>
@@ -344,6 +379,33 @@ export default function MarginAgentPage() {
                         )}
                     </CardContent>
                 </Card>
+
+                {/* Persistent Side Tab */}
+                {!showChat && (
+                    <button
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setChatInitialMessage('');
+                            setShowChat(true);
+                        }}
+                        className="fixed right-0 top-1/2 -translate-y-1/2 translate-x-[42%] hover:translate-x-[38%] transition-transform z-40 rotate-[-90deg] origin-center bg-background border border-border shadow-lg rounded-t-xl px-4 py-2 flex items-center gap-2 text-sm font-medium hover:bg-accent"
+                    >
+                        <Bot className="w-4 h-4" />
+                        Ask Maven
+                    </button>
+                )}
+
+                {/* Maven Chat Drawer */}
+                {showChat && (
+                    <div className="fixed bottom-4 right-4 z-50 animate-in slide-in-from-right-10 fade-in duration-300">
+                        <div className="shadow-2xl rounded-2xl overflow-hidden ring-1 ring-border/20 w-[400px] bg-background">
+                            <MavenChat
+                                onClose={() => setShowChat(false)}
+                                initialMessage={chatInitialMessage}
+                            />
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );
