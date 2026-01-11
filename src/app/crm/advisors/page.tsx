@@ -8,8 +8,11 @@ import {
   Download,
   Upload,
   Tag,
-  Search
+  Search,
+  Phone
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { contacts, TAGS, getTagColor, type Contact } from "@/data/contacts";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AddAdvisorModal } from "@/components/crm/AddAdvisorModal";
@@ -27,50 +30,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown, Printer } from "lucide-react";
 
-interface Contact {
-  id: string;
-  name: string;
-  phone: string;
-  email: string;
-  tags: string[];
-}
 
-const DUMMY_CONTACTS: Contact[] = [
-  { id: "1", name: "Alice Johnson", phone: "555-0101", email: "alice.johnson@example.com", tags: ["VIP", "Prospect"] },
-  { id: "2", name: "Bob Smith", phone: "555-0102", email: "bob.smith@example.com", tags: ["Client"] },
-  { id: "3", name: "Charlie Brown", phone: "555-0103", email: "charlie.brown@example.com", tags: ["Lead"] },
-  { id: "4", name: "Diana Prince", phone: "555-0104", email: "diana.prince@example.com", tags: ["VIP"] },
-  { id: "5", name: "Evan Wright", phone: "555-0105", email: "evan.wright@example.com", tags: ["Client", "Referral"] },
-  { id: "6", name: "Fiona Gallagher", phone: "555-0106", email: "fiona.gallagher@example.com", tags: ["Prospect"] },
-  { id: "7", name: "George Martin", phone: "555-0107", email: "george.martin@example.com", tags: ["Lead"] },
-  { id: "8", name: "Hannah Abbott", phone: "555-0108", email: "hannah.abbott@example.com", tags: ["Client"] },
-  { id: "9", name: "Ian Malcolm", phone: "555-0109", email: "ian.malcolm@example.com", tags: ["VIP"] },
-  { id: "10", name: "Julia Styles", phone: "555-0110", email: "julia.styles@example.com", tags: ["Prospect"] },
-];
 
-const getTagColor = (tag: string) => {
-  switch (tag) {
-    case "VIP": return "border-emerald-200 bg-emerald-100 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400";
-    case "Prospect": return "border-yellow-200 bg-yellow-100 text-yellow-700 dark:border-yellow-500/20 dark:bg-yellow-500/10 dark:text-yellow-400";
-    case "Client": return "border-teal-200 bg-teal-100 text-teal-700 dark:border-teal-500/20 dark:bg-teal-500/10 dark:text-teal-400";
-    case "Lead": return "border-blue-200 bg-blue-100 text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-400";
-    case "Referral": return "border-purple-200 bg-purple-100 text-purple-700 dark:border-purple-500/20 dark:bg-purple-500/10 dark:text-purple-400";
-    case "Family": return "border-pink-200 bg-pink-100 text-pink-700 dark:border-pink-500/20 dark:bg-pink-500/10 dark:text-pink-400";
-    case "Business": return "border-indigo-200 bg-indigo-100 text-indigo-700 dark:border-indigo-500/20 dark:bg-indigo-500/10 dark:text-indigo-400";
-    case "Friend": return "border-orange-200 bg-orange-100 text-orange-700 dark:border-orange-500/20 dark:bg-orange-500/10 dark:text-orange-400";
-    case "Vendor": return "border-red-200 bg-red-100 text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400";
-    case "Partner": return "border-cyan-200 bg-cyan-100 text-cyan-700 dark:border-cyan-500/20 dark:bg-cyan-500/10 dark:text-cyan-400";
-    case "Investor": return "border-violet-200 bg-violet-100 text-violet-700 dark:border-violet-500/20 dark:bg-violet-500/10 dark:text-violet-400";
-    case "Employee": return "border-rose-200 bg-rose-100 text-rose-700 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-400";
-    default: return "border-zinc-200 bg-zinc-100 text-zinc-600 dark:border-white/10 dark:bg-zinc-800 dark:text-zinc-400";
-  }
-};
+
 
 export default function AdvisorsPage() {
+  const router = useRouter(); // Initialize router
   const { toast } = useToast();
   const [selectedContacts, setSelectedContacts] = useState<Set<string>>(new Set());
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc' | null>(null);
-  const [availableTags, setAvailableTags] = useState<string[]>(["VIP", "Prospect", "Client", "Lead", "Referral", "Family", "Business", "Friend", "Vendor", "Partner", "Investor", "Employee"]);
+  const [availableTags, setAvailableTags] = useState<string[]>(TAGS);
 
   // const handleManageTags = () => {
   //   toast({
@@ -80,10 +49,10 @@ export default function AdvisorsPage() {
   // };
 
   const handleToggleSelectAll = () => {
-    if (selectedContacts.size === DUMMY_CONTACTS.length) {
+    if (selectedContacts.size === contacts.length) {
       setSelectedContacts(new Set());
     } else {
-      setSelectedContacts(new Set(DUMMY_CONTACTS.map(c => c.id)));
+      setSelectedContacts(new Set(contacts.map(c => c.id)));
     }
   };
 
@@ -98,8 +67,8 @@ export default function AdvisorsPage() {
   };
 
   const sortedContacts = useMemo(() => {
-    if (!sortOrder) return DUMMY_CONTACTS;
-    return [...DUMMY_CONTACTS].sort((a, b) => {
+    if (!sortOrder) return contacts;
+    return [...contacts].sort((a, b) => {
       if (sortOrder === 'asc') return a.name.localeCompare(b.name);
       return b.name.localeCompare(a.name);
     });
@@ -115,7 +84,7 @@ export default function AdvisorsPage() {
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">Contacts</h1>
           <div className="rounded-full border border-emerald-200 bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400">
-            {DUMMY_CONTACTS.length}
+            {contacts.length}
           </div>
         </div>
 
@@ -191,7 +160,7 @@ export default function AdvisorsPage() {
           <div className="grid grid-cols-12 gap-4 border-b border-zinc-200 bg-zinc-100/50 px-4 py-3 text-sm font-medium text-zinc-500 dark:border-white/10 dark:bg-zinc-900/80 dark:text-zinc-400">
             <div className="col-span-1 flex items-center justify-center">
               <Checkbox
-                checked={selectedContacts.size === DUMMY_CONTACTS.length && DUMMY_CONTACTS.length > 0}
+                checked={selectedContacts.size === contacts.length && contacts.length > 0}
                 onCheckedChange={handleToggleSelectAll}
                 aria-label="Select all"
               />
@@ -199,7 +168,8 @@ export default function AdvisorsPage() {
             <div className="col-span-3">Name</div>
             <div className="col-span-2">Phone</div>
             <div className="col-span-3">Email</div>
-            <div className="col-span-3">Tags</div>
+            <div className="col-span-2">Tags</div>
+            <div className="col-span-1 text-right pr-4">Action</div>
           </div>
 
           {/* Table Body */}
@@ -234,6 +204,20 @@ export default function AdvisorsPage() {
                         +{contact.tags.length - 3}
                       </span>
                     )}
+                  </div>
+                  <div className="col-span-1 flex justify-end">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-zinc-500 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        router.push(`/agents/voice?clientId=${contact.id}`);
+                      }}
+                      title="Call Client"
+                    >
+                      <Phone className="h-4 w-4" />
+                    </Button>
                   </div>
                 </div>
               )

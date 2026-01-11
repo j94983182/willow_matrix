@@ -53,6 +53,7 @@ import {
   // Calendar is already imported as CalendarDays but let's check imports
   Phone,
   Sun,
+  Mic,
 } from "lucide-react";
 
 export const toolbarSections: ToolbarSection[] = [
@@ -146,6 +147,7 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
     { name: 'Reminders', icon: ListChecks, href: '/agents/reminders' },
     { name: 'Margin', icon: TrendingDown, href: '/agents/margin' },
     { name: 'Morning Brief', icon: Sun, href: '/agents/morning-brief' },
+    { name: 'Voice', icon: Mic, href: '/agents/voice' },
   ],
   'Other': [
     { name: 'Settings', icon: Settings, href: '/settings' },
