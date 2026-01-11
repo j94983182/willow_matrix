@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
+import agentConfig from './vapi-agent-config.json';
 
 export default function VoicePage() {
     const searchParams = useSearchParams();
@@ -30,7 +31,7 @@ export default function VoicePage() {
     const [isContactMenuOpen, setIsContactMenuOpen] = useState(false);
     const [bulkSelectedContacts, setBulkSelectedContacts] = useState<string[]>([]);
     const [newTopicData, setNewTopicData] = useState({ title: '', dataPoints: '', context: '' });
-    const [topics, setTopics] = useState(['Transition', 'RMD', 'Annual Meeting']);
+    const [topics, setTopics] = useState(['Transition', 'Test', 'Annual Meeting']);
     const [callHistory, setCallHistory] = useState<{ name: string; duration: string; time: string; status: 'completed' | 'missed' }[]>([
         { name: "Alice Johnson", duration: "5:23", time: "2 hours ago", status: "completed" },
         { name: "Bob Smith", duration: "12:45", time: "Yesterday", status: "completed" },
@@ -120,9 +121,69 @@ export default function VoicePage() {
         };
     }, []);
 
+    const [activePhoneCallId, setActivePhoneCallId] = useState<string | null>(null);
+
+    // Poll for phone call status
+    useEffect(() => {
+        if (!activePhoneCallId || !isCallActive) return;
+
+        const interval = setInterval(async () => {
+            try {
+                const res = await fetch(`/api/vapi/calls/${activePhoneCallId}`);
+                if (res.ok) {
+                    const data = await res.json();
+
+                    // Sync transcript if available
+                    if (data.messages && Array.isArray(data.messages)) {
+                        const newTranscript = data.messages
+                            .filter((msg: any) => msg.role === 'assistant' || msg.role === 'user')
+                            .map((msg: any) => ({
+                                role: msg.role === 'assistant' ? 'agent' : 'client',
+                                text: msg.message || msg.content || ""
+                            }))
+                            .filter((t: any) => t.text); // Filter empty
+
+                        // Avoid unnecessary updates if length is same (simple check)
+                        setTranscript(prev => {
+                            if (prev.length === newTranscript.length) return prev;
+                            return newTranscript;
+                        });
+                    }
+
+                    if (data.status === 'ended' || data.status === 'completed') {
+                        setIsCallActive(false);
+                        setActivePhoneCallId(null);
+
+                        // Add to history if we have client info
+                        if (client) {
+                            // We can try to get actual duration from data if available, or use our counter
+                            // data.durationSeconds might be available from Vapi
+                            const durationSeconds = data.analysis?.durationSeconds || callDuration;
+
+                            const minutes = Math.floor(durationSeconds / 60);
+                            const seconds = Math.floor(durationSeconds % 60); // Ensure integer
+                            const durationStr = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+                            setCallHistory(prev => [{
+                                name: client.name,
+                                duration: durationStr,
+                                time: "Just now",
+                                status: "completed"
+                            }, ...prev]);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error("Error polling call status:", error);
+            }
+        }, 3000); // Poll every 3 seconds
+
+        return () => clearInterval(interval);
+    }, [activePhoneCallId, isCallActive, client, callDuration]);
+
     const handleStartCall = () => {
         if (!vapi) return;
-        setTranscript([{ role: 'agent', text: "Thank you for calling Wellness Partners. This is Riley, your scheduling assistant. How may I help you today?" }]);
+        setTranscript([{ role: 'agent', text: agentConfig.firstMessage.replace(/^"|"$/g, '') }]);
         // Use assistant ID from env or fallback
         const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID || '';
         if (!assistantId) {
@@ -162,6 +223,9 @@ export default function VoicePage() {
                 setTranscript(prev => [...prev, { role: 'agent', text: `Error: ${data.error}` }]);
             } else {
                 setIsCallActive(true);
+                if (data.id) {
+                    setActivePhoneCallId(data.id);
+                }
                 setTranscript(prev => [...prev, { role: 'agent', text: "Calling..." }]);
             }
         } catch (error) {

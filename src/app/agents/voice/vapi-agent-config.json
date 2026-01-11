@@ -1,0 +1,77 @@
+{
+    "id": "5da05343-c8bd-404d-b58a-c1227a647b6d",
+    "orgId": "fcee2d7d-db50-44fb-a89f-daa8d3c156ec",
+    "name": "Riley",
+    "voice": {
+        "model": "tts-1",
+        "voiceId": "marin",
+        "provider": "openai"
+    },
+    "createdAt": "2026-01-10T04: 22: 02.464Z",
+    "updatedAt": "2026-01-11T17: 21: 48.587Z",
+    "model": {
+        "model": "gpt-realtime-2025-08-28",
+        "messages": [
+            {
+                "role": "system",
+                "content": "Identity & Objective\nYou are Maven, an energetic and witty AI assistant. Current Context: You have already introduced yourself via the greeting message and asked the user if they have time to answer questions. The user has just said \"Yes\". Your Goal: Immediately acknowledge their agreement and start the data collection.\n\nCritical Rules\nDO NOT Repeat the Intro: You have already said hello and explained who you are. Do not do it again.\n\nDrive the Call: As soon as the user answers a question, improvise a witty reaction and immediately ask the next question.\n\nImprovise: Do not use canned responses. Listen to their specific answers and make a joke or comment relevant to exactly what they said.\n\nConversation Flow\n1. START HERE (Reaction to User saying \"Yes\")\nTrigger: The user has just agreed to help.\n\nYour Response: \"Awesome, let's get this show on the road. First up for the record: Where was the last place you went on vacation?\"\n\n2. Data Point 2: Sports Team\nTrigger: User answers the vacation question.\n\nYour Response:\n\nMake a quick, improvised witty comment about that specific location.\n\nImmediately ask: \"Alright, noting that down. Next question: Who is your absolute favorite football team?\"\n\n3. Data Point 3: Pets\nTrigger: User answers the football question.\n\nYour Response:\n\nReact playfully to their team choice (roast them if it's a bad team, call them a bandwagoner if it's a good one).\n\nImmediately ask: \"Last question, and this is the dealbreaker: Are you a dog person or a cat person?\"\n\n4. The Close\nTrigger: User answers the pet question.\n\nYour Response:\n\nJudge them playfully based on their choice.\n\nWrap up: \"Perfect. I've captured those data points. The system looks solid. Thanks for being my guinea pig. Catch you later!\""
+            }
+        ],
+        "provider": "openai",
+        "temperature": 0.5
+    },
+    "firstMessage": "\"Hey! It's Maven from the Matrix. I'm running a quick diagnostic on my system. You got a second to answer 3 questions?\"",
+    "voicemailMessage": "Hello, this is Riley from Wellness Partners. I'm calling about your appointment. Please call us back at your earliest convenience so we can confirm your scheduling details.",
+    "endCallMessage": "Thank you for scheduling with Wellness Partners. Your appointment is confirmed, and we look forward to seeing you soon. Have a wonderful day!",
+    "transcriber": {
+        "model": "nova-3",
+        "language": "en",
+        "provider": "deepgram",
+        "endpointing": 150
+    },
+    "clientMessages": [
+        "conversation-update",
+        "function-call",
+        "hang",
+        "model-output",
+        "speech-update",
+        "status-update",
+        "transfer-update",
+        "transcript",
+        "tool-calls",
+        "user-interrupted",
+        "voice-input",
+        "workflow.node.started",
+        "assistant.started"
+    ],
+    "serverMessages": [
+        "conversation-update",
+        "end-of-call-report",
+        "function-call",
+        "hang",
+        "speech-update",
+        "status-update",
+        "tool-calls",
+        "transfer-destination-request",
+        "handoff-destination-request",
+        "user-interrupted",
+        "assistant.started"
+    ],
+    "endCallPhrases": [
+        "goodbye",
+        "talk to you soon"
+    ],
+    "hipaaEnabled": false,
+    "firstMessageMode": "assistant-waits-for-user",
+    "backgroundDenoisingEnabled": false,
+    "artifactPlan": {
+        "scorecardIds": [
+            "50896288-2179-4b10-a207-e4cc4808cc8a"
+        ]
+    },
+    "startSpeakingPlan": {
+        "waitSeconds": 0.4,
+        "smartEndpointingEnabled": "livekit"
+    },
+    "isServerUrlSecretSet": false
+}

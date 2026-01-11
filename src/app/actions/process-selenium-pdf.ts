@@ -31,9 +31,9 @@ export async function processSeleniumPdf(formData: FormData) {
     try {
         await writeFile(filePath, buffer);
 
-        // Run Python script
+        // Run Python script in 'extract' mode
         const scriptPath = join(process.cwd(), 'scripts', 'selenium_tool.py');
-        const command = `python "${scriptPath}" "${filePath}"`;
+        const command = `python "${scriptPath}" extract "${filePath}"`;
 
         console.log(`Executing: ${command}`);
         const { stdout, stderr } = await execAsync(command, {
