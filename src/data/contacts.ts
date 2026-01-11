@@ -52,4 +52,5 @@ export const contacts: Contact[] = [
     { id: "8", name: "Hannah Abbott", phone: "555-0108", email: "hannah.abbott@example.com", tags: ["Client"] },
     { id: "9", name: "Ian Malcolm", phone: "555-0109", email: "ian.malcolm@example.com", tags: ["VIP"] },
     { id: "10", name: "Julia Styles", phone: "555-0110", email: "julia.styles@example.com", tags: ["Prospect"] },
+    { id: "11", name: "Joshua Bajorek", phone: "512-965-3737", email: "bajor3k@gmail.com", tags: ["Prospect"] },
 ];

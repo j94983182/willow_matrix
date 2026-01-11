@@ -1,9 +1,10 @@
 "use client";
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
+import Vapi from '@vapi-ai/web';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { contacts, TAGS, getTagColor, type Contact } from '@/data/contacts';
 import { Button } from "@/components/ui/button";
-import { Mic, Phone, PhoneOff, User, MoreVertical, ChevronRight, Search, X, Clock, Trash, Play, Pause } from "lucide-react";
+import { Mic, Phone, PhoneOff, User, MoreVertical, ChevronRight, Search, X, Clock, Trash, Play, Pause, PhoneForwarded } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -77,20 +78,103 @@ export default function VoicePage() {
         return result;
     }, [searchQuery, selectedTag]);
 
+    // Vapi Integration
+    const [vapi, setVapi] = useState<Vapi | null>(null);
+    const audioIntensityRef = useRef(0);
+
+    useEffect(() => {
+        const vapiInstance = new Vapi(process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY || '');
+        setVapi(vapiInstance);
+
+        // Event Listeners
+        vapiInstance.on('call-start', () => {
+            setIsCallActive(true);
+            setCallDuration(0);
+        });
+
+        vapiInstance.on('call-end', () => {
+            setIsCallActive(false);
+            // Add to call history logic could be moved here if we get duration from Vapi
+        });
+
+        vapiInstance.on('volume-level', (volume) => {
+            setAudioIntensity(volume);
+        });
+
+        vapiInstance.on('message', (message: any) => {
+            if (message.type === 'transcript' && message.transcriptType === 'final') {
+                setTranscript(prev => [...prev, {
+                    role: message.role === 'assistant' ? 'agent' : 'client',
+                    text: message.transcript
+                }]);
+            }
+        });
+
+        vapiInstance.on('error', (e) => {
+            console.error('Vapi Error:', e);
+        });
+
+        return () => {
+            vapiInstance.stop();
+            vapiInstance.removeAllListeners();
+        };
+    }, []);
+
     const handleStartCall = () => {
-        setIsCallActive(true);
-        setCallDuration(0);
-        setTranscript([{ role: 'agent', text: `Connecting to ${client?.name || 'client'}...` }]);
-        setTimeout(() => {
-            setTranscript(prev => [...prev, { role: 'agent', text: "Hello, this is Maven calling from Matrix Financial. Am I speaking with " + (client?.name.split(' ')[0] || 'the client') + "?" }]);
-        }, 1500);
+        if (!vapi) return;
+        setTranscript([{ role: 'agent', text: "Thank you for calling Wellness Partners. This is Riley, your scheduling assistant. How may I help you today?" }]);
+        // Use assistant ID from env or fallback
+        const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID || '';
+        if (!assistantId) {
+            alert('Please set NEXT_PUBLIC_VAPI_ASSISTANT_ID in .env.local');
+            return;
+        }
+        vapi.start(assistantId);
+    };
+
+    const handlePhoneCall = async () => {
+        if (!client?.phone) {
+            alert("Client has no phone number.");
+            return;
+        }
+
+        const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID || '';
+        if (!assistantId) {
+            alert('Please set NEXT_PUBLIC_VAPI_ASSISTANT_ID in .env.local');
+            return;
+        }
+
+        try {
+            setTranscript([{ role: 'agent', text: `Initiating phone call to ${client.phone}...` }]);
+            const res = await fetch('/api/vapi/make-call', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    customerNumber: client.phone,
+                    assistantId: assistantId,
+                })
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                console.error("Call failed", data);
+                alert(`Failed to start call: ${data.error || 'Unknown error'}`);
+                setTranscript(prev => [...prev, { role: 'agent', text: `Error: ${data.error}` }]);
+            } else {
+                setIsCallActive(true);
+                setTranscript(prev => [...prev, { role: 'agent', text: "Calling..." }]);
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Error initiating call");
+        }
     };
 
     const handleEndCall = () => {
-        setIsCallActive(false);
-        setTranscript(prev => [...prev, { role: 'agent', text: "Call ended." }]);
-
-        // Add to call history
+        if (vapi) {
+            vapi.stop();
+        }
+        // Logic handled in 'call-end' listener
         if (client) {
             const minutes = Math.floor(callDuration / 60);
             const seconds = callDuration % 60;
@@ -115,21 +199,6 @@ export default function VoicePage() {
         return () => clearInterval(timer);
     }, [isCallActive]);
 
-    // Simulate audio intensity changes during call
-    useEffect(() => {
-        if (!isCallActive) {
-            setAudioIntensity(0.3);
-            return;
-        }
-
-        const interval = setInterval(() => {
-            const baseIntensity = 0.4;
-            const variation = Math.random() * 0.5;
-            setAudioIntensity(baseIntensity + variation);
-        }, 150);
-
-        return () => clearInterval(interval);
-    }, [isCallActive]);
 
     const formatCallDuration = (seconds: number) => {
         const mins = Math.floor(seconds / 60);
@@ -502,18 +571,34 @@ export default function VoicePage() {
                             {client && (
                                 <div className="flex justify-center gap-6 pb-6 pt-4">
                                     {!isCallActive ? (
-                                        <button
-                                            onClick={handleStartCall}
-                                            disabled={!selectedTopic}
-                                            className={cn(
-                                                "w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-all",
-                                                selectedTopic
-                                                    ? "bg-green-500 hover:bg-green-600"
-                                                    : "bg-zinc-600 cursor-not-allowed opacity-50"
-                                            )}
-                                        >
-                                            <Phone className="h-7 w-7 text-white" />
-                                        </button>
+                                        <div className="flex gap-4">
+                                            <button
+                                                onClick={handleStartCall}
+                                                disabled={!selectedTopic}
+                                                title="Start Web Call"
+                                                className={cn(
+                                                    "w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-all",
+                                                    selectedTopic
+                                                        ? "bg-green-500 hover:bg-green-600"
+                                                        : "bg-zinc-600 cursor-not-allowed opacity-50"
+                                                )}
+                                            >
+                                                <Phone className="h-7 w-7 text-white" />
+                                            </button>
+                                            <button
+                                                onClick={handlePhoneCall}
+                                                disabled={!selectedTopic || !client.phone}
+                                                title="Call Phone Number"
+                                                className={cn(
+                                                    "w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-all",
+                                                    selectedTopic && client.phone
+                                                        ? "bg-blue-500 hover:bg-blue-600"
+                                                        : "bg-zinc-600 cursor-not-allowed opacity-50"
+                                                )}
+                                            >
+                                                <PhoneForwarded className="h-7 w-7 text-white" />
+                                            </button>
+                                        </div>
                                     ) : (
                                         <>
                                             <button className="w-14 h-14 rounded-full bg-zinc-700 hover:bg-zinc-600 flex items-center justify-center">
