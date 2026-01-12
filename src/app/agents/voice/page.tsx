@@ -4,7 +4,7 @@ import Vapi from '@vapi-ai/web';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { contacts, TAGS, getTagColor, type Contact } from '@/data/contacts';
 import { Button } from "@/components/ui/button";
-import { Mic, Phone, PhoneOff, User, MoreVertical, ChevronRight, Search, X, Clock, Trash, Play, Pause, PhoneForwarded } from "lucide-react";
+import { Mic, Phone, PhoneOff, User, MoreVertical, ChevronRight, Search, X, Clock, Trash, Play, Pause, PhoneForwarded, ChevronLeft } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -41,6 +41,24 @@ export default function VoicePage() {
     // Search & Filter State
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedTag, setSelectedTag] = useState<string | null>(null);
+
+    // Dialpad State
+    const [dialpadInput, setDialpadInput] = useState("");
+
+    const handleDialpadPress = (value: string) => {
+        setDialpadInput(prev => prev + value);
+        // If we were on a client, clearing it to switch to manual dial might be expected, 
+        // but for now let's just update the input. 
+        // If the user wants to dial manually, they likely shouldn't have a client selected 
+        // or the UI should switch. 
+        // Based on "when we select someones name... name/number populating", 
+        // let's assume if client is set, we use that. If they type, we might clear client?
+        if (client) setClient(null);
+    };
+
+    const handleBackspace = () => {
+        setDialpadInput(prev => prev.slice(0, -1));
+    };
 
     // Load client data
     useEffect(() => {
@@ -133,21 +151,48 @@ export default function VoicePage() {
                 if (res.ok) {
                     const data = await res.json();
 
+
                     // Sync transcript if available
                     if (data.messages && Array.isArray(data.messages)) {
                         const newTranscript = data.messages
-                            .filter((msg: any) => msg.role === 'assistant' || msg.role === 'user')
-                            .map((msg: any) => ({
-                                role: msg.role === 'assistant' ? 'agent' : 'client',
-                                text: msg.message || msg.content || ""
-                            }))
-                            .filter((t: any) => t.text); // Filter empty
+                            .filter((msg: any) => {
+                                // Filter out system messages - only show user and bot/assistant
+                                return msg.role === 'assistant' || msg.role === 'user' || msg.role === 'bot';
+                            })
+                            .map((msg: any) => {
+                                // Extract text from various possible fields
+                                let text = '';
+                                if (msg.message) {
+                                    text = msg.message;
+                                } else if (msg.content) {
+                                    text = msg.content;
+                                } else if (msg.text) {
+                                    text = msg.text;
+                                }
 
-                        // Avoid unnecessary updates if length is same (simple check)
-                        setTranscript(prev => {
-                            if (prev.length === newTranscript.length) return prev;
-                            return newTranscript;
-                        });
+                                // Determine the role for display
+                                const displayRole = (msg.role === 'assistant' || msg.role === 'bot') ? 'agent' : 'client';
+
+                                return {
+                                    role: displayRole as 'agent' | 'client',
+                                    text: text
+                                };
+                            })
+                            .filter((t: any) => t.text && t.text.trim() !== ''); // Filter empty
+
+                        // Update transcript if we have new messages
+                        if (newTranscript.length > 0) {
+                            setTranscript(newTranscript);
+                        }
+                    }
+
+
+                    // Also try to extract from transcript field if messages don't exist
+                    if (data.transcript && (!data.messages || data.messages.length === 0)) {
+                        // Some Vapi responses might have a transcript field
+                        if (typeof data.transcript === 'string') {
+                            setTranscript([{ role: 'agent', text: data.transcript }]);
+                        }
                     }
 
                     if (data.status === 'ended' || data.status === 'completed') {
@@ -194,8 +239,10 @@ export default function VoicePage() {
     };
 
     const handlePhoneCall = async () => {
-        if (!client?.phone) {
-            alert("Client has no phone number.");
+        const phoneNumber = client?.phone || dialpadInput;
+
+        if (!phoneNumber) {
+            alert("No phone number selected or entered.");
             return;
         }
 
@@ -206,12 +253,13 @@ export default function VoicePage() {
         }
 
         try {
-            setTranscript([{ role: 'agent', text: `Initiating phone call to ${client.phone}...` }]);
+            // Reset transcript for the new outbound call
+            setTranscript([]);
             const res = await fetch('/api/vapi/make-call', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    customerNumber: client.phone,
+                    customerNumber: phoneNumber,
                     assistantId: assistantId,
                 })
             });
@@ -220,17 +268,19 @@ export default function VoicePage() {
             if (!res.ok) {
                 console.error("Call failed", data);
                 alert(`Failed to start call: ${data.error || 'Unknown error'}`);
-                setTranscript(prev => [...prev, { role: 'agent', text: `Error: ${data.error}` }]);
+                setTranscript([{ role: 'agent', text: `Error: ${data.error}` }]);
             } else {
                 setIsCallActive(true);
                 if (data.id) {
                     setActivePhoneCallId(data.id);
                 }
-                setTranscript(prev => [...prev, { role: 'agent', text: "Calling..." }]);
+                // Switch to transcript tab automatically when call starts
+                setActiveTab('transcript');
             }
         } catch (error) {
             console.error(error);
             alert("Error initiating call");
+            setTranscript([{ role: 'agent', text: "Error initiating call" }]);
         }
     };
 
@@ -371,7 +421,7 @@ export default function VoicePage() {
             </div>
 
             {/* 2. MIDDLE CARD: Transcript & Data */}
-            <div className="flex flex-1 flex-col bg-background rounded-xl border border-zinc-200 dark:border-zinc-800/30 shadow-sm overflow-hidden">
+            <div className="flex flex-1 flex-col bg-background rounded-xl border border-zinc-200 dark:border-zinc-800/30 shadow-sm overflow-hidden min-h-0">
                 <div className="flex items-center border-b border-zinc-200 dark:border-zinc-800/30 bg-background">
                     <button
                         onClick={() => setActiveTab('history')}
@@ -419,12 +469,21 @@ export default function VoicePage() {
                     </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
                     {activeTab === 'transcript' && (
                         !client ? (
                             <div />
                         ) : transcript.length === 0 ? (
-                            <p className="text-sm text-muted-foreground text-center py-10">Start a call to see transcription.</p>
+                            isCallActive ? (
+                                <div className="text-sm text-muted-foreground text-center py-10">
+                                    <div className="animate-pulse space-y-2">
+                                        <p className="font-medium">Call in progress...</p>
+                                        <p className="text-xs">Waiting for conversation to populate</p>
+                                    </div>
+                                </div>
+                            ) : (
+                                <p className="text-sm text-muted-foreground text-center py-10">Start a call to see transcription.</p>
+                            )
                         ) : (
                             transcript.map((msg, idx) => (
                                 <div key={idx} className={cn("flex flex-col gap-1 max-w-[90%]", msg.role === 'agent' ? "self-end items-end ml-auto" : "self-start items-start")}>
@@ -601,81 +660,97 @@ export default function VoicePage() {
                     </div>
                 </div>
 
-                <div className="flex-1 flex items-end">
-                    {/* iPhone Call Interface */}
-                    <div className="bg-background rounded-3xl border-8 border-zinc-900 dark:border-zinc-800 shadow-2xl overflow-hidden h-[500px] w-full flex flex-col">
-                        {/* iPhone Screen */}
-                        <div className="flex-1 bg-gradient-to-b from-zinc-900 to-black text-white flex flex-col">
-                            {/* Top Section - Contact Info */}
-                            <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4 p-8">
-                                {client ? (
-                                    <>
-                                        <div className="w-24 h-24 rounded-full bg-zinc-700 flex items-center justify-center text-3xl font-semibold">
-                                            {client.name.charAt(0)}
-                                        </div>
-                                        <div>
-                                            <h2 className="text-2xl font-semibold">{client.name}</h2>
-                                            <p className="text-zinc-400 text-sm mt-1">
-                                                {isCallActive ? formatCallDuration(callDuration) : client.phone}
-                                            </p>
-                                            {isCallActive && (
-                                                <p className="text-green-400 text-sm mt-2 animate-pulse">Connected</p>
-                                            )}
-                                        </div>
-                                    </>
-                                ) : (
-                                    <div className="text-zinc-500 text-center">
-                                        <User className="h-16 w-16 mx-auto mb-4 opacity-30" />
-                                        <p>Select a contact</p>
-                                    </div>
+                <div className="flex-1 flex items-end h-full">
+                    {/* Dialpad Interface */}
+                    <div className="bg-background rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-xl overflow-hidden h-[540px] w-full flex flex-col items-center p-6 relative">
+                        {/* Display Area */}
+                        <div className="w-full mb-6 text-center space-y-1 min-h-[80px] flex flex-col justify-center">
+                            {client ? (
+                                <>
+                                    <h2 className="text-2xl font-semibold text-foreground">{client.name}</h2>
+                                    <p className="text-muted-foreground font-mono text-lg">{client.phone}</p>
+                                </>
+                            ) : (
+                                <input
+                                    type="text"
+                                    value={dialpadInput}
+                                    onChange={(e) => setDialpadInput(e.target.value)}
+                                    placeholder="Enter a name or number..."
+                                    className="bg-transparent border-none text-center text-2xl font-semibold placeholder:text-muted-foreground/50 w-full focus:outline-none text-foreground"
+                                    autoFocus
+                                />
+                            )}
+                        </div>
+
+                        {/* Dialpad Grid */}
+                        <div className="grid grid-cols-3 gap-x-8 gap-y-4 mb-8">
+                            {[
+                                { num: '1', sub: '' },
+                                { num: '2', sub: 'ABC' },
+                                { num: '3', sub: 'DEF' },
+                                { num: '4', sub: 'GHI' },
+                                { num: '5', sub: 'JKL' },
+                                { num: '6', sub: 'MNO' },
+                                { num: '7', sub: 'PQRS' },
+                                { num: '8', sub: 'TUV' },
+                                { num: '9', sub: 'WXYZ' },
+                                { num: '*', sub: '' },
+                                { num: '0', sub: '+' },
+                                { num: '#', sub: '' },
+                            ].map(btn => (
+                                <button
+                                    key={btn.num}
+                                    onClick={() => handleDialpadPress(btn.num)}
+                                    className="w-16 h-16 rounded-full bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200 dark:hover:bg-zinc-700 flex flex-col items-center justify-center transition-all active:scale-95"
+                                >
+                                    <span className="text-2xl font-medium text-foreground">{btn.num}</span>
+                                    {btn.sub && <span className="text-[10px] uppercase font-bold text-muted-foreground -mt-1">{btn.sub}</span>}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Call Button Row */}
+                        <div className="flex items-center justify-center gap-8 w-full px-4">
+                            {/* Empty or Backspace on Left (to center call button) */}
+                            <div className="w-16 flex justify-center">
+                                {(dialpadInput && !client) && (
+                                    <button
+                                        onClick={handleBackspace}
+                                        className="h-16 w-16 rounded-full hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                                    >
+                                        <ChevronLeft className="h-8 w-8" />
+                                    </button>
                                 )}
                             </div>
 
-                            {/* Call Controls - Bottom */}
-                            {client && (
-                                <div className="flex justify-center gap-6 pb-6 pt-4">
-                                    {!isCallActive ? (
-                                        <div className="flex gap-4">
-                                            <button
-                                                onClick={handleStartCall}
-                                                disabled={!selectedTopic}
-                                                title="Start Web Call"
-                                                className={cn(
-                                                    "w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-all",
-                                                    selectedTopic
-                                                        ? "bg-green-500 hover:bg-green-600"
-                                                        : "bg-zinc-600 cursor-not-allowed opacity-50"
-                                                )}
-                                            >
-                                                <Phone className="h-7 w-7 text-white" />
-                                            </button>
-                                            <button
-                                                onClick={handlePhoneCall}
-                                                disabled={!selectedTopic || !client.phone}
-                                                title="Call Phone Number"
-                                                className={cn(
-                                                    "w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-all",
-                                                    selectedTopic && client.phone
-                                                        ? "bg-blue-500 hover:bg-blue-600"
-                                                        : "bg-zinc-600 cursor-not-allowed opacity-50"
-                                                )}
-                                            >
-                                                <PhoneForwarded className="h-7 w-7 text-white" />
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <>
-                                            <button className="w-14 h-14 rounded-full bg-zinc-700 hover:bg-zinc-600 flex items-center justify-center">
-                                                <Mic className="h-6 w-6 text-white" />
-                                            </button>
-                                            <button
-                                                onClick={handleEndCall}
-                                                className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center shadow-lg transition-all"
-                                            >
-                                                <PhoneOff className="h-7 w-7 text-white" />
-                                            </button>
-                                        </>
-                                    )}
+                            {/* Main Call Button */}
+                            <button
+                                onClick={isCallActive ? handleEndCall : handlePhoneCall}
+                                className={cn(
+                                    "w-20 h-20 rounded-full flex items-center justify-center shadow-lg transition-all active:scale-95",
+                                    isCallActive
+                                        ? "bg-red-500 hover:bg-red-600"
+                                        : (client || dialpadInput) ? "bg-blue-500 hover:bg-blue-600" : "bg-zinc-200 dark:bg-zinc-800 cursor-not-allowed opacity-50"
+                                )}
+                                disabled={!isCallActive && !client && !dialpadInput}
+                            >
+                                {isCallActive ? (
+                                    <PhoneOff className="h-10 w-10 text-white fill-current" />
+                                ) : (
+                                    <Phone className="h-10 w-10 text-white fill-current" />
+                                )}
+                            </button>
+
+                            {/* Empty Space on Right (to balance) */}
+                            <div className="w-16" />
+                        </div>
+
+                        {/* Status / Duration */}
+                        <div className="mt-6 h-6 text-center">
+                            {isCallActive && (
+                                <div className="text-green-500 font-medium animate-pulse flex items-center justify-center gap-2">
+                                    <div className="w-2 h-2 rounded-full bg-green-500" />
+                                    {formatCallDuration(callDuration)}
                                 </div>
                             )}
                         </div>

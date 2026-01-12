@@ -36,7 +36,7 @@ export function ClientSearch({ onSelectClient, activeClientId }: ClientSearchPro
     return (
         <div className="space-y-6 h-full flex flex-col">
             <div className="space-y-1 px-1">
-                <h2 className="text-xl font-bold tracking-tight">Morning Brief</h2>
+                <h2 className="text-xl font-bold tracking-tight">Meeting Prep</h2>
             </div>
 
             <div className="relative">

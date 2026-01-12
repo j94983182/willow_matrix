@@ -145,7 +145,7 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
     { name: 'Advisory', icon: FileText, href: '/agents/advisory' },
     { name: 'Reminders', icon: ListChecks, href: '/agents/reminders' },
     { name: 'Margin', icon: TrendingDown, href: '/agents/margin' },
-    { name: 'Morning Brief', icon: Sun, href: '/agents/morning-brief' },
+    { name: 'Meeting Prep', icon: Sun, href: '/agents/morning-brief' },
     { name: 'Voice', icon: Mic, href: '/agents/voice' },
   ],
   'Other': [

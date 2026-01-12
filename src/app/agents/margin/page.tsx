@@ -79,44 +79,7 @@ export default function MarginAgentPage() {
                 {/* Header */}
 
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                    <Card
-                        className={cn(
-                            "border-border/50 shadow-sm cursor-pointer transition-all hover:border-primary/50",
-                            filterStatus === 'All' ? "ring-2 ring-primary border-primary" : ""
-                        )}
-                        onClick={() => setFilterStatus('All')}
-                    >
-                        <CardContent className="p-6 flex flex-row items-center justify-between space-y-0">
-                            <h3 className="tracking-tight text-lg font-medium">All Account</h3>
-                            <div className="text-4xl font-bold">{accounts.length}</div>
-                        </CardContent>
-                    </Card>
-                    <Card
-                        className={cn(
-                            "border-border/50 shadow-sm cursor-pointer transition-all hover:border-yellow-500/50",
-                            filterStatus === 'Warning' ? "ring-2 ring-yellow-500 border-yellow-500" : ""
-                        )}
-                        onClick={() => setFilterStatus('Warning')}
-                    >
-                        <CardContent className="p-6 flex flex-row items-center justify-between space-y-0">
-                            <h3 className="tracking-tight text-lg font-medium">At Risk (Warning)</h3>
-                            <div className="text-4xl font-bold">{accounts.filter(a => a.status === 'Warning').length}</div>
-                        </CardContent>
-                    </Card>
-                    <Card
-                        className={cn(
-                            "border-border/50 shadow-sm cursor-pointer transition-all hover:border-red-500/50",
-                            filterStatus === 'Call' ? "ring-2 ring-red-500 border-red-500" : ""
-                        )}
-                        onClick={() => setFilterStatus('Call')}
-                    >
-                        <CardContent className="p-6 flex flex-row items-center justify-between space-y-0">
-                            <h3 className="tracking-tight text-lg font-medium">In Call</h3>
-                            <div className="text-4xl font-bold">{accounts.filter(a => a.status === 'Call' || a.status === 'House Call').length}</div>
-                        </CardContent>
-                    </Card>
-                </div>
+
 
                 {/* Main List */}
                 <Card className="border-border/50 shadow-sm">
@@ -528,6 +491,10 @@ export default function MarginAgentPage() {
                                                                                 <span className={cn("font-mono font-bold", account.excessLiquidity < 0 ? "text-destructive" : "")}>
                                                                                     {formatCurrency(Math.abs(Math.min(0, account.excessLiquidity)))}
                                                                                 </span>
+                                                                            </div>
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Cash</span>
+                                                                                <span className="font-mono font-medium">{formatCurrency(account.positions.reduce((sum, p) => p.assetClass === 'Cash' ? sum + p.marketValue : sum, 0))}</span>
                                                                             </div>
                                                                         </div>
                                                                     </div>
