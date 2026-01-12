@@ -11,10 +11,22 @@ import { Loader2, ArrowRight, AlertTriangle } from 'lucide-react';
 interface HistoryItem {
     id: string;
     fileName: string;
-    fee: string | null;
     timestamp: Date;
     status: 'success' | 'error';
     message: string;
+    // Excel data fields
+    discretion: string;
+    wrap: string;
+    clientsName: string;
+    effectiveDate: string;
+    clientSignaturePage11: string;
+    clientDatePage11: string;
+    accountNumber: string;
+    feeType: string;
+    feeAmount: string;
+    advReceivedDate: string;
+    clientSignaturePage14: string;
+    clientDatePage14: string;
 }
 
 interface ExtractedData {
@@ -52,6 +64,7 @@ export default function AdvisoryAgentsPage() {
     const [extractedData, setExtractedData] = useState<ExtractedData | null>(null);
     const [editingField, setEditingField] = useState<string | null>(null);
     const [editValue, setEditValue] = useState('');
+    const [historyFilter, setHistoryFilter] = useState<'all' | 'igo' | 'nigo'>('all');
 
     const [isPushing, setIsPushing] = useState(false);
     const [isNigoSending, setIsNigoSending] = useState(false);
@@ -106,13 +119,34 @@ export default function AdvisoryAgentsPage() {
     };
 
     const handlePush = async () => {
-        if (!extractedData) return;
+        if (!extractedData || !file) return;
         setIsPushing(true);
         setStatus(null);
 
         try {
             const result = await saveAdvisoryData(extractedData);
             if (result.success) {
+                // Add to history on successful push
+                const newItem: HistoryItem = {
+                    id: Math.random().toString(36).substring(7),
+                    fileName: file.name,
+                    timestamp: new Date(),
+                    status: 'success',
+                    message: 'Data pushed to Excel',
+                    discretion: extractedData.discretionary,
+                    wrap: extractedData.wrap,
+                    clientsName: extractedData.clientName,
+                    effectiveDate: extractedData.effectiveDate,
+                    clientSignaturePage11: extractedData.clientSignedP11,
+                    clientDatePage11: extractedData.clientDatedP11,
+                    accountNumber: extractedData.accountNumber,
+                    feeType: extractedData.feeType,
+                    feeAmount: extractedData.feeAmount,
+                    advReceivedDate: extractedData.advReceivedDate,
+                    clientSignaturePage14: extractedData.clientSignedP14,
+                    clientDatePage14: extractedData.clientDatedP14,
+                };
+                setHistory(prev => [newItem, ...prev]);
                 setStatus({ type: 'success', message: 'Data pushed to Excel & Email opened!' });
             } else {
                 setStatus({ type: 'error', message: result.message || 'Failed to push data.' });
@@ -125,11 +159,32 @@ export default function AdvisoryAgentsPage() {
     };
 
     const handleNigo = async () => {
-        if (!extractedData) return;
+        if (!extractedData || !file) return;
         setIsNigoSending(true);
         try {
             const result = await sendNigoEmail(extractedData);
             if (result.success) {
+                // Add to history on successful NIGO send
+                const newItem: HistoryItem = {
+                    id: Math.random().toString(36).substring(7),
+                    fileName: file.name,
+                    timestamp: new Date(),
+                    status: 'success',
+                    message: 'NIGO email sent',
+                    discretion: extractedData.discretionary,
+                    wrap: extractedData.wrap,
+                    clientsName: extractedData.clientName,
+                    effectiveDate: extractedData.effectiveDate,
+                    clientSignaturePage11: extractedData.clientSignedP11,
+                    clientDatePage11: extractedData.clientDatedP11,
+                    accountNumber: extractedData.accountNumber,
+                    feeType: extractedData.feeType,
+                    feeAmount: extractedData.feeAmount,
+                    advReceivedDate: extractedData.advReceivedDate,
+                    clientSignaturePage14: extractedData.clientSignedP14,
+                    clientDatePage14: extractedData.clientDatedP14,
+                };
+                setHistory(prev => [newItem, ...prev]);
                 setStatus({ type: 'success', message: result.message });
             } else {
                 setStatus({ type: 'error', message: result.message });
@@ -156,17 +211,6 @@ export default function AdvisoryAgentsPage() {
 
             const result = await processSeleniumPdf(formData);
 
-            const newItem: HistoryItem = {
-                id: Math.random().toString(36).substring(7),
-                fileName: file.name,
-                fee: result.success && result.data && result.data.fee ? result.data.fee : null,
-                timestamp: new Date(),
-                status: result.success ? 'success' : 'error',
-                message: result.message || (result.success ? 'Success' : 'Failed')
-            };
-
-            setHistory(prev => [newItem, ...prev]);
-
             if (result.success && result.data?.gemini_data) {
                 const geminiData = result.data.gemini_data;
 
@@ -188,10 +232,9 @@ export default function AdvisoryAgentsPage() {
                         : 'Not Found';
 
                 // Clean Fee Amount (numbers and % only)
-                // Removes "Flat", "Tiered" text but keeps "1%" or "1.25%"
                 const feeAmountClean = feeStructure.replace(/flat|tiered/gi, '').trim();
 
-                setExtractedData({
+                const extractedDataObj = {
                     discretionary: isDiscretionary,
                     wrap: isWrap,
                     clientName: geminiData['Client Entity Name'] || 'Not Found',
@@ -204,8 +247,9 @@ export default function AdvisoryAgentsPage() {
                     advReceivedDate: geminiData['ADV Received Date'] || 'Not Found',
                     clientSignedP14: geminiData['Client Signed P14'] || 'Not Found',
                     clientDatedP14: geminiData['Client Dated P14'] || 'Not Found',
-                });
+                };
 
+                setExtractedData(extractedDataObj);
                 setStatus({ type: 'success', message: result.message || 'Success!' });
 
                 // Store document text for preview
@@ -218,15 +262,6 @@ export default function AdvisoryAgentsPage() {
                 setStatus({ type: 'error', message: result.message || 'Failed to process.' });
             }
         } catch (error) {
-            const newItem: HistoryItem = {
-                id: Math.random().toString(36).substring(7),
-                fileName: file.name,
-                fee: null,
-                timestamp: new Date(),
-                status: 'error',
-                message: 'Unexpected error'
-            };
-            setHistory(prev => [newItem, ...prev]);
             setStatus({ type: 'error', message: 'An unexpected error occurred.' });
         } finally {
             setIsProcessing(false);
@@ -245,11 +280,44 @@ export default function AdvisoryAgentsPage() {
         multiple: false,
     });
 
-    const filteredHistory = history.filter(item =>
-        item.fileName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.fee && item.fee.toLowerCase().includes(searchQuery.toLowerCase()))
-    );
+    // Helper function to check if a history item is NIGO
+    const isHistoryItemNigo = (item: HistoryItem): boolean => {
+        const nigoValues = ['Missing', 'Error', 'Not Found'];
+        const signatureDateFields = ['clientSignaturePage11', 'clientDatePage11', 'clientSignaturePage14', 'clientDatePage14'];
 
+        // Check all fields
+        const fields: (keyof HistoryItem)[] = [
+            'discretion', 'wrap', 'clientsName', 'effectiveDate',
+            'clientSignaturePage11', 'clientDatePage11', 'accountNumber',
+            'feeType', 'feeAmount', 'advReceivedDate',
+            'clientSignaturePage14', 'clientDatePage14'
+        ];
+
+        return fields.some(field => {
+            const value = item[field] as string;
+            // For signature/date fields, only "Yes" is valid
+            if (signatureDateFields.includes(field as string)) {
+                return value !== 'Yes';
+            }
+            // For other fields, check if it's a NIGO value
+            return nigoValues.includes(value);
+        });
+    };
+
+    const filteredHistory = history
+        .filter(item => {
+            // Filter by search query
+            const matchesSearch = item.fileName.toLowerCase().includes(searchQuery.toLowerCase());
+
+            // Filter by IGO/NIGO status
+            if (historyFilter === 'igo') {
+                return matchesSearch && !isHistoryItemNigo(item);
+            } else if (historyFilter === 'nigo') {
+                return matchesSearch && isHistoryItemNigo(item);
+            }
+
+            return matchesSearch;
+        });
     // Data points configuration for the Extracted Data card
     const dataPoints = extractedData ? [
         { label: 'Discretionary v. Non-Discretionary', value: extractedData.discretionary, key: 'discretionary' },
@@ -293,113 +361,126 @@ export default function AdvisoryAgentsPage() {
             {/* Top Row: Upload Card + Extracted Data Card */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-                {/* ... Upload Tool Card ... */}
-                {/* (Keeping lines 261-363 unchanged, represented by ...) */}
-                <div
-                    {...getRootProps()}
-                    className={cn(
-                        "relative flex flex-col items-center w-full min-h-[400px] rounded-3xl border-2 border-dashed transition-all duration-200 cursor-pointer overflow-hidden group",
-                        file ? "justify-start pt-8" : "justify-center",
-                        isDragActive
-                            ? "border-primary bg-primary/5 scale-[0.99]"
-                            : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/5",
-                        isDragReject && "border-destructive bg-destructive/5",
-                        file ? "border-solid border-emerald-500/50 bg-emerald-500/5" : ""
-                    )}
-                >
-                    <input {...getInputProps()} />
-
-                    {/* Glow Effects */}
-                    <div className={cn(
-                        "absolute inset-0 opacity-0 transition-opacity duration-500 pointer-events-none",
-                        isDragActive ? "opacity-100" : "group-hover:opacity-50"
-                    )}>
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-primary/20 blur-[100px] rounded-full" />
+                {/* 1. Upload Tool Card */}
+                <div className="rounded-3xl border border-border bg-card shadow-sm overflow-hidden min-h-[400px] flex flex-col">
+                    {/* Header */}
+                    <div className="p-4 border-b border-zinc-200 dark:border-zinc-800/30 flex items-center justify-between">
+                        <h2 className="text-base font-semibold text-foreground">Document Review</h2>
+                        <div className="flex gap-3">
+                            <button
+                                onClick={handleRun}
+                                disabled={!file || isProcessing}
+                                className={cn(
+                                    "px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2",
+                                    file && !isProcessing
+                                        ? "bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-200 shadow-sm"
+                                        : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
+                                )}
+                            >
+                                {isProcessing ? (
+                                    <>
+                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                        Processing...
+                                    </>
+                                ) : (
+                                    "Run Agent"
+                                )}
+                            </button>
+                            <button
+                                onClick={removeFile}
+                                disabled={!file || isProcessing}
+                                className={cn(
+                                    "px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2",
+                                    file && !isProcessing
+                                        ? "bg-red-500/10 text-red-600 hover:bg-red-500/20 border border-red-200 shadow-sm"
+                                        : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
+                                )}
+                            >
+                                Remove
+                            </button>
+                        </div>
                     </div>
 
-                    <div className={cn(
-                        "relative z-10 flex flex-col items-center gap-4 text-center",
-                        file ? "p-4" : "p-6"
-                    )}>
-                        {file ? (
-                            <>
-                                <div>
-                                    <p className="text-lg font-semibold text-foreground">{file.name}</p>
-                                </div>
-
-                                {status && (
-                                    <div className={cn(
-                                        "flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium",
-                                        status.type === 'success' ? "bg-emerald-500/10 text-emerald-500" : "bg-destructive/10 text-destructive"
-                                    )}>
-                                        {status.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
-                                        {status.message}
-                                    </div>
-                                )}
-
-                                <div className="flex gap-3 mt-4">
-                                    <button
-                                        onClick={handleRun}
-                                        disabled={isProcessing}
-                                        className="px-6 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors shadow-sm shadow-primary/20 disabled:opacity-50 flex items-center gap-2"
-                                    >
-                                        {isProcessing ? (
-                                            <>
-                                                <Loader2 className="w-4 h-4 animate-spin" />
-                                                Processing...
-                                            </>
-                                        ) : (
-                                            "Run Agent"
-                                        )}
-                                    </button>
-                                    <button
-                                        onClick={removeFile}
-                                        disabled={isProcessing}
-                                        className="px-4 py-2 bg-destructive/10 text-destructive rounded-lg text-sm font-medium hover:bg-destructive/20 transition-colors disabled:opacity-50"
-                                    >
-                                        Remove
-                                    </button>
-                                </div>
-
-                                {/* Document Preview after processing */}
-                                {documentText && (
-                                    <div className="mt-6 w-full">
-                                        <div className="flex items-center gap-2 mb-3">
-                                            <span className="text-sm font-medium text-foreground">Document Preview</span>
-                                        </div>
-                                        <div className="max-h-[450px] overflow-y-auto rounded-xl border border-border bg-muted/20 p-4">
-                                            <pre className="text-xs text-muted-foreground whitespace-pre-wrap font-mono leading-relaxed">
-                                                {documentText}
-                                            </pre>
-                                        </div>
-                                    </div>
-                                )}
-                            </>
-                        ) : (
-                            <>
-                                <div className={cn(
-                                    "w-20 h-20 rounded-3xl flex items-center justify-center transition-all duration-300 mb-2",
-                                    isDragActive ? "bg-primary text-primary-foreground scale-110 rotate-3" : "bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary"
-                                )}>
-                                    <Upload className="w-10 h-10" />
-                                </div>
-                                <div className="space-y-2">
-                                    <p className="text-xl font-medium">
-                                        {isDragActive ? "Drop the file here" : "Upload Advisory Document"}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                                        Drag and drop your Word Document (.docx) here, or click to browse.
-                                    </p>
-                                </div>
-                            </>
+                    {/* Body - Dropzone */}
+                    <div
+                        {...getRootProps()}
+                        className={cn(
+                            "relative flex flex-col items-center flex-1 transition-all duration-200 cursor-pointer group",
+                            file ? "justify-start pt-8" : "justify-center",
+                            isDragActive && "bg-primary/5 scale-[0.99]",
+                            isDragReject && "bg-destructive/5"
                         )}
+                    >
+                        <input {...getInputProps()} />
+
+                        {/* Glow Effects */}
+                        <div className={cn(
+                            "absolute inset-0 opacity-0 transition-opacity duration-500 pointer-events-none",
+                            isDragActive ? "opacity-100" : "group-hover:opacity-50"
+                        )}>
+                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-primary/20 blur-[100px] rounded-full" />
+                        </div>
+
+                        <div className={cn(
+                            "relative z-10 flex flex-col items-center gap-4 text-center",
+                            file ? "p-4 pt-2" : "p-6"
+                        )}>
+                            {file ? (
+                                <>
+                                    <div>
+                                        <p className="text-lg font-semibold text-foreground">{file.name}</p>
+                                    </div>
+
+                                    {status && (
+                                        <div className={cn(
+                                            "flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium",
+                                            status.type === 'success' ? "bg-emerald-500/10 text-emerald-500" : "bg-destructive/10 text-destructive"
+                                        )}>
+                                            {status.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+                                            {status.message}
+                                        </div>
+                                    )}
+
+                                    {/* Document Preview after processing */}
+                                    {documentText && (
+                                        <div className="mt-4 w-full">
+                                            <div className="flex items-center gap-2 mb-3">
+                                                <span className="text-sm font-medium text-foreground">Document Preview</span>
+                                            </div>
+                                            <div className="max-h-[550px] overflow-y-auto rounded-xl border border-border bg-muted/20 p-4">
+                                                <pre className="text-xs text-muted-foreground whitespace-pre-wrap font-mono leading-relaxed">
+                                                    {documentText}
+                                                </pre>
+                                            </div>
+                                        </div>
+                                    )}
+                                </>
+                            ) : (
+                                <>
+                                    <div className={cn(
+                                        "w-20 h-20 rounded-3xl flex items-center justify-center transition-all duration-300 mb-2",
+                                        isDragActive ? "bg-emerald-500/20 text-emerald-600 scale-110 rotate-3" : "bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500/20"
+                                    )}>
+                                        <Upload className="w-10 h-10" />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <p className="text-xl font-medium">
+                                            {isDragActive ? "Drop the file here" : "Upload Advisory Document"}
+                                        </p>
+                                        <p className="text-sm text-muted-foreground max-w-sm mx-auto">
+                                            Drag and drop your Word Document (.docx) here, or click to browse.
+                                        </p>
+                                    </div>
+                                </>
+                            )}
+                        </div>
                     </div>
                 </div>
 
                 {/* 2. Extracted Data Card */}
-                <div className="rounded-3xl border border-border bg-card shadow-sm p-6 min-h-[400px] flex flex-col">
-                    <div className="flex items-center justify-between mb-6">
-                        <h2 className="text-xl font-semibold">Extracted Data</h2>
+                <div className="rounded-3xl border border-border bg-card shadow-sm overflow-hidden min-h-[400px] flex flex-col">
+                    <div className="p-4 border-b border-zinc-200 dark:border-zinc-800/30 flex items-center justify-between">
+                        <h2 className="text-base font-semibold text-foreground">Extracted Data</h2>
                         <div className="flex gap-3">
                             <button
                                 onClick={handleNigo}
@@ -443,7 +524,7 @@ export default function AdvisoryAgentsPage() {
                     </div>
 
                     {extractedData ? (
-                        <div className="flex-1 overflow-auto">
+                        <div className="flex-1 overflow-auto p-4">
                             <div className="grid gap-2">
                                 {dataPoints.map((point, index) => {
                                     const isFound = isValidValue(point.key, point.value);
@@ -559,7 +640,7 @@ export default function AdvisoryAgentsPage() {
                             </div>
                         </div>
                     ) : (
-                        <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground/50 gap-3 border-2 border-dashed border-muted-foreground/10 rounded-2xl">
+                        <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground/50 gap-3">
                             <ClipboardList className="w-12 h-12 opacity-20" />
                             <p className="text-sm text-center max-w-[200px]">
                                 Upload and process a document to see extracted data points
@@ -570,10 +651,48 @@ export default function AdvisoryAgentsPage() {
             </div>
 
             {/* Bottom Row: History Card (Full Width) */}
-            <div className="w-full rounded-3xl border border-border bg-card shadow-sm p-8">
-                <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-3">
-                        <h2 className="text-xl font-semibold">History</h2>
+            <div className="w-full rounded-3xl border border-border bg-card shadow-sm overflow-hidden">
+                {/* Header with Title and Search */}
+                <div className="p-4 border-b border-zinc-200 dark:border-zinc-800/30 flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                        <h2 className="text-base font-semibold text-foreground">History</h2>
+
+                        {/* Filter Buttons */}
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => setHistoryFilter('all')}
+                                className={cn(
+                                    "px-3 py-1.5 rounded-lg text-sm font-medium transition-all",
+                                    historyFilter === 'all'
+                                        ? "bg-primary text-primary-foreground"
+                                        : "bg-muted text-muted-foreground hover:bg-muted/80"
+                                )}
+                            >
+                                All
+                            </button>
+                            <button
+                                onClick={() => setHistoryFilter('igo')}
+                                className={cn(
+                                    "px-3 py-1.5 rounded-lg text-sm font-medium transition-all",
+                                    historyFilter === 'igo'
+                                        ? "bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-200 shadow-sm"
+                                        : "bg-muted text-muted-foreground hover:bg-muted/80"
+                                )}
+                            >
+                                IGO
+                            </button>
+                            <button
+                                onClick={() => setHistoryFilter('nigo')}
+                                className={cn(
+                                    "px-3 py-1.5 rounded-lg text-sm font-medium transition-all",
+                                    historyFilter === 'nigo'
+                                        ? "bg-red-500/10 text-red-600 hover:bg-red-500/20 border border-red-200 shadow-sm"
+                                        : "bg-muted text-muted-foreground hover:bg-muted/80"
+                                )}
+                            >
+                                NIGO
+                            </button>
+                        </div>
                     </div>
 
                     {/* Search Bar */}
@@ -591,7 +710,8 @@ export default function AdvisoryAgentsPage() {
                     </div>
                 </div>
 
-                <div className="space-y-4">
+                {/* Body - History Table */}
+                <div className="p-4">
                     {filteredHistory.length === 0 ? (
                         <div className="py-12 flex flex-col items-center justify-center text-muted-foreground/50 gap-2 border-2 border-dashed border-muted-foreground/10 rounded-2xl">
                             <History className="w-10 h-10 opacity-20" />
@@ -600,43 +720,47 @@ export default function AdvisoryAgentsPage() {
                             </p>
                         </div>
                     ) : (
-                        filteredHistory.map((item) => (
-                            <div key={item.id} className="group flex items-center justify-between p-5 rounded-2xl border border-border/40 dark:border-white/5 bg-muted/20 hover:bg-muted/40 transition-all">
-                                <div className="flex items-start gap-4">
-                                    <div className={cn(
-                                        "w-10 h-10 rounded-full flex items-center justify-center shrink-0 mt-0.5",
-                                        item.status === 'success' ? "bg-emerald-500/10 text-emerald-500" : "bg-destructive/10 text-destructive"
-                                    )}>
-                                        {item.status === 'success' ? <FileCheck className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
-                                    </div>
-                                    <div>
-                                        <p className="font-semibold text-lg text-foreground mb-1">
-                                            {item.fileName}
-                                        </p>
-                                        {item.fee && (
-                                            <p className="text-sm text-muted-foreground">
-                                                Fee updated to: <span className="text-emerald-500 font-medium">{item.fee}</span>
-                                            </p>
-                                        )}
-                                        {!item.fee && item.status === 'error' && (
-                                            <p className="text-sm text-destructive">
-                                                Processing failed
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="text-right pl-4 border-l border-border/10 ml-4">
-                                    <p className="text-sm font-medium text-foreground">
-                                        {item.timestamp.toLocaleDateString()}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground flex items-center justify-end gap-1 mt-0.5">
-                                        <Clock className="w-3 h-3" />
-                                        {item.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                    </p>
-                                </div>
-                            </div>
-                        ))
+                        <div className="overflow-x-auto rounded-lg border border-border">
+                            <table className="w-full text-sm">
+                                <thead>
+                                    <tr className="bg-muted/50 border-b border-border">
+                                        <th className="text-left p-3 font-semibold text-foreground">Discretion</th>
+                                        <th className="text-left p-3 font-semibold text-foreground">WRAP</th>
+                                        <th className="text-left p-3 font-semibold text-foreground">Name</th>
+                                        <th className="text-left p-3 font-semibold text-foreground">Eft Date</th>
+                                        <th className="text-left p-3 font-semibold text-foreground">Sig page 11</th>
+                                        <th className="text-left p-3 font-semibold text-foreground">Date page 11</th>
+                                        <th className="text-left p-3 font-semibold text-foreground">account</th>
+                                        <th className="text-left p-3 font-semibold text-foreground">Fee type</th>
+                                        <th className="text-left p-3 font-semibold text-foreground">BPS</th>
+                                        <th className="text-left p-3 font-semibold text-foreground">ADV received</th>
+                                        <th className="text-left p-3 font-semibold text-foreground">Sig page 14</th>
+                                        <th className="text-left p-3 font-semibold text-foreground">Date page 14</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredHistory.map((item, idx) => (
+                                        <tr key={item.id} className={cn(
+                                            "border-b border-border/40 dark:border-white/5 hover:bg-muted/20 transition-colors",
+                                            idx === filteredHistory.length - 1 && "border-b-0"
+                                        )}>
+                                            <td className="p-3 text-muted-foreground">{item.discretion}</td>
+                                            <td className="p-3 text-muted-foreground">{item.wrap}</td>
+                                            <td className="p-3 text-muted-foreground">{item.clientsName}</td>
+                                            <td className="p-3 text-muted-foreground">{item.effectiveDate}</td>
+                                            <td className="p-3 text-muted-foreground">{item.clientSignaturePage11}</td>
+                                            <td className="p-3 text-muted-foreground">{item.clientDatePage11}</td>
+                                            <td className="p-3 text-muted-foreground">{item.accountNumber}</td>
+                                            <td className="p-3 text-muted-foreground">{item.feeType}</td>
+                                            <td className="p-3 text-muted-foreground">{item.feeAmount}</td>
+                                            <td className="p-3 text-muted-foreground">{item.advReceivedDate}</td>
+                                            <td className="p-3 text-muted-foreground">{item.clientSignaturePage14}</td>
+                                            <td className="p-3 text-muted-foreground">{item.clientDatePage14}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     )}
                 </div>
             </div>
