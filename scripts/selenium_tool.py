@@ -6,9 +6,25 @@ import re
 import webbrowser
 import urllib.parse
 from openpyxl import load_workbook, Workbook
-from openpyxl.styles import Font
+from openpyxl.styles import Font, PatternFill
 import google.generativeai as genai
 from dotenv import load_dotenv
+
+# Define Fixed Headers for the Master List (Global)
+HEADERS = [
+    "Discretion",
+    "WRAP",
+    "Clients name",
+    "Effective date",
+    "Client signature page 11",
+    "client date page 11",
+    "account number",
+    "Fee type",
+    "Fee amount",
+    "ADV received date",
+    "Client signature page 14",
+    "client date page 14"
+]
 
 # Extract logic - only returns JSON data
 def extract_data(doc_path):
@@ -142,18 +158,18 @@ def save_data(data, excel_path):
         
         # Define Fixed Headers for the Master List
         HEADERS = [
-            "Client Entity Name",
-            "Authorized Signer",
-            "Rep Code",
-            "Effective Date",
-            "Account Type",
-            "Fee Structure",
-            "Account Number",
-            "ADV Received Date",
-            "Client Signed P11",
-            "Client Dated P11",
-            "Client Signed P14",
-            "Client Dated P14"
+            "Discretion",
+            "WRAP",
+            "Clients name",
+            "Effective date",
+            "Client signature page 11",
+            "client date page 11",
+            "account number",
+            "Fee type",
+            "Fee amount",
+            "ADV received date",
+            "Client signature page 14",
+            "client date page 14"
         ]
         
         # Check if headers exist (row 1), if not, write them
@@ -168,16 +184,11 @@ def save_data(data, excel_path):
         # Map data keys to our Ordered Headers
         for col_num, header in enumerate(HEADERS, 1):
             val = data.get(header, "") 
-            
-            # Fallback checks
-            if not val and header == "Fee Structure":
-                val = data.get("Fee Amount", "") or data.get("Fee", "")
-            
             ws.cell(row=next_row, column=col_num, value=val)
             
         # Adjust column widths for readability
         for col in range(1, len(HEADERS) + 1):
-             ws.column_dimensions[chr(64 + col)].width = 25
+             ws.column_dimensions[chr(64 + col)].width = 20
 
         wb.save(excel_path)
         
@@ -188,31 +199,28 @@ def save_data(data, excel_path):
             subject = "AA Updated - Analysis Complete"
             
             # Format email body with all extracted data points
-            account_type = data.get('Account Type', 'Not Found')
-            fee_structure = data.get('Fee Structure', 'Not Found')
+            # Use direct keys sent from frontend
+            discretionary = data.get('Discretion', 'Not Found')
+            wrap = data.get('WRAP', 'Not Found')
             
-            # Parse discretionary/wrap from Account Type
-            discretionary = 'Discretionary' if 'discretionary' in account_type.lower() and 'non-discretionary' not in account_type.lower() else 'Non-Discretionary' if 'non-discretionary' in account_type.lower() else 'Not Found'
-            wrap = 'WRAP' if 'wrap' in account_type.lower() and 'non-wrap' not in account_type.lower() else 'Non-WRAP' if 'non-wrap' in account_type.lower() else 'Not Found'
-            
-            # Parse flat/tiered from Fee Structure
-            fee_type = 'Flat' if 'flat' in fee_structure.lower() else 'Tiered' if 'tiered' in fee_structure.lower() else 'Not Found'
+            fee_type = data.get('Fee type', 'Not Found')
+            fee_amount = data.get('Fee amount', 'Not Found')
             
             body_lines = [
                 "Advisory Agent Analysis Results:",
                 "",
                 f"Discretionary v. Non-Discretionary: {discretionary}",
                 f"Wrap v. Non-WRAP: {wrap}",
-                f"Client's Name: {data.get('Client Entity Name', 'Not Found')}",
-                f"Effective Date: {data.get('Effective Date', 'Not Found')}",
-                f"Client Signed Page 11: {data.get('Client Signed P11', 'Not Found')}",
-                f"Client Dated Page 11: {data.get('Client Dated P11', 'Not Found')}",
-                f"Account Number: {data.get('Account Number', 'Not Found')}",
+                f"Client's Name: {data.get('Clients name', 'Not Found')}",
+                f"Effective Date: {data.get('Effective date', 'Not Found')}",
+                f"Client Signed Page 11: {data.get('Client signature page 11', 'Not Found')}",
+                f"Client Dated Page 11: {data.get('client date page 11', 'Not Found')}",
+                f"Account Number: {data.get('account number', 'Not Found')}",
                 f"Flat v. Tiered: {fee_type}",
-                f"Fee Amount: {fee_structure}",
-                f"ADV Received Date: {data.get('ADV Received Date', 'Not Found')}",
-                f"Client Signed Page 14: {data.get('Client Signed P14', 'Not Found')}",
-                f"Client Dated Page 14: {data.get('Client Dated P14', 'Not Found')}",
+                f"Fee Amount: {fee_amount}",
+                f"ADV Received Date: {data.get('ADV received date', 'Not Found')}",
+                f"Client Signed Page 14: {data.get('Client signature page 14', 'Not Found')}",
+                f"Client Dated Page 14: {data.get('client date page 14', 'Not Found')}",
             ]
             
             body_text = "\n".join(body_lines)
@@ -241,35 +249,92 @@ def send_nigo_email(data):
     }
     
     try:
+        # --- 1. Update NIGO Excel Sheet ---
+        excel_path = r"C:\Users\JoshuaBajorek\Desktop\Advisory Agent.xlsx"
+        try:
+             # Open or Create Workbook
+            if os.path.exists(excel_path):
+                 try:
+                     wb = load_workbook(excel_path)
+                 except:
+                     wb = Workbook()
+            else:
+                 wb = Workbook()
+            
+            # Get or Create 'NIGO' sheet
+            if "NIGO" in wb.sheetnames:
+                ws = wb["NIGO"]
+            else:
+                ws = wb.create_sheet("NIGO")
+            
+            # Check Headers
+            if ws.max_row == 0 or (ws.max_row == 1 and ws['A1'].value is None):
+                for col_num, header in enumerate(HEADERS, 1):
+                    cell = ws.cell(row=1, column=col_num, value=header)
+                    cell.font = Font(bold=True)
+            
+            # Prepare row data
+            next_row = ws.max_row + 1
+            
+            # Red Fill for invalid cells
+            red_fill = PatternFill(start_color="FFCCCC", end_color="FFCCCC", fill_type="solid")
+            
+            # Map data keys and write
+            for col_num, header in enumerate(HEADERS, 1):
+                val = data.get(header, "")
+                cell = ws.cell(row=next_row, column=col_num, value=val)
+                
+                # Check validity for highlighting
+                # Invalid if empty, "Not Found", "Missing", "Error", or "No" for specific yes/no fields
+                is_invalid = False
+                val_str = str(val).lower() if val else ""
+                
+                if not val or val_str in ["not found", "missing", "error"]:
+                    is_invalid = True
+                elif header in ["Client signature page 11", "client date page 11", "Client signature page 14", "client date page 14"]:
+                    if val_str != "yes":
+                        is_invalid = True
+                
+                if is_invalid:
+                    cell.fill = red_fill
+            
+            # Adjust widths
+            for col in range(1, len(HEADERS) + 1):
+                 ws.column_dimensions[chr(64 + col)].width = 20
+
+            wb.save(excel_path)
+            nigo_results["excel_updated"] = True
+            
+        except Exception as excel_err:
+            nigo_results["debug_notes"].append(f"Failed to update NIGO Excel: {excel_err}")
+
+        # --- 2. Open Outlook (Mailto) ---
         subject = "Advisory Agreement NIGO"
         
         # Identify missing items
         missing_items = []
         
-        # Check specific fields and add to missing list if "Not Found"
-        # We check the values in the data dictionary
-        # Mapping frontend labels to backend keys approx
-        
+        # Check specific entries
+        # Use new keys from headers
         checks = [
-            ("Client Entity Name", data.get("Client Entity Name", "")),
-            ("Effective Date", data.get("Effective Date", "")),
-            ("Client Signed P11", data.get("Client Signed P11", "")),
-            ("Client Dated P11", data.get("Client Dated P11", "")),
-            ("Account Number", data.get("Account Number", "")),
-            ("ADV Received Date", data.get("ADV Received Date", "")),
-            ("Client Signed P14", data.get("Client Signed P14", "")),
-            ("Client Dated P14", data.get("Client Dated P14", "")),
-            ("Fee Structure", data.get("Fee Structure", ""))
+            ("Client Entity Name", data.get("Clients name", "")),
+            ("Effective Date", data.get("Effective date", "")),
+            ("Client Signed P11", data.get("Client signature page 11", "")),
+            ("Client Dated P11", data.get("client date page 11", "")),
+            ("Account Number", data.get("account number", "")),
+            ("ADV Received Date", data.get("ADV received date", "")),
+            ("Client Signed P14", data.get("Client signature page 14", "")),
+            ("Client Dated P14", data.get("client date page 14", "")),
+            ("Fee Amount", data.get("Fee amount", "")),
+            ("Fee Type", data.get("Fee type", "")),
+            ("Discretionary Status", data.get("Discretion", "")),
+            ("Wrap Status", data.get("WRAP", ""))
         ]
         
         for label, val in checks:
-            if not val or val == "Not Found" or val.lower() == "not found":
+            # Check for empty, "Not Found", "Missing", "Error"
+            if not val or val in ["Not Found", "Missing", "Error"]:
                 missing_items.append(label)
-        
-        # Fee Type and Account Type are derived, check if data is completely missing
-        if not data.get("Account Type") or data.get("Account Type") == "Not Found":
-             missing_items.append("Account Type (Discretionary/Wrap)")
-             
         
         body_lines = [
             "Please see the following missing items that need to be corrected:",
@@ -280,7 +345,7 @@ def send_nigo_email(data):
             for item in missing_items:
                 body_lines.append(f"- {item}")
         else:
-            body_lines.append("No specific extracted fields marked as 'Not Found'. Please review document manually.")
+            body_lines.append("No specific extracted fields marked as missing/error. Please review document manually.")
             
         body_lines.append("")
         body_lines.append("Please resubmit once corrected.")

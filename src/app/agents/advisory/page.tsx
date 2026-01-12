@@ -32,8 +32,18 @@ interface ExtractedData {
     clientDatedP14: string;
 }
 
+const dropdownOptions: Record<string, string[]> = {
+    'discretionary': ['Discretionary', 'Non-Discretionary', 'Missing', 'Error'],
+    'wrap': ['WRAP', 'Non-WRAP', 'Missing', 'Error'],
+    'feeType': ['Flat', 'Tiered', 'Missing', 'Error'],
+    'clientSignedP11': ['Yes', 'No', 'Missing', 'Error'],
+    'clientDatedP11': ['Yes', 'No', 'Missing', 'Error'],
+    'clientSignedP14': ['Yes', 'No', 'Missing', 'Error'],
+    'clientDatedP14': ['Yes', 'No', 'Missing', 'Error']
+};
+
 export default function AdvisoryAgentsPage() {
-    // State for the Tool
+    // ... (State declarations remain the same)
     const [file, setFile] = useState<File | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
     const [status, setStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null);
@@ -48,6 +58,7 @@ export default function AdvisoryAgentsPage() {
     const [documentText, setDocumentText] = useState<string | null>(null);
 
     // Handlers
+    // ... (onDrop, removeFile remain the same)
     const onDrop = useCallback((acceptedFiles: File[]) => {
         if (acceptedFiles.length > 0) {
             setFile(acceptedFiles[0]);
@@ -61,15 +72,22 @@ export default function AdvisoryAgentsPage() {
         setStatus(null);
         setExtractedData(null);
         setEditingField(null);
-        setEditingField(null);
         setIsPushing(false);
         setIsNigoSending(false);
     };
 
     const handleEditStart = (fieldKey: string, currentValue: string) => {
         setEditingField(fieldKey);
-        setEditValue(currentValue === 'Not Found' ? '' : currentValue);
+        // If the field has dropdown options and the value is invalid ('Not Found'), 
+        // default to the first option so the state matches the visual default.
+        const options = dropdownOptions[fieldKey];
+        if (options && (currentValue === 'Not Found' || !currentValue)) {
+            setEditValue(options[0]);
+        } else {
+            setEditValue(currentValue === 'Not Found' ? '' : currentValue);
+        }
     };
+
 
     const handleEditSave = (fieldKey: string) => {
         if (extractedData) {
@@ -158,7 +176,7 @@ export default function AdvisoryAgentsPage() {
                     ? (accountType.toLowerCase().includes('non-discretionary') ? 'Non-Discretionary' : 'Discretionary')
                     : 'Not Found';
                 const isWrap = accountType.toLowerCase().includes('wrap')
-                    ? (accountType.toLowerCase().includes('non-wrap') ? 'Non-Wrap' : 'Wrap')
+                    ? (accountType.toLowerCase().includes('non-wrap') ? 'Non-WRAP' : 'WRAP')
                     : 'Not Found';
 
                 // Parse Fee Structure for flat/tiered
@@ -235,7 +253,7 @@ export default function AdvisoryAgentsPage() {
     // Data points configuration for the Extracted Data card
     const dataPoints = extractedData ? [
         { label: 'Discretionary v. Non-Discretionary', value: extractedData.discretionary, key: 'discretionary' },
-        { label: 'Wrap v. Non-Wrap', value: extractedData.wrap, key: 'wrap' },
+        { label: 'WRAP v. Non-WRAP', value: extractedData.wrap, key: 'wrap' },
         { label: "Client's Name", value: extractedData.clientName, key: 'clientName' },
         { label: 'Effective Date', value: extractedData.effectiveDate, key: 'effectiveDate' },
         { label: 'Client Signed Page 11', value: extractedData.clientSignedP11, key: 'clientSignedP11' },
@@ -248,7 +266,25 @@ export default function AdvisoryAgentsPage() {
         { label: 'Client Dated Page 14', value: extractedData.clientDatedP14, key: 'clientDatedP14' },
     ] : [];
 
-    const allValid = extractedData ? Object.values(extractedData).every(val => val !== 'Not Found') : false;
+    // Helper to check if a value is valid
+    const isValidValue = (key: string, value: string) => {
+        const lowerVal = value?.toLowerCase() || '';
+
+        // General invalid values
+        if (!value || value === 'Not Found' || value === 'Missing' || value === 'Error') return false;
+
+        // Specific field validation
+        const yesNoFields = ['clientSignedP11', 'clientDatedP11', 'clientSignedP14', 'clientDatedP14'];
+        if (yesNoFields.includes(key)) {
+            return value === 'Yes';
+        }
+
+        // For other fields, as long as it's not in the general invalid list, it's valid
+        // (Discretionary, Wrap, Fee Type, Fee Amount etc.)
+        return true;
+    };
+
+    const allValid = extractedData ? Object.entries(extractedData).every(([key, val]) => isValidValue(key, val)) : false;
 
     return (
         <div className="p-8 max-w-[1600px] mx-auto space-y-8">
@@ -257,11 +293,13 @@ export default function AdvisoryAgentsPage() {
             {/* Top Row: Upload Card + Extracted Data Card */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-                {/* 1. Upload Tool Card */}
+                {/* ... Upload Tool Card ... */}
+                {/* (Keeping lines 261-363 unchanged, represented by ...) */}
                 <div
                     {...getRootProps()}
                     className={cn(
-                        "relative flex flex-col items-center justify-center w-full min-h-[400px] rounded-3xl border-2 border-dashed transition-all duration-200 cursor-pointer overflow-hidden group",
+                        "relative flex flex-col items-center w-full min-h-[400px] rounded-3xl border-2 border-dashed transition-all duration-200 cursor-pointer overflow-hidden group",
+                        file ? "justify-start pt-8" : "justify-center",
                         isDragActive
                             ? "border-primary bg-primary/5 scale-[0.99]"
                             : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/5",
@@ -279,17 +317,14 @@ export default function AdvisoryAgentsPage() {
                         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-primary/20 blur-[100px] rounded-full" />
                     </div>
 
-                    <div className="relative z-10 flex flex-col items-center gap-4 p-6 text-center">
+                    <div className={cn(
+                        "relative z-10 flex flex-col items-center gap-4 text-center",
+                        file ? "p-4" : "p-6"
+                    )}>
                         {file ? (
                             <>
-                                <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 mb-2">
-                                    <Bot className="w-8 h-8" />
-                                </div>
                                 <div>
                                     <p className="text-lg font-semibold text-foreground">{file.name}</p>
-                                    <p className="text-sm text-muted-foreground mt-1">
-                                        {(file.size / 1024 / 1024).toFixed(2)} MB
-                                    </p>
                                 </div>
 
                                 {status && (
@@ -330,10 +365,9 @@ export default function AdvisoryAgentsPage() {
                                 {documentText && (
                                     <div className="mt-6 w-full">
                                         <div className="flex items-center gap-2 mb-3">
-                                            <FileText className="w-4 h-4 text-muted-foreground" />
-                                            <span className="text-sm font-medium text-muted-foreground">Document Preview</span>
+                                            <span className="text-sm font-medium text-foreground">Document Preview</span>
                                         </div>
-                                        <div className="max-h-[300px] overflow-y-auto rounded-xl border border-border bg-muted/20 p-4">
+                                        <div className="max-h-[450px] overflow-y-auto rounded-xl border border-border bg-muted/20 p-4">
                                             <pre className="text-xs text-muted-foreground whitespace-pre-wrap font-mono leading-relaxed">
                                                 {documentText}
                                             </pre>
@@ -373,7 +407,7 @@ export default function AdvisoryAgentsPage() {
                                 className={cn(
                                     "px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2",
                                     !allValid && extractedData
-                                        ? "bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 border border-amber-200 shadow-sm"
+                                        ? "bg-red-500/10 text-red-600 hover:bg-red-500/20 border border-red-200 shadow-sm"
                                         : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
                                 )}
                             >
@@ -383,10 +417,7 @@ export default function AdvisoryAgentsPage() {
                                         Sending...
                                     </>
                                 ) : (
-                                    <>
-                                        <AlertTriangle className="w-4 h-4" />
-                                        NIGO
-                                    </>
+                                    "NIGO"
                                 )}
                             </button>
                             <button
@@ -395,7 +426,7 @@ export default function AdvisoryAgentsPage() {
                                 className={cn(
                                     "px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2",
                                     allValid
-                                        ? "bg-emerald-500 text-white hover:bg-emerald-600 shadow-lg shadow-emerald-500/20"
+                                        ? "bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-200 shadow-sm"
                                         : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
                                 )}
                             >
@@ -415,7 +446,7 @@ export default function AdvisoryAgentsPage() {
                         <div className="flex-1 overflow-auto">
                             <div className="grid gap-2">
                                 {dataPoints.map((point, index) => {
-                                    const isFound = point.value !== 'Not Found';
+                                    const isFound = isValidValue(point.key, point.value);
                                     const isEditing = editingField === point.key;
 
                                     return (
@@ -448,13 +479,13 @@ export default function AdvisoryAgentsPage() {
                                                     <>
                                                         {(() => {
                                                             const dropdownOptions: Record<string, string[]> = {
-                                                                'discretionary': ['Discretionary', 'Non-Discretionary'],
-                                                                'wrap': ['Wrap', 'Non-WRAP'],
-                                                                'feeType': ['Flat', 'Tiered'],
-                                                                'clientSignedP11': ['Yes', 'No'],
-                                                                'clientDatedP11': ['Yes', 'No'],
-                                                                'clientSignedP14': ['Yes', 'No'],
-                                                                'clientDatedP14': ['Yes', 'No']
+                                                                'discretionary': ['Discretionary', 'Non-Discretionary', 'Missing', 'Error'],
+                                                                'wrap': ['Wrap', 'Non-WRAP', 'Missing', 'Error'],
+                                                                'feeType': ['Flat', 'Tiered', 'Missing', 'Error'],
+                                                                'clientSignedP11': ['Yes', 'No', 'Missing', 'Error'],
+                                                                'clientDatedP11': ['Yes', 'No', 'Missing', 'Error'],
+                                                                'clientSignedP14': ['Yes', 'No', 'Missing', 'Error'],
+                                                                'clientDatedP14': ['Yes', 'No', 'Missing', 'Error']
                                                             };
                                                             const options = dropdownOptions[point.key];
 
@@ -470,7 +501,6 @@ export default function AdvisoryAgentsPage() {
                                                                             if (e.key === 'Escape') handleEditCancel();
                                                                         }}
                                                                     >
-                                                                        <option value="" disabled>Select option</option>
                                                                         {options.map((opt) => (
                                                                             <option key={opt} value={opt}>{opt}</option>
                                                                         ))}
@@ -571,7 +601,7 @@ export default function AdvisoryAgentsPage() {
                         </div>
                     ) : (
                         filteredHistory.map((item) => (
-                            <div key={item.id} className="group flex items-center justify-between p-5 rounded-2xl border border-border/50 bg-muted/20 hover:bg-muted/40 transition-all">
+                            <div key={item.id} className="group flex items-center justify-between p-5 rounded-2xl border border-border/40 dark:border-white/5 bg-muted/20 hover:bg-muted/40 transition-all">
                                 <div className="flex items-start gap-4">
                                     <div className={cn(
                                         "w-10 h-10 rounded-full flex items-center justify-center shrink-0 mt-0.5",

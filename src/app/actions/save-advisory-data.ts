@@ -23,20 +23,20 @@ interface ExtractedData {
 
 export async function saveAdvisoryData(data: ExtractedData) {
     // Transform frontend data to backend expected format
+    // Transform frontend data to backend expected format
     const backendData = {
-        "Client Entity Name": data.clientName,
-        "Effective Date": data.effectiveDate,
-        "Account Type": `${data.discretionary} ${data.wrap}`,
-        "Fee Structure": data.feeAmount, // Using feeAmount as the main structure/value
-        "Account Number": data.accountNumber,
-        "ADV Received Date": data.advReceivedDate,
-        "Client Signed P11": data.clientSignedP11,
-        "Client Dated P11": data.clientDatedP11,
-        "Client Signed P14": data.clientSignedP14,
-        "Client Dated P14": data.clientDatedP14,
-        // Optional fields not currently in frontend
-        "Authorized Signer": "",
-        "Rep Code": ""
+        "Discretion": data.discretionary,
+        "WRAP": data.wrap,
+        "Clients name": data.clientName,
+        "Effective date": data.effectiveDate,
+        "Client signature page 11": data.clientSignedP11,
+        "client date page 11": data.clientDatedP11,
+        "account number": data.accountNumber,
+        "Fee type": data.feeType,
+        "Fee amount": data.feeAmount,
+        "ADV received date": data.advReceivedDate,
+        "Client signature page 14": data.clientSignedP14,
+        "client date page 14": data.clientDatedP14
     };
 
     const scriptPath = join(process.cwd(), 'scripts', 'selenium_tool.py');
@@ -81,18 +81,18 @@ export async function sendNigoEmail(data: ExtractedData) {
 
         // Transform frontend data to backend expected format (Same as saveAdvisoryData)
         const backendData = {
-            "Client Entity Name": data.clientName,
-            "Effective Date": data.effectiveDate,
-            "Account Type": `${data.discretionary} ${data.wrap}`,
-            "Fee Structure": data.feeAmount,
-            "Account Number": data.accountNumber,
-            "ADV Received Date": data.advReceivedDate,
-            "Client Signed P11": data.clientSignedP11,
-            "Client Dated P11": data.clientDatedP11,
-            "Client Signed P14": data.clientSignedP14,
-            "Client Dated P14": data.clientDatedP14,
-            "Authorized Signer": "",
-            "Rep Code": ""
+            "Discretion": data.discretionary,
+            "WRAP": data.wrap,
+            "Clients name": data.clientName,
+            "Effective date": data.effectiveDate,
+            "Client signature page 11": data.clientSignedP11,
+            "client date page 11": data.clientDatedP11,
+            "account number": data.accountNumber,
+            "Fee type": data.feeType,
+            "Fee amount": data.feeAmount,
+            "ADV received date": data.advReceivedDate,
+            "Client signature page 14": data.clientSignedP14,
+            "client date page 14": data.clientDatedP14
         };
 
         const scriptPath = join(process.cwd(), 'scripts', 'selenium_tool.py');
