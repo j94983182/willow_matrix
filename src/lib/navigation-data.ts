@@ -140,7 +140,6 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
   'Resources': [
     { name: 'Procedures', icon: FileText, href: '/resources/procedures' },
     { name: 'Documents', icon: FileStack, href: '/resources/documents' },
-    { name: 'External', icon: Globe, href: '/resources/external' },
   ],
   'Agents': [
     { name: 'Advisory', icon: FileText, href: '/agents/advisory' },
@@ -156,7 +155,6 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
     { name: 'Dashboard', icon: LayoutGrid, href: '/dashboard' },
 
     { name: 'Alerts', icon: Bell, href: '/alerts' },
-    { name: 'The Bullpen', icon: Megaphone, href: '/bullpen' },
     { name: 'Wall Street', icon: TrendingUp, href: '/wall-street' },
   ],
   'Tickets': [

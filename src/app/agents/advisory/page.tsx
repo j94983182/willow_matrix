@@ -423,7 +423,7 @@ export default function AdvisoryAgentsPage() {
 
                         <div className={cn(
                             "relative z-10 flex flex-col items-center gap-4 text-center",
-                            file ? "p-4 pt-2" : "p-6"
+                            file ? "px-4 pb-4 pt-1" : "p-6"
                         )}>
                             {file ? (
                                 <>

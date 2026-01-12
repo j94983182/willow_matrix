@@ -23,7 +23,6 @@ import {
   FileText,
   Globe,
   Bot,
-  Megaphone,
   TrendingUp,
 } from "lucide-react";
 import { navigationData } from "@/lib/navigation-data";
@@ -47,7 +46,6 @@ const dashboardItem: NavItem = navigationData['Standalone'].find(item => item.na
 
 const alertsItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Alerts')!;
 // const ticketItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Ticket')!;
-const bullpenItem: NavItem = navigationData['Standalone'].find(item => item.name === 'The Bullpen')!;
 const wallStreetItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Wall Street')!;
 const settingsItem: NavItem = navigationData['Other'][0];
 
@@ -99,7 +97,6 @@ export default function Sidebar({
 
   const isTickets = useMemo(() => pathname?.startsWith("/tickets"), [pathname]);
   const isTeams = useMemo(() => pathname?.startsWith("/teams"), [pathname]);
-  const isBullpen = useMemo(() => pathname === "/bullpen", [pathname]);
   const isWallStreet = useMemo(() => pathname === "/wall-street", [pathname]);
   const isAgents = useMemo(() => pathname?.startsWith("/agents"), [pathname]);
   const isSettings = useMemo(() => pathname === "/settings", [pathname]);
@@ -265,7 +262,6 @@ export default function Sidebar({
         />
 
 
-        <StandaloneItem item={bullpenItem} isActive={isBullpen} iconClassName="text-yellow-500" />
         <StandaloneItem item={wallStreetItem} isActive={isWallStreet} iconClassName="text-green-400" />
 
         <Section

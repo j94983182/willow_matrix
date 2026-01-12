@@ -13,8 +13,6 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import { MavenChat } from '@/components/reports/maven/MavenChat';
-
 export default function MarginAgentPage() {
     const [accounts, setAccounts] = useState<MarginAccount[]>([]);
     const [loading, setLoading] = useState(true);
@@ -23,10 +21,7 @@ export default function MarginAgentPage() {
     const [diagnosing, setDiagnosing] = useState(false);
     const [filterStatus, setFilterStatus] = useState<'All' | 'Call' | 'Warning'>('All');
     const [searchQuery, setSearchQuery] = useState('');
-
-    // Chat state
-    const [showChat, setShowChat] = useState(false);
-    const [chatInitialMessage, setChatInitialMessage] = useState('');
+    const [accountSearchQuery, setAccountSearchQuery] = useState('');
 
     useEffect(() => {
         loadData();
@@ -55,13 +50,10 @@ export default function MarginAgentPage() {
         }
     };
 
-    const handleOpenChat = (e: React.MouseEvent, account: MarginAccount) => {
-        e.stopPropagation();
-        setChatInitialMessage(`Analyze the margin status for account ${account.accountNumber} (${account.accountName}) and provide a suggestion.`);
-        setShowChat(true);
-    };
-
     const filteredAccounts = accounts.filter(account => {
+        const matchesSearch = account.accountNumber.toLowerCase().includes(accountSearchQuery.toLowerCase());
+        if (!matchesSearch) return false;
+
         if (filterStatus === 'All') return true;
         if (filterStatus === 'Call') return account.status === 'Call' || account.status === 'House Call';
         if (filterStatus === 'Warning') return account.status === 'Warning';
@@ -85,14 +77,7 @@ export default function MarginAgentPage() {
         <div className="min-h-screen bg-background p-8 relative">
             <div className="max-w-[1800px] mx-auto space-y-8">
                 {/* Header */}
-                <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-3xl bg-red-500/10 flex items-center justify-center text-red-500">
-                        <TrendingDown className="w-8 h-8" />
-                    </div>
-                    <div>
-                        <h1 className="text-4xl font-bold tracking-tight">Margin Monitor</h1>
-                    </div>
-                </div>
+
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                     <Card
@@ -103,7 +88,7 @@ export default function MarginAgentPage() {
                         onClick={() => setFilterStatus('All')}
                     >
                         <CardContent className="p-6 flex flex-row items-center justify-between space-y-0">
-                            <h3 className="tracking-tight text-lg font-medium">Total Accounts</h3>
+                            <h3 className="tracking-tight text-lg font-medium">All Account</h3>
                             <div className="text-4xl font-bold">{accounts.length}</div>
                         </CardContent>
                     </Card>
@@ -135,8 +120,51 @@ export default function MarginAgentPage() {
 
                 {/* Main List */}
                 <Card className="border-border/50 shadow-sm">
-                    <CardHeader>
-                        <CardTitle>Account Status {filterStatus !== 'All' && <span className="text-muted-foreground font-normal ml-2 text-base">({filterStatus === 'Call' ? 'In Call' : 'At Risk'})</span>}</CardTitle>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 border-b border-border/50 dark:border-white/5">
+                        <div className="flex items-center gap-6">
+                            <CardTitle>Account Status</CardTitle>
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    variant={filterStatus === 'All' ? 'secondary' : 'ghost'}
+                                    size="sm"
+                                    onClick={() => setFilterStatus('All')}
+                                    className="h-7 text-xs"
+                                >
+                                    All
+                                </Button>
+                                <Button
+                                    variant={filterStatus === 'Warning' ? 'secondary' : 'ghost'}
+                                    size="sm"
+                                    onClick={() => setFilterStatus('Warning')}
+                                    className={cn(
+                                        "h-7 text-xs",
+                                        filterStatus === 'Warning' && "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-500/20"
+                                    )}
+                                >
+                                    At Risk
+                                </Button>
+                                <Button
+                                    variant={filterStatus === 'Call' ? 'secondary' : 'ghost'}
+                                    size="sm"
+                                    onClick={() => setFilterStatus('Call')}
+                                    className={cn(
+                                        "h-7 text-xs",
+                                        filterStatus === 'Call' && "bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20"
+                                    )}
+                                >
+                                    In Call
+                                </Button>
+                            </div>
+                        </div>
+                        <div className="relative w-[300px]">
+                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                placeholder="Search accounts..."
+                                className="pl-9"
+                                value={accountSearchQuery}
+                                onChange={(e) => setAccountSearchQuery(e.target.value)}
+                            />
+                        </div>
                     </CardHeader>
                     <CardContent className="p-0">
                         {loading ? (
@@ -159,8 +187,11 @@ export default function MarginAgentPage() {
 
                                                 return (
                                                     <div className="grid grid-cols-[1.2fr_1.5fr_1.5fr_1.5fr_1.5fr_1.5fr_0.8fr_1fr] gap-4 items-center w-full pr-4 text-sm">
-                                                        <div className="font-semibold text-base flex items-center gap-2">
-                                                            {account.accountNumber}
+                                                        <div>
+                                                            <div className="text-muted-foreground text-xs uppercase tracking-wider mb-1">Account</div>
+                                                            <div className="font-semibold text-base flex items-center gap-2">
+                                                                {account.accountNumber}
+                                                            </div>
                                                         </div>
 
                                                         <div className="text-right">
@@ -199,7 +230,8 @@ export default function MarginAgentPage() {
                                                             </div>
                                                         </div>
 
-                                                        <div className="flex justify-end">
+                                                        <div className="flex flex-col items-end">
+                                                            <div className="text-muted-foreground text-xs uppercase tracking-wider mb-1">Status</div>
                                                             <Badge variant="outline" className={cn("text-xs font-normal", getStatusColor(account.status))}>
                                                                 {account.status}
                                                             </Badge>
@@ -211,7 +243,10 @@ export default function MarginAgentPage() {
                                                                 variant="ghost"
                                                                 size="sm"
                                                                 className="h-6 px-2 text-xs text-primary dark:text-blue-400 hover:text-primary/80 dark:hover:text-blue-300 hover:bg-primary/10 dark:hover:bg-blue-400/10"
-                                                                onClick={(e) => handleOpenChat(e, account)}
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    // Placeholder for future Gemini integration
+                                                                }}
                                                             >
                                                                 <span className="flex items-center gap-1">
                                                                     <Bot className="w-3 h-3" />
@@ -262,6 +297,7 @@ export default function MarginAgentPage() {
                                                         <TabsList>
                                                             <TabsTrigger value="positions">Positions</TabsTrigger>
                                                             <TabsTrigger value="activity">Activity</TabsTrigger>
+                                                            <TabsTrigger value="balance">Balance Details</TabsTrigger>
                                                         </TabsList>
                                                         <div className="relative">
                                                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -370,6 +406,135 @@ export default function MarginAgentPage() {
                                                             </div>
                                                         </div>
                                                     </TabsContent>
+
+                                                    <TabsContent value="balance" className="mt-0">
+                                                        <div className="space-y-4">
+                                                            {/* Equity & Value Section */}
+                                                            <div className="rounded-xl border border-border bg-background dark:bg-card overflow-hidden">
+                                                                <div className="bg-muted/30 px-4 py-3 border-b border-border/50 dark:border-white/5">
+                                                                    <h4 className="font-semibold text-sm">Account Equity & Value</h4>
+                                                                </div>
+                                                                <div className="p-4">
+                                                                    <div className="grid grid-cols-2 gap-4">
+                                                                        <div className="space-y-3">
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Total Equity</span>
+                                                                                <span className="font-mono font-semibold">{formatCurrency(account.totalEquity)}</span>
+                                                                            </div>
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Liquidating Equity</span>
+                                                                                <span className="font-mono font-medium">{formatCurrency(account.totalEquity)}</span>
+                                                                            </div>
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Long Market Value</span>
+                                                                                <span className="font-mono font-medium">{formatCurrency(account.positions.reduce((sum, p) => p.assetClass !== 'Cash' ? sum + p.marketValue : sum, 0))}</span>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div className="space-y-3">
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Short Market Value</span>
+                                                                                <span className="font-mono font-medium">{formatCurrency(0)}</span>
+                                                                            </div>
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Cash Management Balance</span>
+                                                                                <span className="font-mono font-medium text-emerald-500">{formatCurrency(account.positions.reduce((sum, p) => p.assetClass === 'Cash' ? sum + p.marketValue : sum, 0))}</span>
+                                                                            </div>
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Credit/Debit Balance</span>
+                                                                                <span className="font-mono font-medium">{formatCurrency(0)}</span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Margin Requirements Section */}
+                                                            <div className="rounded-xl border border-border bg-background dark:bg-card overflow-hidden">
+                                                                <div className="bg-muted/30 px-4 py-3 border-b border-border/50 dark:border-white/5">
+                                                                    <h4 className="font-semibold text-sm">Margin Requirements</h4>
+                                                                </div>
+                                                                <div className="p-4">
+                                                                    <div className="grid grid-cols-2 gap-4">
+                                                                        <div className="space-y-3">
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Total House Requirement</span>
+                                                                                <span className="font-mono font-semibold">{formatCurrency(account.totalEquity * 0.35)}</span>
+                                                                            </div>
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">House Surplus</span>
+                                                                                <span className={cn("font-mono font-bold", account.excessLiquidity >= 0 ? "text-emerald-500" : "text-destructive")}>
+                                                                                    {formatCurrency(account.excessLiquidity)}
+                                                                                </span>
+                                                                            </div>
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">FINRA Surplus</span>
+                                                                                <span className={cn("font-mono font-bold", account.excessLiquidity >= 0 ? "text-emerald-500" : "text-destructive")}>
+                                                                                    {formatCurrency(account.excessLiquidity + (account.totalEquity * 0.05))}
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div className="space-y-3">
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Total SMA</span>
+                                                                                <span className="font-mono font-medium">{formatCurrency(Math.max(0, account.excessLiquidity * 0.5))}</span>
+                                                                            </div>
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Today Federal Call</span>
+                                                                                <span className={cn("font-mono font-bold", account.excessLiquidity < 0 ? "text-destructive" : "")}>
+                                                                                    {formatCurrency(Math.abs(Math.min(0, account.excessLiquidity)))}
+                                                                                </span>
+                                                                            </div>
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Foreign CCY House Req.</span>
+                                                                                <span className="font-mono font-medium">{formatCurrency(0)}</span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Funds Availability Section */}
+                                                            <div className="rounded-xl border border-border bg-background dark:bg-card overflow-hidden">
+                                                                <div className="bg-muted/30 px-4 py-3 border-b border-border/50 dark:border-white/5">
+                                                                    <h4 className="font-semibold text-sm">Funds Availability</h4>
+                                                                </div>
+                                                                <div className="p-4">
+                                                                    <div className="grid grid-cols-2 gap-4">
+                                                                        <div className="space-y-3">
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Funds Available to Trade</span>
+                                                                                <span className={cn("font-mono font-bold", account.excessLiquidity >= 0 ? "text-emerald-500" : "text-destructive")}>
+                                                                                    {formatCurrency(Math.max(0, account.excessLiquidity))}
+                                                                                </span>
+                                                                            </div>
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Funds Available to Withdraw</span>
+                                                                                <span className={cn("font-mono font-bold", account.excessLiquidity >= 0 ? "text-emerald-500" : "text-destructive")}>
+                                                                                    {formatCurrency(Math.max(0, account.excessLiquidity))}
+                                                                                </span>
+                                                                            </div>
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Day Trade Buying Power</span>
+                                                                                <span className="font-mono font-medium">{formatCurrency(Math.max(0, account.excessLiquidity * 4))}</span>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div className="space-y-3">
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Funds Unavailable</span>
+                                                                                <span className="font-mono font-medium">{formatCurrency(0)}</span>
+                                                                            </div>
+                                                                            <div className="flex justify-between items-center">
+                                                                                <span className="text-sm text-muted-foreground">Funds Due</span>
+                                                                                <span className={cn("font-mono font-bold", account.excessLiquidity < 0 ? "text-destructive" : "")}>
+                                                                                    {formatCurrency(Math.abs(Math.min(0, account.excessLiquidity)))}
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </TabsContent>
                                                 </Tabs>
                                             </div>
                                         </AccordionContent>
@@ -379,33 +544,6 @@ export default function MarginAgentPage() {
                         )}
                     </CardContent>
                 </Card>
-
-                {/* Persistent Side Tab */}
-                {!showChat && (
-                    <button
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            setChatInitialMessage('');
-                            setShowChat(true);
-                        }}
-                        className="fixed right-0 top-1/2 -translate-y-1/2 translate-x-[42%] hover:translate-x-[38%] transition-transform z-40 rotate-[-90deg] origin-center bg-background border border-border shadow-lg rounded-t-xl px-4 py-2 flex items-center gap-2 text-sm font-medium hover:bg-accent"
-                    >
-                        <Bot className="w-4 h-4" />
-                        Ask Maven
-                    </button>
-                )}
-
-                {/* Maven Chat Drawer */}
-                {showChat && (
-                    <div className="fixed bottom-4 right-4 z-50 animate-in slide-in-from-right-10 fade-in duration-300">
-                        <div className="shadow-2xl rounded-2xl overflow-hidden ring-1 ring-border/20 w-[400px] bg-background">
-                            <MavenChat
-                                onClose={() => setShowChat(false)}
-                                initialMessage={chatInitialMessage}
-                            />
-                        </div>
-                    </div>
-                )}
             </div>
         </div>
     );
