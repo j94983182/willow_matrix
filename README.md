@@ -1,4 +1,4 @@
-# NextN CRM & Dashboard
+# Matrix CRM & Dashboard
 
 A Next.js 15 application featuring a Market Dashboard, CRM, and Ticket Management System.
 
