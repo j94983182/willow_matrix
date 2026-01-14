@@ -1,12 +1,9 @@
 'use client';
 
-import { useCallback, useState } from 'react';
-import { useDropzone, type FileRejection } from 'react-dropzone';
-import { Upload, FileText, CheckCircle, AlertCircle, Bot, History, Clock, FileCheck, ClipboardList, CheckCircle2, XCircle, Pencil, ChevronDown, ArrowUpFromLine } from 'lucide-react';
+import { useCallback, useState, useEffect } from 'react';
+import { CheckCircle, AlertCircle, History, FileText, CheckCircle2, XCircle, Pencil, ChevronDown, ArrowUpFromLine, RefreshCw, FileCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { processSeleniumPdf } from '@/app/actions/process-selenium-pdf';
-import { saveAdvisoryData, sendNigoEmail } from '@/app/actions/save-advisory-data';
-import { Loader2, ArrowRight, AlertTriangle } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 interface HistoryItem {
     id: string;
@@ -54,234 +51,66 @@ const dropdownOptions: Record<string, string[]> = {
     'clientDatedP14': ['Yes', 'No', 'Missing', 'Error']
 };
 
+interface DetectedDocument {
+    id: string;
+    filename: string;
+    path: string;
+    size: number;
+    createdAt: string;
+    modifiedAt: string;
+    extension: string;
+}
+
 export default function AdvisoryAgentsPage() {
-    // ... (State declarations remain the same)
-    const [file, setFile] = useState<File | null>(null);
-    const [isProcessing, setIsProcessing] = useState(false);
-    const [status, setStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null);
     const [history, setHistory] = useState<HistoryItem[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [advisoryReviewSearchQuery, setAdvisoryReviewSearchQuery] = useState('');
-    const [extractedData, setExtractedData] = useState<ExtractedData | null>(null);
-    const [editingField, setEditingField] = useState<string | null>(null);
-    const [editValue, setEditValue] = useState('');
     const [historyFilter, setHistoryFilter] = useState<'all' | 'igo' | 'nigo'>('all');
     const [advisoryReviewFilter, setAdvisoryReviewFilter] = useState<'all' | 'igo' | 'nigo'>('all');
     const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
 
-    const [isPushing, setIsPushing] = useState(false);
-    const [isNigoSending, setIsNigoSending] = useState(false);
-    const [documentText, setDocumentText] = useState<string | null>(null);
+    // Document detection state
+    const [detectedDocuments, setDetectedDocuments] = useState<DetectedDocument[]>([]);
+    const [isLoadingDocuments, setIsLoadingDocuments] = useState(false);
+    const [lastRefreshTime, setLastRefreshTime] = useState<Date | null>(null);
+    const [documentError, setDocumentError] = useState<string | null>(null);
+    // Local overrides for detected documents (to allow editing without persisting to file yet)
+    const [detectedDocumentOverrides, setDetectedDocumentOverrides] = useState<Record<string, Partial<Account>>>({});
 
-    // Handlers
-    // ... (onDrop, removeFile remain the same)
-    const onDrop = useCallback((acceptedFiles: File[]) => {
-        if (acceptedFiles.length > 0) {
-            setFile(acceptedFiles[0]);
-            setStatus(null);
+    // Fetch detected documents from API
+    const fetchDetectedDocuments = useCallback(async () => {
+        setIsLoadingDocuments(true);
+        setDocumentError(null);
+
+        try {
+            const response = await fetch('/api/advisory-documents');
+            const data = await response.json();
+
+            if (data.success) {
+                setDetectedDocuments(data.documents || []);
+                setLastRefreshTime(new Date());
+            } else {
+                setDocumentError(data.error || 'Failed to fetch documents');
+            }
+        } catch (error) {
+            console.error('Error fetching detected documents:', error);
+            setDocumentError('Unable to connect to document service');
+        } finally {
+            setIsLoadingDocuments(false);
         }
     }, []);
 
-    const removeFile = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        setFile(null);
-        setStatus(null);
-        setExtractedData(null);
-        setEditingField(null);
-        setIsPushing(false);
-        setIsNigoSending(false);
-    };
+    // Auto-refresh detected documents every 5 seconds
+    useEffect(() => {
+        // Initial fetch
+        fetchDetectedDocuments();
 
-    const handleEditStart = (fieldKey: string, currentValue: string) => {
-        setEditingField(fieldKey);
-        // If the field has dropdown options and the value is invalid ('Not Found'), 
-        // default to the first option so the state matches the visual default.
-        const options = dropdownOptions[fieldKey];
-        if (options && (currentValue === 'Not Found' || !currentValue)) {
-            setEditValue(options[0]);
-        } else {
-            setEditValue(currentValue === 'Not Found' ? '' : currentValue);
-        }
-    };
+        // Set up polling interval
+        const intervalId = setInterval(fetchDetectedDocuments, 5000);
 
-
-    const handleEditSave = (fieldKey: string) => {
-        if (extractedData) {
-            setExtractedData({
-                ...extractedData,
-                [fieldKey]: editValue || 'Not Found'
-            });
-        }
-        setEditingField(null);
-        setEditValue('');
-    };
-
-    const handleEditCancel = () => {
-        setEditingField(null);
-        setEditValue('');
-    };
-
-    const handlePush = async () => {
-        if (!extractedData || !file) return;
-        setIsPushing(true);
-        setStatus(null);
-
-        try {
-            const result = await saveAdvisoryData(extractedData);
-            if (result.success) {
-                // Add to history on successful push
-                const newItem: HistoryItem = {
-                    id: Math.random().toString(36).substring(7),
-                    fileName: file.name,
-                    timestamp: new Date(),
-                    status: 'success',
-                    message: 'Data pushed to Excel',
-                    discretion: extractedData.discretionary,
-                    wrap: extractedData.wrap,
-                    clientsName: extractedData.clientName,
-                    effectiveDate: extractedData.effectiveDate,
-                    clientSignaturePage11: extractedData.clientSignedP11,
-                    clientDatePage11: extractedData.clientDatedP11,
-                    accountNumber: extractedData.accountNumber,
-                    feeType: extractedData.feeType,
-                    feeAmount: extractedData.feeAmount,
-                    advReceivedDate: extractedData.advReceivedDate,
-                    clientSignaturePage14: extractedData.clientSignedP14,
-                    clientDatePage14: extractedData.clientDatedP14,
-                };
-                setHistory(prev => [newItem, ...prev]);
-                setStatus({ type: 'success', message: 'Data pushed to Excel & Email opened!' });
-            } else {
-                setStatus({ type: 'error', message: result.message || 'Failed to push data.' });
-            }
-        } catch (e) {
-            setStatus({ type: 'error', message: 'Failed to connect to server.' });
-        } finally {
-            setIsPushing(false);
-        }
-    };
-
-    const handleNigo = async () => {
-        if (!extractedData || !file) return;
-        setIsNigoSending(true);
-        try {
-            const result = await sendNigoEmail(extractedData);
-            if (result.success) {
-                // Add to history on successful NIGO send
-                const newItem: HistoryItem = {
-                    id: Math.random().toString(36).substring(7),
-                    fileName: file.name,
-                    timestamp: new Date(),
-                    status: 'success',
-                    message: 'NIGO email sent',
-                    discretion: extractedData.discretionary,
-                    wrap: extractedData.wrap,
-                    clientsName: extractedData.clientName,
-                    effectiveDate: extractedData.effectiveDate,
-                    clientSignaturePage11: extractedData.clientSignedP11,
-                    clientDatePage11: extractedData.clientDatedP11,
-                    accountNumber: extractedData.accountNumber,
-                    feeType: extractedData.feeType,
-                    feeAmount: extractedData.feeAmount,
-                    advReceivedDate: extractedData.advReceivedDate,
-                    clientSignaturePage14: extractedData.clientSignedP14,
-                    clientDatePage14: extractedData.clientDatedP14,
-                };
-                setHistory(prev => [newItem, ...prev]);
-                setStatus({ type: 'success', message: result.message });
-            } else {
-                setStatus({ type: 'error', message: result.message });
-            }
-        } catch (error) {
-            setStatus({ type: 'error', message: 'Failed to send NIGO email' });
-        } finally {
-            setIsNigoSending(false);
-        }
-    };
-
-    const handleRun = async (e: React.MouseEvent) => {
-        e.stopPropagation();
-        if (!file) return;
-
-        setIsProcessing(true);
-        setStatus(null);
-        setExtractedData(null);
-        setDocumentText(null);
-
-        try {
-            const formData = new FormData();
-            formData.append('file', file);
-
-            const result = await processSeleniumPdf(formData);
-
-            if (result.success && result.data?.gemini_data) {
-                const geminiData = result.data.gemini_data;
-
-                // Parse Account Type for Discretionary and Wrap status
-                const accountType = geminiData['Account Type'] || '';
-                const isDiscretionary = accountType.toLowerCase().includes('discretionary')
-                    ? (accountType.toLowerCase().includes('non-discretionary') ? 'Non-Discretionary' : 'Discretionary')
-                    : 'Not Found';
-                const isWrap = accountType.toLowerCase().includes('wrap')
-                    ? (accountType.toLowerCase().includes('non-wrap') ? 'Non-WRAP' : 'WRAP')
-                    : 'Not Found';
-
-                // Parse Fee Structure for flat/tiered
-                const feeStructure = geminiData['Fee Structure'] || '';
-                const feeType = feeStructure.toLowerCase().includes('flat')
-                    ? 'Flat'
-                    : feeStructure.toLowerCase().includes('tiered')
-                        ? 'Tiered'
-                        : 'Not Found';
-
-                // Clean Fee Amount (numbers and % only)
-                const feeAmountClean = feeStructure.replace(/flat|tiered/gi, '').trim();
-
-                const extractedDataObj = {
-                    discretionary: isDiscretionary,
-                    wrap: isWrap,
-                    clientName: geminiData['Client Entity Name'] || 'Not Found',
-                    effectiveDate: geminiData['Effective Date'] || 'Not Found',
-                    clientSignedP11: geminiData['Client Signed P11'] || 'Not Found',
-                    clientDatedP11: geminiData['Client Dated P11'] || 'Not Found',
-                    accountNumber: geminiData['Account Number'] || 'Not Found',
-                    feeType: feeType,
-                    feeAmount: feeAmountClean || 'Not Found',
-                    advReceivedDate: geminiData['ADV Received Date'] || 'Not Found',
-                    clientSignedP14: geminiData['Client Signed P14'] || 'Not Found',
-                    clientDatedP14: geminiData['Client Dated P14'] || 'Not Found',
-                };
-
-                setExtractedData(extractedDataObj);
-                setStatus({ type: 'success', message: result.message || 'Success!' });
-
-                // Store document text for preview
-                if (result.data.document_text) {
-                    setDocumentText(result.data.document_text);
-                }
-            } else if (result.success) {
-                setStatus({ type: 'success', message: result.message || 'Success!' });
-            } else {
-                setStatus({ type: 'error', message: result.message || 'Failed to process.' });
-            }
-        } catch (error) {
-            setStatus({ type: 'error', message: 'An unexpected error occurred.' });
-        } finally {
-            setIsProcessing(false);
-        }
-    };
-
-    const {
-        getRootProps,
-        getInputProps,
-        isDragActive,
-        isDragReject
-    } = useDropzone({
-        onDrop,
-        accept: { 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'] },
-        maxFiles: 1,
-        multiple: false,
-    });
+        // Cleanup on unmount
+        return () => clearInterval(intervalId);
+    }, [fetchDetectedDocuments]);
 
     // Helper function to check if a history item is NIGO
     const isHistoryItemNigo = (item: HistoryItem): boolean => {
@@ -321,26 +150,9 @@ export default function AdvisoryAgentsPage() {
 
             return matchesSearch;
         });
-    // Data points configuration for the Extracted Data card
-    const dataPoints = extractedData ? [
-        { label: 'Discretionary v. Non-Discretionary', value: extractedData.discretionary, key: 'discretionary' },
-        { label: 'WRAP v. Non-WRAP', value: extractedData.wrap, key: 'wrap' },
-        { label: "Client's Name", value: extractedData.clientName, key: 'clientName' },
-        { label: 'Effective Date', value: extractedData.effectiveDate, key: 'effectiveDate' },
-        { label: 'Client Signed Page 11', value: extractedData.clientSignedP11, key: 'clientSignedP11' },
-        { label: 'Client Dated Page 11', value: extractedData.clientDatedP11, key: 'clientDatedP11' },
-        { label: 'Account Number', value: extractedData.accountNumber, key: 'accountNumber' },
-        { label: 'Flat v. Tiered', value: extractedData.feeType, key: 'feeType' },
-        { label: 'Fee Amount', value: extractedData.feeAmount, key: 'feeAmount' },
-        { label: 'ADV Received Date', value: extractedData.advReceivedDate, key: 'advReceivedDate' },
-        { label: 'Client Signed Page 14', value: extractedData.clientSignedP14, key: 'clientSignedP14' },
-        { label: 'Client Dated Page 14', value: extractedData.clientDatedP14, key: 'clientDatedP14' },
-    ] : [];
 
     // Helper to check if a value is valid
     const isValidValue = (key: string, value: string) => {
-        const lowerVal = value?.toLowerCase() || '';
-
         // General invalid values
         if (!value || value === 'Not Found' || value === 'Missing' || value === 'Error') return false;
 
@@ -355,65 +167,58 @@ export default function AdvisoryAgentsPage() {
         return true;
     };
 
-    const allValid = extractedData ? Object.entries(extractedData).every(([key, val]) => isValidValue(key, val)) : false;
-
     // Dummy data for Advisory Agreement Review
     interface Account extends ExtractedData {
         id: string;
         status: 'igo' | 'nigo';
+        pdfPath?: string; // Optional path to PDF file
     }
 
-    // accounts state initialized with dummy data
-    const [accounts, setAccounts] = useState<Account[]>([
-        {
-            id: '1',
-            accountNumber: 'ACC-12345',
-            discretionary: 'Discretionary',
-            wrap: 'WRAP',
-            clientName: 'John Smith',
-            effectiveDate: '01/15/2024',
-            clientSignedP11: 'Yes',
-            clientDatedP11: 'Yes',
-            feeType: 'Flat',
-            feeAmount: '1.25%',
-            advReceivedDate: '01/10/2024',
-            clientSignedP14: 'Yes',
-            clientDatedP14: 'Yes',
-            status: 'igo'
-        },
-        {
-            id: '2',
-            accountNumber: 'ACC-67890',
-            discretionary: 'Non-Discretionary',
-            wrap: 'Non-WRAP',
-            clientName: 'Jane Doe',
-            effectiveDate: 'Missing',
-            clientSignedP11: 'Yes',
-            clientDatedP11: 'No',
-            feeType: 'Tiered',
-            feeAmount: '1.00%',
-            advReceivedDate: 'Not Found',
-            clientSignedP14: 'Missing',
-            clientDatedP14: 'Yes',
-            status: 'nigo'
-        },
-        {
-            id: '3',
-            accountNumber: 'ACC-11223',
-            discretionary: 'Discretionary',
-            wrap: 'WRAP',
-            clientName: 'Robert Johnson',
-            effectiveDate: '02/01/2024',
-            clientSignedP11: 'Yes',
-            clientDatedP11: 'Yes',
-            feeType: 'Flat',
-            feeAmount: '1.50%',
-            advReceivedDate: '01/28/2024',
-            clientSignedP14: 'Yes',
-            clientDatedP14: 'Yes',
-            status: 'igo'
-        }
-    ]);
+    // accounts state - empty initially, will be populated by detected documents
+    const [accounts, setAccounts] = useState<Account[]>([]);
+
+    // Convert detected documents to Account objects using AI-extracted data
+    // Defined here so it's available for selection logic below
+    const detectedDocumentAccounts: Account[] = detectedDocuments.map(doc => {
+        const id = `detected-${doc.id}`;
+        const overrides = detectedDocumentOverrides[id] || {};
+
+        // Use AI-extracted values from the API, with overrides taking precedence
+        const account = {
+            id,
+            accountNumber: (doc as any).accountNumber || doc.filename,
+            discretionary: (doc as any).discretionary || 'Missing',
+            wrap: (doc as any).wrap || 'Missing',
+            clientName: (doc as any).clientName || 'Missing',
+            effectiveDate: (doc as any).effectiveDate || 'Missing',
+            clientSignedP11: (doc as any).clientSignedP11 || 'Missing',
+            clientDatedP11: (doc as any).clientDatedP11 || 'Missing',
+            feeType: (doc as any).feeType || 'Missing',
+            feeAmount: (doc as any).feeAmount || 'Missing',
+            advReceivedDate: (doc as any).advReceivedDate || 'Missing',
+            clientSignedP14: (doc as any).clientSignedP14 || 'Missing',
+            clientDatedP14: (doc as any).clientDatedP14 || 'Missing',
+            status: 'nigo' as const,
+            pdfPath: doc.path,
+            ...overrides // Apply any local edits
+        };
+
+        // Recalculate status for detected document if overrides exist
+        const dataKeys = [
+            'discretionary', 'wrap', 'clientName', 'effectiveDate',
+            'clientSignedP11', 'clientDatedP11', 'accountNumber',
+            'feeType', 'feeAmount', 'advReceivedDate',
+            'clientSignedP14', 'clientDatedP14'
+        ];
+        // For status calc, we check if all required keys satisfy isValidValue
+        const isIgo = dataKeys.every(key => isValidValue(key, account[key as keyof typeof account] as string));
+        account.status = isIgo ? 'igo' : 'nigo';
+
+        return account;
+    });
+
+    // Merge detected documents with existing accounts (detected docs appear first)
+    const allAccounts = [...detectedDocumentAccounts, ...accounts];
 
     const [editingAccount, setEditingAccount] = useState<{ id: string, field: string } | null>(null);
     const [editAccountValue, setEditAccountValue] = useState('');
@@ -430,6 +235,24 @@ export default function AdvisoryAgentsPage() {
 
     const handleAccountEditSave = () => {
         if (!editingAccount) return;
+
+        // Check if editing a detected document
+        if (editingAccount.id.startsWith('detected-')) {
+            setDetectedDocumentOverrides(prev => {
+                const existingOverrides = prev[editingAccount.id] || {};
+                return {
+                    ...prev,
+                    [editingAccount.id]: {
+                        ...existingOverrides,
+                        [editingAccount.field]: editAccountValue
+                    }
+                };
+            });
+            setEditingAccount(null);
+            setEditAccountValue('');
+            return;
+        }
+
         setAccounts(prev => prev.map(acc => {
             if (acc.id === editingAccount.id) {
                 const updatedAccount = { ...acc, [editingAccount.field]: editAccountValue };
@@ -475,7 +298,7 @@ export default function AdvisoryAgentsPage() {
     };
 
     const handleFilterChange = (newFilter: 'all' | 'igo' | 'nigo') => {
-        const targetIds = accounts.filter(account => {
+        const targetIds = allAccounts.filter(account => {
             const matchesSearch = account.accountNumber.toLowerCase().includes(advisoryReviewSearchQuery.toLowerCase()) ||
                 account.clientName.toLowerCase().includes(advisoryReviewSearchQuery.toLowerCase());
             if (newFilter === 'igo') return matchesSearch && account.status === 'igo';
@@ -496,19 +319,10 @@ export default function AdvisoryAgentsPage() {
         }
     };
 
-    // ... (getPushMessage)
-
-    // And update buttons later in the file (I need to use multi_replace? or match larger block?)
-    // I Will use multi_replace for safety or do it in two steps.
-    // Let's do it in one replace if the distance allows (line 474 to 846 is too far).
-    // I'll do `handleFilterChange` first (replace `handleSelectAll`), then update the buttons.
-
-
-
     // Derived state for the message to avoid synchronization issues
     const getPushMessage = () => {
         if (selectedAccounts.size > 0) {
-            const selectedItems = accounts.filter(a => selectedAccounts.has(a.id));
+            const selectedItems = allAccounts.filter(a => selectedAccounts.has(a.id));
             const allNigo = selectedItems.length > 0 && selectedItems.every(a => a.status === 'nigo');
 
             if (allNigo) {
@@ -534,7 +348,7 @@ export default function AdvisoryAgentsPage() {
         setIsPushModalOpen(false);
     };
 
-    const filteredAccounts = accounts.filter(account => {
+    const filteredAccounts = allAccounts.filter(account => {
         const matchesSearch = account.accountNumber.toLowerCase().includes(advisoryReviewSearchQuery.toLowerCase()) ||
             account.clientName.toLowerCase().includes(advisoryReviewSearchQuery.toLowerCase());
 
@@ -561,305 +375,29 @@ export default function AdvisoryAgentsPage() {
     return (
         <div className="p-8 max-w-[1600px] mx-auto space-y-8">
 
-
-            {/* Top Row: Upload Card + Extracted Data Card */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-                {/* 1. Upload Tool Card */}
-                <div className="rounded-3xl border border-border bg-card shadow-sm overflow-hidden min-h-[400px] flex flex-col">
-                    {/* Header */}
-                    <div className="p-4 border-b border-zinc-200 dark:border-zinc-800/30 flex items-center justify-between">
-                        <h2 className="text-base font-semibold text-foreground">Document Review</h2>
-                        <div className="flex gap-3">
-                            <button
-                                onClick={handleRun}
-                                disabled={!file || isProcessing}
-                                className={cn(
-                                    "px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2",
-                                    file && !isProcessing
-                                        ? "bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-200 shadow-sm"
-                                        : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
-                                )}
-                            >
-                                {isProcessing ? (
-                                    <>
-                                        <Loader2 className="w-4 h-4 animate-spin" />
-                                        Processing...
-                                    </>
-                                ) : (
-                                    "Run Agent"
-                                )}
-                            </button>
-                            <button
-                                onClick={removeFile}
-                                disabled={!file || isProcessing}
-                                className={cn(
-                                    "px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2",
-                                    file && !isProcessing
-                                        ? "bg-red-500/10 text-red-600 hover:bg-red-500/20 border border-red-200 shadow-sm"
-                                        : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
-                                )}
-                            >
-                                Remove
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Body - Dropzone */}
-                    <div
-                        {...getRootProps()}
-                        className={cn(
-                            "relative flex flex-col items-center flex-1 transition-all duration-200 cursor-pointer group",
-                            file ? "justify-start pt-8" : "justify-center",
-                            isDragActive && "bg-primary/5 scale-[0.99]",
-                            isDragReject && "bg-destructive/5"
-                        )}
-                    >
-                        <input {...getInputProps()} />
-
-                        {/* Glow Effects */}
-                        <div className={cn(
-                            "absolute inset-0 opacity-0 transition-opacity duration-500 pointer-events-none",
-                            isDragActive ? "opacity-100" : "group-hover:opacity-50"
-                        )}>
-                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-primary/20 blur-[100px] rounded-full" />
-                        </div>
-
-                        <div className={cn(
-                            "relative z-10 flex flex-col items-center gap-4 text-center",
-                            file ? "px-4 pb-4 pt-1" : "p-6"
-                        )}>
-                            {file ? (
-                                <>
-                                    <div>
-                                        <p className="text-lg font-semibold text-foreground">{file.name}</p>
-                                    </div>
-
-                                    {status && (
-                                        <div className={cn(
-                                            "flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium",
-                                            status.type === 'success' ? "bg-emerald-500/10 text-emerald-500" : "bg-destructive/10 text-destructive"
-                                        )}>
-                                            {status.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
-                                            {status.message}
-                                        </div>
-                                    )}
-
-                                    {/* Document Preview after processing */}
-                                    {documentText && (
-                                        <div className="mt-4 w-full">
-                                            <div className="flex items-center gap-2 mb-3">
-                                                <span className="text-sm font-medium text-foreground">Document Preview</span>
-                                            </div>
-                                            <div className="max-h-[550px] overflow-y-auto rounded-xl border border-border bg-muted/20 p-4">
-                                                <pre className="text-xs text-muted-foreground whitespace-pre-wrap font-mono leading-relaxed">
-                                                    {documentText}
-                                                </pre>
-                                            </div>
-                                        </div>
-                                    )}
-                                </>
-                            ) : (
-                                <>
-                                    <div className={cn(
-                                        "w-20 h-20 rounded-3xl flex items-center justify-center transition-all duration-300 mb-2",
-                                        isDragActive ? "bg-emerald-500/20 text-emerald-600 scale-110 rotate-3" : "bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500/20"
-                                    )}>
-                                        <Upload className="w-10 h-10" />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <p className="text-xl font-medium">
-                                            {isDragActive ? "Drop the file here" : "Upload Advisory Document"}
-                                        </p>
-                                        <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                                            Drag and drop your Word Document (.docx) here, or click to browse.
-                                        </p>
-                                    </div>
-                                </>
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                {/* 2. Extracted Data Card */}
-                <div className="rounded-3xl border border-border bg-card shadow-sm overflow-hidden min-h-[400px] flex flex-col">
-                    <div className="p-4 border-b border-zinc-200 dark:border-zinc-800/30 flex items-center justify-between">
-                        <h2 className="text-base font-semibold text-foreground">Extracted Data</h2>
-                        <div className="flex gap-3">
-                            <button
-                                onClick={handleNigo}
-                                disabled={allValid || isNigoSending}
-                                className={cn(
-                                    "px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2",
-                                    !allValid && extractedData
-                                        ? "bg-red-500/10 text-red-600 hover:bg-red-500/20 border border-red-200 shadow-sm"
-                                        : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
-                                )}
-                            >
-                                {isNigoSending ? (
-                                    <>
-                                        <Loader2 className="w-4 h-4 animate-spin" />
-                                        Sending...
-                                    </>
-                                ) : (
-                                    "NIGO"
-                                )}
-                            </button>
-                            <button
-                                onClick={handlePush}
-                                disabled={!allValid || isPushing}
-                                className={cn(
-                                    "px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2",
-                                    allValid
-                                        ? "bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-200 shadow-sm"
-                                        : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
-                                )}
-                            >
-                                {isPushing ? (
-                                    <>
-                                        <Loader2 className="w-4 h-4 animate-spin" />
-                                        Pushing...
-                                    </>
-                                ) : (
-                                    "Push"
-                                )}
-                            </button>
-                        </div>
-                    </div>
-
-                    {extractedData ? (
-                        <div className="flex-1 overflow-auto p-4">
-                            <div className="grid gap-2">
-                                {dataPoints.map((point, index) => {
-                                    const isFound = isValidValue(point.key, point.value);
-                                    const isEditing = editingField === point.key;
-
-                                    return (
-                                        <div
-                                            key={index}
-                                            className={cn(
-                                                "flex items-center gap-3 p-3 rounded-xl border transition-all group",
-                                                isFound
-                                                    ? "bg-emerald-500/5 border-emerald-500/20"
-                                                    : "bg-destructive/5 border-destructive/20"
-                                            )}
-                                        >
-                                            {/* Status Icon */}
-                                            <div className="shrink-0">
-                                                {isFound ? (
-                                                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                                                ) : (
-                                                    <XCircle className="w-4 h-4 text-destructive" />
-                                                )}
-                                            </div>
-
-                                            {/* Label */}
-                                            <span className="text-sm text-muted-foreground min-w-[160px] shrink-0">
-                                                {point.label}
-                                            </span>
-
-                                            {/* Value or Edit Input */}
-                                            <div className="flex-1 flex items-center justify-end gap-2">
-                                                {isEditing ? (
-                                                    <>
-                                                        {(() => {
-                                                            const dropdownOptions: Record<string, string[]> = {
-                                                                'discretionary': ['Discretionary', 'Non-Discretionary', 'Missing', 'Error'],
-                                                                'wrap': ['Wrap', 'Non-WRAP', 'Missing', 'Error'],
-                                                                'feeType': ['Flat', 'Tiered', 'Missing', 'Error'],
-                                                                'clientSignedP11': ['Yes', 'No', 'Missing', 'Error'],
-                                                                'clientDatedP11': ['Yes', 'No', 'Missing', 'Error'],
-                                                                'clientSignedP14': ['Yes', 'No', 'Missing', 'Error'],
-                                                                'clientDatedP14': ['Yes', 'No', 'Missing', 'Error']
-                                                            };
-                                                            const options = dropdownOptions[point.key];
-
-                                                            if (options) {
-                                                                return (
-                                                                    <select
-                                                                        value={editValue}
-                                                                        onChange={(e) => setEditValue(e.target.value)}
-                                                                        className="flex-1 h-8 px-3 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                                                        autoFocus
-                                                                        onKeyDown={(e) => {
-                                                                            if (e.key === 'Enter') handleEditSave(point.key);
-                                                                            if (e.key === 'Escape') handleEditCancel();
-                                                                        }}
-                                                                    >
-                                                                        {options.map((opt) => (
-                                                                            <option key={opt} value={opt}>{opt}</option>
-                                                                        ))}
-                                                                    </select>
-                                                                );
-                                                            } else {
-                                                                return (
-                                                                    <input
-                                                                        type="text"
-                                                                        value={editValue}
-                                                                        onChange={(e) => setEditValue(e.target.value)}
-                                                                        className="flex-1 h-8 px-3 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                                                        autoFocus
-                                                                        onKeyDown={(e) => {
-                                                                            if (e.key === 'Enter') handleEditSave(point.key);
-                                                                            if (e.key === 'Escape') handleEditCancel();
-                                                                        }}
-                                                                    />
-                                                                );
-                                                            }
-                                                        })()}
-                                                        <button
-                                                            onClick={() => handleEditSave(point.key)}
-                                                            className="px-2 py-1 text-xs bg-emerald-500/10 text-emerald-500 rounded hover:bg-emerald-500/20 transition-colors"
-                                                        >
-                                                            Save
-                                                        </button>
-                                                        <button
-                                                            onClick={handleEditCancel}
-                                                            className="px-2 py-1 text-xs bg-muted text-muted-foreground rounded hover:bg-muted/80 transition-colors"
-                                                        >
-                                                            Cancel
-                                                        </button>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <span className={cn(
-                                                            "text-sm font-medium",
-                                                            isFound ? "text-foreground" : "text-destructive/70 italic"
-                                                        )}>
-                                                            {point.value}
-                                                        </span>
-                                                        <button
-                                                            onClick={() => handleEditStart(point.key, point.value)}
-                                                            className="p-1.5 rounded-lg bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
-                                                            title="Edit value"
-                                                        >
-                                                            <Pencil className="w-3.5 h-3.5" />
-                                                        </button>
-                                                    </>
-                                                )}
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground/50 gap-3">
-                            <ClipboardList className="w-12 h-12 opacity-20" />
-                            <p className="text-sm text-center max-w-[200px]">
-                                Upload and process a document to see extracted data points
-                            </p>
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            {/* Pending Review Card (Full Width) - Now on Top */}
+            {/* Pending Review Card (Full Width) */}
             <div className="w-full rounded-3xl border border-border bg-card shadow-sm overflow-hidden">
                 {/* Header */}
                 <div className="p-4 border-b border-zinc-200 dark:border-zinc-800/30 flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                        <h2 className="text-base font-semibold text-foreground">Pending Review</h2>
+                        <div className="flex items-center gap-2">
+                            <h2 className="text-base font-semibold text-foreground">Pending Review</h2>
+                            {/* Document count badge - shows newly detected documents */}
+                            {(filteredAccounts.length > 0 || detectedDocuments.length > 0) && (
+                                <span className={cn(
+                                    "flex items-center justify-center h-5 min-w-5 px-1.5 rounded-full text-xs font-semibold transition-colors border",
+                                    advisoryReviewFilter === 'all' && "bg-blue-500/10 text-blue-600 border-blue-200",
+                                    advisoryReviewFilter === 'igo' && "bg-emerald-500/10 text-emerald-600 border-emerald-200",
+                                    advisoryReviewFilter === 'nigo' && "bg-red-500/10 text-red-600 border-red-200"
+                                )}>
+                                    {filteredAccounts.length}
+                                </span>
+                            )}
+                            {/* Loading indicator */}
+                            {isLoadingDocuments && (
+                                <RefreshCw className="w-4 h-4 text-muted-foreground animate-spin" />
+                            )}
+                        </div>
 
                         {/* Filter Buttons */}
                         <div className="flex items-center gap-2">
@@ -868,7 +406,7 @@ export default function AdvisoryAgentsPage() {
                                 className={cn(
                                     "px-3 py-1.5 rounded-lg text-sm font-medium transition-all",
                                     advisoryReviewFilter === 'all'
-                                        ? "bg-primary text-primary-foreground"
+                                        ? "bg-blue-500/10 text-blue-600 border border-blue-200 shadow-sm dark:bg-primary dark:text-primary-foreground dark:border-none"
                                         : "bg-muted text-muted-foreground hover:bg-muted/80"
                                 )}
                             >
@@ -897,15 +435,33 @@ export default function AdvisoryAgentsPage() {
                                 NIGO
                             </button>
                         </div>
+
+                        {/* Error indicator */}
+                        {documentError && (
+                            <span className="flex items-center gap-1.5 text-xs text-destructive">
+                                <AlertCircle className="w-3.5 h-3.5" />
+                                {documentError}
+                            </span>
+                        )}
                     </div>
 
                     {/* Right Side: Push Button & Search */}
                     <div className="flex items-center gap-3">
+                        {/* Manual Refresh Button */}
+                        <button
+                            onClick={fetchDetectedDocuments}
+                            disabled={isLoadingDocuments}
+                            className="flex items-center gap-2 px-3 py-2 bg-muted hover:bg-muted/80 rounded-lg text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            title="Refresh detected documents"
+                        >
+                            <RefreshCw className={cn("w-4 h-4", isLoadingDocuments && "animate-spin")} />
+                        </button>
+
                         {/* Push Button */}
                         <button
                             onClick={handlePushClick}
                             disabled={selectedAccounts.size === 0}
-                            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:bg-primary/90 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
+                            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 border border-blue-200 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90 dark:border-none"
                         >
                             <ArrowUpFromLine className="w-4 h-4" />
                             <span>Push</span>
@@ -929,6 +485,7 @@ export default function AdvisoryAgentsPage() {
 
                 {/* Body */}
                 <div className="p-4">
+                    {/* Existing accounts list (now includes detected documents as rows) */}
                     {filteredAccounts.length > 0 ? (
                         <div className="space-y-1">
                             {filteredAccounts.map((account) => {
@@ -956,7 +513,7 @@ export default function AdvisoryAgentsPage() {
                                             className="flex items-center p-4 cursor-pointer hover:bg-muted/20 transition-colors gap-4"
                                         >
                                             {/* Grid Layout for Even Spacing with Checkbox */}
-                                            <div className="flex-1 grid grid-cols-[40px_repeat(8,1fr)] gap-4 items-center">
+                                            <div className="flex-1 grid grid-cols-[40px_repeat(8,minmax(0,1fr))] gap-4 items-center">
                                                 {/* Checkbox */}
                                                 <div className="flex flex-col gap-1 items-center">
                                                     <span className="text-[10px] uppercase text-transparent font-semibold tracking-wider select-none">Sel</span>
@@ -970,50 +527,60 @@ export default function AdvisoryAgentsPage() {
                                                 </div>
 
                                                 {/* Account (Fixed First) */}
-                                                <div className="flex flex-col gap-1">
+                                                <div className="flex flex-col gap-1 min-w-0">
                                                     <span className="text-[10px] uppercase text-muted-foreground font-semibold tracking-wider">Account</span>
-                                                    <span className="text-sm font-bold text-foreground">{account.accountNumber}</span>
+                                                    <span className="text-sm font-bold text-foreground truncate" title={account.accountNumber}>{account.accountNumber}</span>
                                                 </div>
 
                                                 {/* Name */}
-                                                <div className="flex flex-col gap-1">
+                                                <div className="flex flex-col gap-1 min-w-0">
                                                     <span className="text-[10px] uppercase text-muted-foreground font-semibold tracking-wider">Client Name</span>
                                                     <span className="text-sm font-medium text-foreground truncate" title={account.clientName}>{account.clientName}</span>
                                                 </div>
 
                                                 {/* Discretion */}
-                                                <div className="flex flex-col gap-1">
+                                                <div className="flex flex-col gap-1 min-w-0">
                                                     <span className="text-[10px] uppercase text-muted-foreground font-semibold tracking-wider">Discretion</span>
                                                     <span className="text-sm font-medium text-muted-foreground truncate" title={account.discretionary}>{account.discretionary}</span>
                                                 </div>
 
                                                 {/* Wrap */}
-                                                <div className="flex flex-col gap-1">
+                                                <div className="flex flex-col gap-1 min-w-0">
                                                     <span className="text-[10px] uppercase text-muted-foreground font-semibold tracking-wider">Wrap</span>
                                                     <span className="text-sm font-medium text-muted-foreground truncate" title={account.wrap}>{account.wrap}</span>
                                                 </div>
 
                                                 {/* Fee Type */}
-                                                <div className="flex flex-col gap-1">
+                                                <div className="flex flex-col gap-1 min-w-0">
                                                     <span className="text-[10px] uppercase text-muted-foreground font-semibold tracking-wider">Fee Type</span>
                                                     <span className="text-sm font-medium text-muted-foreground truncate" title={account.feeType}>{account.feeType}</span>
                                                 </div>
 
                                                 {/* Fee Amount */}
-                                                <div className="flex flex-col gap-1">
+                                                <div className="flex flex-col gap-1 min-w-0">
                                                     <span className="text-[10px] uppercase text-muted-foreground font-semibold tracking-wider">Fee Amt</span>
                                                     <span className="text-sm font-medium text-muted-foreground truncate" title={account.feeAmount}>{account.feeAmount}</span>
                                                 </div>
 
                                                 {/* PDF (New Column) */}
-                                                <div className="flex flex-col gap-1">
+                                                <div className="flex flex-col gap-1 min-w-0">
                                                     <span className="text-[10px] uppercase text-muted-foreground font-semibold tracking-wider">PDF</span>
                                                     <button
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            // Placeholder for PDF view functionality
+                                                            if (account.pdfPath) {
+                                                                // Open PDF in new tab via API endpoint
+                                                                const pdfUrl = `/api/view-pdf?path=${encodeURIComponent(account.pdfPath)}`;
+                                                                window.open(pdfUrl, '_blank');
+                                                            }
                                                         }}
-                                                        className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary transition-colors group/pdf"
+                                                        disabled={!account.pdfPath}
+                                                        className={cn(
+                                                            "flex items-center gap-1.5 text-sm font-medium transition-colors group/pdf",
+                                                            account.pdfPath
+                                                                ? "text-muted-foreground hover:text-primary cursor-pointer"
+                                                                : "text-muted-foreground/30 cursor-not-allowed"
+                                                        )}
                                                     >
                                                         <FileText className="w-4 h-4 group-hover/pdf:text-primary transition-colors" />
                                                         <span>View</span>
@@ -1021,7 +588,7 @@ export default function AdvisoryAgentsPage() {
                                                 </div>
 
                                                 {/* Status */}
-                                                <div className="flex flex-col gap-1">
+                                                <div className="flex flex-col gap-1 min-w-0">
                                                     <span className="text-[10px] uppercase text-muted-foreground font-semibold tracking-wider">Status</span>
                                                     <div>
                                                         {account.status === 'igo' ? (
@@ -1125,11 +692,14 @@ export default function AdvisoryAgentsPage() {
                                                                         <span className="text-sm text-muted-foreground shrink-0 min-w-[140px]">
                                                                             {point.label}
                                                                         </span>
-                                                                        <div className="flex-1 flex items-center justify-end">
-                                                                            <span className={cn(
-                                                                                "text-sm font-medium truncate mr-8 transition-opacity",
-                                                                                isFound ? "text-foreground" : "text-destructive/70 italic"
-                                                                            )}>
+                                                                        <div className="flex-1 flex items-center justify-end min-w-0">
+                                                                            <span
+                                                                                className={cn(
+                                                                                    "text-sm font-medium truncate mr-8 transition-opacity",
+                                                                                    isFound ? "text-foreground" : "text-destructive/70 italic"
+                                                                                )}
+                                                                                title={point.value}
+                                                                            >
                                                                                 {point.value}
                                                                             </span>
                                                                         </div>
@@ -1284,56 +854,58 @@ export default function AdvisoryAgentsPage() {
             </div>
 
             {/* Push Confirmation Modal */}
-            {isPushModalOpen && (
-                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-                    <div className="bg-card w-full max-w-md rounded-2xl border border-border shadow-xl overflow-hidden scale-100 animate-in zoom-in-95 duration-200">
-                        <div className="p-6 flex flex-col items-center text-center gap-4">
-                            <div className={cn(
-                                "w-12 h-12 rounded-full flex items-center justify-center transition-colors",
-                                advisoryReviewFilter === 'igo'
-                                    ? "bg-emerald-500/10"
-                                    : advisoryReviewFilter === 'nigo'
-                                        ? "bg-red-500/10"
-                                        : "bg-blue-500/10"
-                            )}>
-                                <ArrowUpFromLine className={cn(
-                                    "w-6 h-6 transition-colors",
+            {
+                isPushModalOpen && (
+                    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
+                        <div className="bg-card w-full max-w-md rounded-2xl border border-border shadow-xl overflow-hidden scale-100 animate-in zoom-in-95 duration-200">
+                            <div className="p-6 flex flex-col items-center text-center gap-4">
+                                <div className={cn(
+                                    "w-12 h-12 rounded-full flex items-center justify-center transition-colors",
                                     advisoryReviewFilter === 'igo'
-                                        ? "text-emerald-500"
+                                        ? "bg-emerald-500/10"
                                         : advisoryReviewFilter === 'nigo'
-                                            ? "text-red-500"
-                                            : "text-blue-500"
-                                )} />
+                                            ? "bg-red-500/10"
+                                            : "bg-blue-500/10"
+                                )}>
+                                    <ArrowUpFromLine className={cn(
+                                        "w-6 h-6 transition-colors",
+                                        advisoryReviewFilter === 'igo'
+                                            ? "text-emerald-500"
+                                            : advisoryReviewFilter === 'nigo'
+                                                ? "text-red-500"
+                                                : "text-blue-500"
+                                    )} />
+                                </div>
+                                <div className="space-y-2">
+                                    <h3 className="text-xl font-semibold text-foreground">Confirm Push</h3>
+                                    <p className="text-sm text-muted-foreground">{getPushMessage()}</p>
+                                </div>
                             </div>
-                            <div className="space-y-2">
-                                <h3 className="text-xl font-semibold text-foreground">Confirm Push</h3>
-                                <p className="text-sm text-muted-foreground">{getPushMessage()}</p>
+                            <div className="p-4 border-t border-border bg-muted/20 flex items-center justify-center gap-3">
+                                <button
+                                    onClick={() => setIsPushModalOpen(false)}
+                                    className="px-4 py-2 rounded-xl text-sm font-medium text-muted-foreground hover:bg-muted transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handlePushConfirm}
+                                    className={cn(
+                                        "px-4 py-2 rounded-xl text-sm font-medium transition-colors shadow-sm text-white",
+                                        advisoryReviewFilter === 'igo'
+                                            ? "bg-emerald-500 hover:bg-emerald-600"
+                                            : advisoryReviewFilter === 'nigo'
+                                                ? "bg-red-500 hover:bg-red-600"
+                                                : "bg-primary hover:bg-primary/90"
+                                    )}
+                                >
+                                    Proceed
+                                </button>
                             </div>
-                        </div>
-                        <div className="p-4 border-t border-border bg-muted/20 flex items-center justify-center gap-3">
-                            <button
-                                onClick={() => setIsPushModalOpen(false)}
-                                className="px-4 py-2 rounded-xl text-sm font-medium text-muted-foreground hover:bg-muted transition-colors"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={handlePushConfirm}
-                                className={cn(
-                                    "px-4 py-2 rounded-xl text-sm font-medium transition-colors shadow-sm text-white",
-                                    advisoryReviewFilter === 'igo'
-                                        ? "bg-emerald-500 hover:bg-emerald-600"
-                                        : advisoryReviewFilter === 'nigo'
-                                            ? "bg-red-500 hover:bg-red-600"
-                                            : "bg-primary hover:bg-primary/90"
-                                )}
-                            >
-                                Proceed
-                            </button>
                         </div>
                     </div>
-                </div>
-            )}
-        </div>
+                )
+            }
+        </div >
     );
 }

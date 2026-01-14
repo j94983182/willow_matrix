@@ -205,16 +205,19 @@ export default function MarginAgentPage() {
                                                             <Button
                                                                 variant="ghost"
                                                                 size="sm"
-                                                                className="h-6 px-2 text-xs text-primary dark:text-blue-400 hover:text-primary/80 dark:hover:text-blue-300 hover:bg-primary/10 dark:hover:bg-blue-400/10"
+                                                                asChild
+                                                                className="h-6 px-2 text-xs text-primary dark:text-blue-400 hover:text-primary/80 dark:hover:text-blue-300 hover:bg-primary/10 dark:hover:bg-blue-400/10 cursor-pointer"
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
                                                                     // Placeholder for future Gemini integration
                                                                 }}
                                                             >
-                                                                <span className="flex items-center gap-1">
-                                                                    <Bot className="w-3 h-3" />
-                                                                    Ask Maven
-                                                                </span>
+                                                                <div role="button">
+                                                                    <span className="flex items-center gap-1">
+                                                                        <Bot className="w-3 h-3" />
+                                                                        Ask Maven
+                                                                    </span>
+                                                                </div>
                                                             </Button>
                                                         </div>
                                                     </div>
@@ -234,20 +237,7 @@ export default function MarginAgentPage() {
                                                     </div>
                                                 ) : diagnosis && selectedAccount?.id === account.id && (
                                                     <>
-                                                        {/* Fee Check */}
-                                                        {diagnosis.projectedFeeShortfall > 0 && (
-                                                            <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400">
-                                                                <div className="flex items-start gap-3">
-                                                                    <DollarSign className="w-5 h-5 mt-0.5" />
-                                                                    <div>
-                                                                        <h4 className="font-semibold">Advisory Fee Alert</h4>
-                                                                        <p className="text-sm opacity-90">
-                                                                            The upcoming monthly fee of {formatCurrency(account.advisoryFeeDue)} will push this account into a deficit of {formatCurrency(diagnosis.projectedFeeShortfall)}.
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        )}
+
 
                                                         {/* Positions List and Activity Tabs are below */}
                                                     </>
