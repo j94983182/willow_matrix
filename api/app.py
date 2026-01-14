@@ -1,5 +1,6 @@
 
 import os, re, io
+import concurrent.futures
 from typing import List, Dict
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -74,8 +75,8 @@ def extract_pdf_text_by_page(gcs_path: str) -> List[str]:
         # Skip corrupt or inaccessible PDFs instead of crashing
         file_name = gcs_path.split('/')[-1]
         print(f"Error reading {file_name}: {e}")
-        # Raise an HTTPException to give a clearer error to the frontend
-        raise HTTPException(status_code=500, detail=f"Failed to access or read PDF from GCS: {file_name}. Ensure permissions are correct. Error: {e}")
+        # Re-raise as a generic exception to be handled by the caller in the main thread
+        raise Exception(f"Failed to access or read PDF from GCS: {file_name}. Ensure permissions are correct. Error: {e}") from e
     return pages
 
 def rank_pages(question: str, docs: List[Dict]) -> List[Dict]:
@@ -155,8 +156,32 @@ def generate(req: GenerateRequest):
         raise HTTPException(status_code=400, detail="Question is required")
         
     pdf_paths = PDF_PATHS
-    docs = [{"path": p, "filename": p.split('/')[-1], "pages": extract_pdf_text_by_page(p)}
-            for p in pdf_paths]
+    docs = []
+    # Use a ThreadPoolExecutor to process PDFs in parallel
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(pdf_paths)) as executor:
+        # Create a dictionary to map futures to their corresponding PDF paths
+        future_to_path = {executor.submit(extract_pdf_text_by_page, p): p for p in pdf_paths}
+
+        processed_pages = {}
+        for future in concurrent.futures.as_completed(future_to_path):
+            path = future_to_path[future]
+            try:
+                pages = future.result()
+                processed_pages[path] = pages
+            except Exception as exc:
+                # If one PDF fails, we'll raise an error for the whole request
+                # to avoid returning a partial or incomplete answer.
+                print(f'Error processing {path}: {exc}')
+                raise HTTPException(status_code=500, detail=str(exc))
+
+    # Reconstruct the docs list in the original order for consistent ranking
+    for p in pdf_paths:
+        if p in processed_pages:
+             docs.append({
+                "path": p,
+                "filename": p.split('/')[-1],
+                "pages": processed_pages[p]
+            })
 
     ranked = rank_pages(req.question, docs)
     if not ranked:
