@@ -904,7 +904,8 @@ export default function AdvisoryAgentsPage() {
                         {/* Push Button */}
                         <button
                             onClick={handlePushClick}
-                            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:bg-primary/90 transition-all shadow-sm"
+                            disabled={selectedAccounts.size === 0}
+                            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:bg-primary/90 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
                         >
                             <ArrowUpFromLine className="w-4 h-4" />
                             <span>Push</span>
