@@ -386,7 +386,7 @@ export default function AdvisoryAgentsPage() {
                             {(filteredAccounts.length > 0 || detectedDocuments.length > 0) && (
                                 <span className={cn(
                                     "flex items-center justify-center h-5 min-w-5 px-1.5 rounded-full text-xs font-semibold transition-colors border",
-                                    advisoryReviewFilter === 'all' && "bg-blue-500/10 text-blue-600 border-blue-200",
+                                    advisoryReviewFilter === 'all' && "bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700",
                                     advisoryReviewFilter === 'igo' && "bg-emerald-500/10 text-emerald-600 border-emerald-200",
                                     advisoryReviewFilter === 'nigo' && "bg-red-500/10 text-red-600 border-red-200"
                                 )}>

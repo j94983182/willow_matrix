@@ -20,11 +20,6 @@ export default function DummyPage() {
     };
 
     const handleGenerate = async () => {
-        if (!pdfFile) {
-            alert('Please upload a PDF template first');
-            return;
-        }
-
         if (count < 1 || count > 1000) {
             alert('Please enter a count between 1 and 1000');
             return;
@@ -34,28 +29,34 @@ export default function DummyPage() {
         setResult(null);
 
         try {
-            const reader = new FileReader();
-            reader.readAsDataURL(pdfFile);
+            let pdfBase64 = null;
 
-            reader.onload = async () => {
-                const pdfBase64 = reader.result as string;
-                const response = await fetch('/api/generate-pdfs', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ pdfBase64, count }),
+            if (pdfFile) {
+                const reader = new FileReader();
+                await new Promise<void>((resolve, reject) => {
+                    reader.onload = () => {
+                        pdfBase64 = reader.result as string;
+                        resolve();
+                    };
+                    reader.onerror = reject;
+                    reader.readAsDataURL(pdfFile);
                 });
-                const data = await response.json();
-                if (response.ok) {
-                    setResult({ success: true, message: data.message, filePaths: data.filePaths });
-                } else {
-                    setResult({ success: false, message: data.error || 'Failed to generate PDFs' });
-                }
-                setIsGenerating(false);
-            };
-            reader.onerror = () => {
-                setResult({ success: false, message: 'Failed to read PDF file' });
-                setIsGenerating(false);
-            };
+            }
+
+            const response = await fetch('/api/generate-pdfs', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pdfBase64, count }),
+            });
+            const data = await response.json();
+            if (response.ok) {
+                setResult({ success: true, message: data.message, filePaths: data.filePaths });
+            } else {
+                const errorMsg = data.details ? `${data.error}: ${data.details}` : (data.error || 'Failed to generate PDFs');
+                setResult({ success: false, message: errorMsg });
+            }
+            setIsGenerating(false);
+
         } catch (error) {
             setResult({ success: false, message: error instanceof Error ? error.message : 'Unknown error' });
             setIsGenerating(false);
@@ -67,17 +68,12 @@ export default function DummyPage() {
             <div className="max-w-2xl mx-auto w-full space-y-8">
                 <div className="space-y-2">
                     <h1 className="text-3xl font-bold">PDF Generator</h1>
-                    <p className="text-muted-foreground">
-                        Upload a blank PDF template and generate multiple copies with random data.
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                        Each PDF will have unique advisor names, client names, account numbers, fees, and dates (within the last month).
-                    </p>
+
                 </div>
 
                 <div className="space-y-6 bg-card border rounded-lg p-6">
                     <div className="space-y-2">
-                        <label className="text-sm font-medium">PDF Template</label>
+                        <label className="text-sm font-medium">Overide Template (Optional)</label>
                         <div className="border-2 border-dashed rounded-lg p-8 text-center hover:border-primary/50 transition-colors">
                             <input
                                 type="file"
@@ -96,7 +92,8 @@ export default function DummyPage() {
                                 ) : (
                                     <>
                                         <Upload className="h-12 w-12 text-muted-foreground" />
-                                        <span className="text-sm font-medium">Click to upload blank PDF template</span>
+                                        <span className="text-sm font-medium">Click to upload a different blank PDF</span>
+                                        <span className="text-xs text-muted-foreground">(Otherwise default signed template will be used)</span>
                                     </>
                                 )}
                             </label>
@@ -119,7 +116,7 @@ export default function DummyPage() {
 
                     <button
                         onClick={handleGenerate}
-                        disabled={!pdfFile || isGenerating}
+                        disabled={isGenerating}
                         className="w-full py-3 px-6 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                         {isGenerating ? (

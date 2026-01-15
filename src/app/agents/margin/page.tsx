@@ -266,7 +266,7 @@ export default function MarginAgentPage() {
                                                     <TabsContent value="positions" className="mt-0">
                                                         <div className="space-y-4">
                                                             <div className="rounded-xl border border-border bg-background dark:bg-card overflow-hidden">
-                                                                <div className="grid grid-cols-6 gap-4 p-4 bg-muted/30 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                                                                <div className="grid grid-cols-6 gap-6 p-6 bg-muted/30 text-xs font-medium text-muted-foreground uppercase tracking-wider">
                                                                     <div className="col-span-2">Symbol</div>
                                                                     <div className="text-right">Qty</div>
                                                                     <div className="text-right">Price</div>
@@ -279,32 +279,35 @@ export default function MarginAgentPage() {
                                                                             pos.symbol.toLowerCase().includes(searchQuery.toLowerCase()) ||
                                                                             pos.description.toLowerCase().includes(searchQuery.toLowerCase())
                                                                         )
-                                                                        .map((pos, index) => (
-                                                                            <div key={`${pos.symbol}-${index}`} className="grid grid-cols-6 gap-4 p-4 text-sm hover:bg-muted/30 transition-colors">
-                                                                                <div className="col-span-2">
-                                                                                    <div className="font-medium">{pos.symbol}</div>
-                                                                                    <div className="text-xs text-muted-foreground truncate">{pos.description}</div>
+                                                                        .map((pos, index) => {
+                                                                            // console.log('Rendering position:', pos.symbol, pos.quantity);
+                                                                            return (
+                                                                                <div key={`${pos.symbol}-${index}`} className="grid grid-cols-6 gap-6 p-6 text-sm hover:bg-muted/30 transition-colors">
+                                                                                    <div className="col-span-2">
+                                                                                        <div className="font-medium">{pos.symbol}</div>
+                                                                                        <div className="text-xs text-muted-foreground truncate">{pos.description}</div>
+                                                                                    </div>
+                                                                                    <div className="text-right font-mono">
+                                                                                        {Math.floor(pos.quantity)}
+                                                                                    </div>
+                                                                                    <div className="text-right font-mono">
+                                                                                        {formatCurrency(pos.price)}
+                                                                                    </div>
+                                                                                    <div className="text-right font-mono font-medium">
+                                                                                        {formatCurrency(pos.marketValue)}
+                                                                                    </div>
+                                                                                    <div className={cn(
+                                                                                        "text-right font-mono",
+                                                                                        pos.ytdPerformance !== undefined && pos.ytdPerformance >= 0 ? "text-emerald-500" : "text-destructive"
+                                                                                    )}>
+                                                                                        {pos.ytdPerformance !== undefined
+                                                                                            ? `${(pos.ytdPerformance * 100).toFixed(2)}%`
+                                                                                            : 'N/A'
+                                                                                        }
+                                                                                    </div>
                                                                                 </div>
-                                                                                <div className="text-right font-mono">
-                                                                                    {pos.quantity}
-                                                                                </div>
-                                                                                <div className="text-right font-mono">
-                                                                                    {formatCurrency(pos.price)}
-                                                                                </div>
-                                                                                <div className="text-right font-mono font-medium">
-                                                                                    {formatCurrency(pos.marketValue)}
-                                                                                </div>
-                                                                                <div className={cn(
-                                                                                    "text-right font-mono",
-                                                                                    pos.ytdPerformance !== undefined && pos.ytdPerformance >= 0 ? "text-emerald-500" : "text-destructive"
-                                                                                )}>
-                                                                                    {pos.ytdPerformance !== undefined
-                                                                                        ? `${(pos.ytdPerformance * 100).toFixed(2)}%`
-                                                                                        : 'N/A'
-                                                                                    }
-                                                                                </div>
-                                                                            </div>
-                                                                        ))}
+                                                                            );
+                                                                        })}
                                                                     {account.positions.filter(pos => pos.symbol.toLowerCase().includes(searchQuery.toLowerCase()) || pos.description.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 && (
                                                                         <div className="p-8 text-center text-muted-foreground">
                                                                             No positions match your search.
@@ -502,6 +505,6 @@ export default function MarginAgentPage() {
                     </CardContent>
                 </Card>
             </div>
-        </div>
+        </div >
     );
 }
