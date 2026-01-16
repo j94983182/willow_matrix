@@ -50,7 +50,7 @@ export interface Account {
 const MOCK_CLIENTS: Client[] = [
     {
         id: '1',
-        name: 'Robert & Sarah Jenkins',
+        name: 'Robert Jenkins',
         tags: ['High Net Worth', 'Business Owner', 'Golf'],
         occupation: 'CEO / Retired',
         employer: 'Jenkins Logistics / N/A',
@@ -175,31 +175,66 @@ const MOCK_INTERACTIONS: Record<string, Interaction[]> = {
     ]
 };
 
+export interface Position {
+    symbol: string;
+    name: string;
+    quantity: number;
+    price: number;
+    value: number;
+    dayChangePercent: number;
+    type: 'Equity' | 'Fund' | 'Bond' | 'Crypto' | 'Option' | 'Cash';
+}
+
+const MOCK_POSITIONS: Record<string, Position[]> = {
+    // A2 -> XYZ100002: Robert IRA
+    'XYZ100002': [
+        { symbol: 'VTI', name: 'Vanguard Total Stock Market', quantity: 1540, price: 242.50, value: 373450, dayChangePercent: 0.45, type: 'Fund' },
+        { symbol: 'BND', name: 'Vanguard Total Bond Market', quantity: 2850, price: 72.80, value: 207480, dayChangePercent: 0.12, type: 'Fund' },
+        { symbol: 'AAPL', name: 'Apple Inc.', quantity: 450, price: 185.92, value: 83664, dayChangePercent: 0.85, type: 'Equity' },
+        { symbol: 'MSFT', name: 'Microsoft Corp', quantity: 210, price: 390.50, value: 82005, dayChangePercent: 0.62, type: 'Equity' },
+        { symbol: 'CASH', name: 'Cash & Equivalents', quantity: 25000, price: 1.00, value: 25000, dayChangePercent: 0.00, type: 'Cash' }
+    ],
+    // D1 -> XYZ400001: Marcus Brokerage
+    'XYZ400001': [
+        { symbol: 'NVDA', name: 'NVIDIA Corp', quantity: 150, price: 650.25, value: 97537.5, dayChangePercent: 2.15, type: 'Equity' },
+        { symbol: 'AMD', name: 'Advanced Micro Devices', quantity: 400, price: 175.50, value: 70200, dayChangePercent: 1.85, type: 'Equity' },
+        { symbol: 'PLTR', name: 'Palantir Technologies', quantity: 2500, price: 23.40, value: 58500, dayChangePercent: 3.20, type: 'Equity' },
+        { symbol: 'QQQ', name: 'Invesco QQQ Trust', quantity: 380, price: 425.60, value: 161728, dayChangePercent: 0.95, type: 'Fund' },
+        { symbol: 'CASH', name: 'Cash & Equivalents', quantity: 2000, price: 1.00, value: 2000, dayChangePercent: 0.00, type: 'Cash' }
+    ],
+    // D3 -> XYZ400003: Coinbase Custody
+    'XYZ400003': [
+        { symbol: 'BTC', name: 'Bitcoin', quantity: 1.5, price: 45000, value: 67500, dayChangePercent: -1.25, type: 'Crypto' },
+        { symbol: 'ETH', name: 'Ethereum', quantity: 15, price: 2500, value: 37500, dayChangePercent: -2.10, type: 'Crypto' },
+        { symbol: 'SOL', name: 'Solana', quantity: 150, price: 95.00, value: 14250, dayChangePercent: -3.50, type: 'Crypto' }
+    ]
+};
+
 const MOCK_ACCOUNTS: Record<string, Account[]> = {
     '1': [
-        { id: 'A1', name: 'Jenkins Joint Trust', type: 'Trust', balance: 3500000, cash: 150000, dayChange: 12500, dayChangePercent: 0.36, ytd: 8.5, oneYear: 12.4, qtd: 2.1, mtd: 0.8 },
-        { id: 'A2', name: 'Robert IRA', type: 'IRA', balance: 1200000, cash: 25000, dayChange: 4100, dayChangePercent: 0.34, ytd: 7.2, oneYear: 10.1, qtd: 1.8, mtd: 0.5 },
-        { id: 'A3', name: 'Sarah Roth IRA', type: 'Roth IRA', balance: 550000, cash: 10000, dayChange: 1900, dayChangePercent: 0.35, ytd: 9.1, oneYear: 14.2, qtd: 2.4, mtd: 1.1 }
+        { id: 'XYZ100001', name: 'Jenkins Joint Trust', type: 'Trust', balance: 3500000, cash: 150000, dayChange: 12500, dayChangePercent: 0.36, ytd: 8.5, oneYear: 12.4, qtd: 2.1, mtd: 0.8 },
+        { id: 'XYZ100002', name: 'Robert IRA', type: 'IRA', balance: 1200000, cash: 25000, dayChange: 4100, dayChangePercent: 0.34, ytd: 7.2, oneYear: 10.1, qtd: 1.8, mtd: 0.5 },
+        { id: 'XYZ100003', name: 'Sarah Roth IRA', type: 'Roth IRA', balance: 550000, cash: 10000, dayChange: 1900, dayChangePercent: 0.35, ytd: 9.1, oneYear: 14.2, qtd: 2.4, mtd: 1.1 }
     ],
     '2': [
-        { id: 'B1', name: 'Emily Chen Individual', type: 'Brokerage', balance: 1200000, cash: 50000, dayChange: -5000, dayChangePercent: -0.42, ytd: 6.2, oneYear: 8.5, qtd: 1.2, mtd: -0.3 },
-        { id: 'B2', name: 'Leo 529 Plan', type: '529', balance: 150000, cash: 2000, dayChange: 400, dayChangePercent: 0.27, ytd: 4.5, oneYear: 6.1, qtd: 1.1, mtd: 0.2 },
-        { id: 'B3', name: 'Emily 401k Rollover', type: 'IRA', balance: 450000, cash: 5000, dayChange: -1200, dayChangePercent: -0.27, ytd: 5.8, oneYear: 7.9, qtd: 1.5, mtd: 0.1 }
+        { id: 'XYZ200001', name: 'Emily Chen Individual', type: 'Brokerage', balance: 1200000, cash: 50000, dayChange: -5000, dayChangePercent: -0.42, ytd: 6.2, oneYear: 8.5, qtd: 1.2, mtd: -0.3 },
+        { id: 'XYZ200002', name: 'Leo 529 Plan', type: '529', balance: 150000, cash: 2000, dayChange: 400, dayChangePercent: 0.27, ytd: 4.5, oneYear: 6.1, qtd: 1.1, mtd: 0.2 },
+        { id: 'XYZ200003', name: 'Emily 401k Rollover', type: 'IRA', balance: 450000, cash: 5000, dayChange: -1200, dayChangePercent: -0.27, ytd: 5.8, oneYear: 7.9, qtd: 1.5, mtd: 0.1 }
     ],
     '3': [
-        { id: 'C1', name: 'William O\'Connell Rev Trust', type: 'Trust', balance: 2800000, cash: 300000, dayChange: 2100, dayChangePercent: 0.08, ytd: 4.1, oneYear: 5.2, qtd: 1.0, mtd: 0.3 },
-        { id: 'C2', name: 'Bill IRA', type: 'IRA', balance: 300000, cash: 15000, dayChange: 500, dayChangePercent: 0.17, ytd: 3.8, oneYear: 4.8, qtd: 0.9, mtd: 0.2 }
+        { id: 'XYZ300001', name: 'William O\'Connell Rev Trust', type: 'Trust', balance: 2800000, cash: 300000, dayChange: 2100, dayChangePercent: 0.08, ytd: 4.1, oneYear: 5.2, qtd: 1.0, mtd: 0.3 },
+        { id: 'XYZ300002', name: 'Bill IRA', type: 'IRA', balance: 300000, cash: 15000, dayChange: 500, dayChangePercent: 0.17, ytd: 3.8, oneYear: 4.8, qtd: 0.9, mtd: 0.2 }
     ],
     '4': [
-        { id: 'D1', name: 'Marcus Brokerage', type: 'Brokerage', balance: 450000, cash: 2000, dayChange: 6500, dayChangePercent: 1.45, ytd: 18.5, oneYear: 24.2, qtd: 5.5, mtd: 2.1 },
-        { id: 'D2', name: 'Marcus Roth 401k', type: 'Roth IRA', balance: 320000, cash: 0, dayChange: 3800, dayChangePercent: 1.20, ytd: 15.2, oneYear: 20.1, qtd: 4.8, mtd: 1.8 },
-        { id: 'D3', name: 'Coinbase Custody', type: 'Brokerage', balance: 80000, cash: 500, dayChange: -1200, dayChangePercent: -1.50, ytd: 45.0, oneYear: 85.0, qtd: -5.0, mtd: -2.5 }
+        { id: 'XYZ400001', name: 'Marcus Brokerage', type: 'Brokerage', balance: 450000, cash: 2000, dayChange: 6500, dayChangePercent: 1.45, ytd: 18.5, oneYear: 24.2, qtd: 5.5, mtd: 2.1 },
+        { id: 'XYZ400002', name: 'Marcus Roth 401k', type: 'Roth IRA', balance: 320000, cash: 0, dayChange: 3800, dayChangePercent: 1.20, ytd: 15.2, oneYear: 20.1, qtd: 4.8, mtd: 1.8 },
+        { id: 'XYZ400003', name: 'Coinbase Custody', type: 'Brokerage', balance: 80000, cash: 500, dayChange: -1200, dayChangePercent: -1.50, ytd: 45.0, oneYear: 85.0, qtd: -5.0, mtd: -2.5 }
     ],
     '5': [
-        { id: 'E1', name: 'Rodriguez Family Trust', type: 'Trust', balance: 4200000, cash: 120000, dayChange: 15000, dayChangePercent: 0.36, ytd: 5.8, oneYear: 7.5, qtd: 1.4, mtd: 0.4 },
-        { id: 'E2', name: 'Rodriguez Construction 401k', type: 'IRA', balance: 2500000, cash: 85000, dayChange: 8000, dayChangePercent: 0.32, ytd: 6.1, oneYear: 8.2, qtd: 1.6, mtd: 0.5 },
-        { id: 'E3', name: 'Sofia 529', type: '529', balance: 250000, cash: 5000, dayChange: 900, dayChangePercent: 0.36, ytd: 4.2, oneYear: 5.5, qtd: 1.1, mtd: 0.3 },
-        { id: 'E4', name: 'Mateo 529', type: '529', balance: 250000, cash: 5000, dayChange: 900, dayChangePercent: 0.36, ytd: 4.2, oneYear: 5.5, qtd: 1.1, mtd: 0.3 }
+        { id: 'XYZ500001', name: 'Rodriguez Family Trust', type: 'Trust', balance: 4200000, cash: 120000, dayChange: 15000, dayChangePercent: 0.36, ytd: 5.8, oneYear: 7.5, qtd: 1.4, mtd: 0.4 },
+        { id: 'XYZ500002', name: 'Rodriguez Construction 401k', type: 'IRA', balance: 2500000, cash: 85000, dayChange: 8000, dayChangePercent: 0.32, ytd: 6.1, oneYear: 8.2, qtd: 1.6, mtd: 0.5 },
+        { id: 'XYZ500003', name: 'Sofia 529', type: '529', balance: 250000, cash: 5000, dayChange: 900, dayChangePercent: 0.36, ytd: 4.2, oneYear: 5.5, qtd: 1.1, mtd: 0.3 },
+        { id: 'XYZ500004', name: 'Mateo 529', type: '529', balance: 250000, cash: 5000, dayChange: 900, dayChangePercent: 0.36, ytd: 4.2, oneYear: 5.5, qtd: 1.1, mtd: 0.3 }
     ]
 };
 
@@ -232,4 +267,100 @@ export async function getClientInteractions(id: string): Promise<Interaction[]> 
 export async function getClientAccounts(id: string): Promise<Account[]> {
     await new Promise(resolve => setTimeout(resolve, 400));
     return MOCK_ACCOUNTS[id] || [];
+}
+
+export async function getAccountPositions(accountId: string): Promise<Position[]> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    // Return specific mock data if available, otherwise generic random-ish data based on account ID to be safe
+    if (MOCK_POSITIONS[accountId]) return MOCK_POSITIONS[accountId];
+
+    // Fallback Mock Data
+    return [
+        { symbol: 'SPY', name: 'SPDR S&P 500 ETF Trust', quantity: 100, price: 475.20, value: 47520, dayChangePercent: 0.55, type: 'Fund' },
+        { symbol: 'CASH', name: 'Cash', quantity: 5000, price: 1.00, value: 5000, dayChangePercent: 0.00, type: 'Cash' }
+    ];
+}
+
+export interface HistoricalDataPoint {
+    date: string;
+    value: number;
+}
+
+export async function getAccountHistory(accountId: string, period: '1m' | 'qtd' | 'ytd' | '1y'): Promise<HistoricalDataPoint[]> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+
+    const points = period === '1m' ? 30 : period === 'qtd' ? 90 : period === 'ytd' ? 120 : 365;
+    const data: HistoricalDataPoint[] = [];
+    const now = new Date();
+
+    // Get base value from mock account if possible, else random
+    const account = (await getClientAccounts('1')).find(a => a.id === accountId);
+    let currentValue = account ? account.balance : 500000;
+
+    for (let i = points; i >= 0; i--) {
+        const date = new Date(now);
+        date.setDate(date.getDate() - i);
+
+        // Random daily fluctuation between -1.5% and +1.5% (approx)
+        const change = 1 + (Math.random() * 0.03 - 0.012);
+        // Force trend to match positive/negative return of period implicitly by biasing random walk slightly?
+        // For simplicity, just random walk backwards.
+
+        data.push({
+            date: date.toISOString().split('T')[0],
+            value: currentValue
+        });
+
+        // Walk backwards means we divide by change to get previous value
+        currentValue = currentValue / change;
+    }
+
+    return data.reverse(); // Reverse back to chronological order
+}
+
+export type Benchmark = 'SPX' | 'NASDAQ' | 'DJI' | 'RUSSELL';
+
+export async function getBenchmarkHistory(benchmark: Benchmark, period: '1m' | 'qtd' | 'ytd' | '1y'): Promise<HistoricalDataPoint[]> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+
+    const points = period === '1m' ? 30 : period === 'qtd' ? 90 : period === 'ytd' ? 120 : 365;
+    const data: HistoricalDataPoint[] = [];
+    const now = new Date();
+
+    // Base values for different benchmarks (normalized to 100 for easy comparison)
+    const baseValues: Record<Benchmark, number> = {
+        'SPX': 100,      // S&P 500
+        'NASDAQ': 100,   // NASDAQ
+        'DJI': 100,      // Dow Jones
+        'RUSSELL': 100   // Russell 2000
+    };
+
+    // Different volatility and trend for each benchmark
+    const benchmarkParams: Record<Benchmark, { volatility: number, trend: number }> = {
+        'SPX': { volatility: 0.01, trend: 0.0002 },      // Moderate volatility, slight upward trend
+        'NASDAQ': { volatility: 0.015, trend: 0.0003 },  // Higher volatility, stronger upward trend
+        'DJI': { volatility: 0.008, trend: 0.00015 },    // Lower volatility, modest trend
+        'RUSSELL': { volatility: 0.012, trend: 0.00025 } // Medium volatility, medium trend
+    };
+
+    let currentValue = baseValues[benchmark];
+    const params = benchmarkParams[benchmark];
+
+    for (let i = points; i >= 0; i--) {
+        const date = new Date(now);
+        date.setDate(date.getDate() - i);
+
+        // Random daily fluctuation with benchmark-specific volatility
+        const change = 1 + (Math.random() * params.volatility * 2 - params.volatility) + params.trend;
+
+        data.push({
+            date: date.toISOString().split('T')[0],
+            value: currentValue
+        });
+
+        // Walk backwards
+        currentValue = currentValue / change;
+    }
+
+    return data.reverse(); // Reverse back to chronological order
 }
