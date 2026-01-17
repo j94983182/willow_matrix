@@ -289,7 +289,7 @@ export default function CRMHomeOfficePage() {
                   {/* FIRM ROW */}
                   <tr key={`firm-${firm.originalIndex}`} className="border-t border-border hover:bg-accent/50 transition">
                     <td className="py-4 px-6 font-medium">
-                      <Link href={`/CRM/${encodeURIComponent(firm.name)}`} className="hover:underline">
+                      <Link href={`/crm/${encodeURIComponent(firm.name)}`} className="hover:underline">
                         {firm.name}
                       </Link>
                     </td>

@@ -12,6 +12,7 @@ export interface Ticket {
     id: string;
     title: string;
     clientName: string;
+    household?: string;
     creator: string;
     owner?: string; // Defaults to "Pending" if undefined? Or explicitly set.
     accountNumber?: string;
