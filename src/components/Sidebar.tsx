@@ -81,7 +81,7 @@ export default function Sidebar({
   const pathname = usePathname();
 
   const isReports = useMemo(() => pathname?.startsWith("/reports"), [pathname]);
-  const isCRM = useMemo(() => pathname?.startsWith("/CRM"), [pathname]);
+  const isCRM = useMemo(() => pathname?.startsWith("/crm"), [pathname]);
   const isMail = useMemo(() => pathname?.startsWith("/mail") || pathname === "/calendar", [pathname]);
 
   const isAnalytics = useMemo(() => [
@@ -231,7 +231,7 @@ export default function Sidebar({
 
         {/* <StandaloneItem item={ticketItem} isActive={isTicket} iconClassName="text-[hsl(var(--icon-color-1))]" /> */}
 
-        <Section keyName="crm" title="CRM" icon={Users} open={openCRM} setOpen={setOpenCRM} items={crmItems} href="/CRM" iconClassName="text-teal-400" />
+        <Section keyName="crm" title="CRM" icon={Users} open={openCRM} setOpen={setOpenCRM} items={crmItems} href="/crm" iconClassName="text-teal-400" />
 
         <Section keyName="analytics" title="Analytics" icon={BarChart3} open={openAnalytics} setOpen={setOpenAnalytics} items={analyticsItems} iconClassName="text-[hsl(var(--icon-color-2))]" />
 
