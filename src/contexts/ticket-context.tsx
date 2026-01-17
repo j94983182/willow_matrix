@@ -11,7 +11,7 @@ export const MOCK_TICKETS: Ticket[] = [
         title: "Urgent Wire Transfer Review",
         clientName: "John & Jane Smith",
         accountNumber: "8829-1029",
-        household: "Smith Family Trust",
+
         creator: "Sarah Advisor",
         owner: "You",
         status: "Open",
@@ -78,7 +78,7 @@ export const MOCK_TICKETS: Ticket[] = [
 
     // --- ADVISOR SERVICES (Default selection) ---
     {
-        id: "SHH-2001",
+        id: "ASH-2001",
         title: "Platform Access Issue",
         clientName: "New Assoc. User",
         accountNumber: "N/A",
@@ -97,7 +97,7 @@ export const MOCK_TICKETS: Ticket[] = [
         ]
     },
     {
-        id: "SHH-2002",
+        id: "ASH-2002",
         title: "Fee Billing Inquiry",
         clientName: "Multiple Clients",
         accountNumber: "N/A",
@@ -113,7 +113,7 @@ export const MOCK_TICKETS: Ticket[] = [
         activityLog: []
     },
     {
-        id: "SHH-2003",
+        id: "ASH-2003",
         title: "New Rep Onboarding",
         clientName: "David Davidson",
         accountNumber: "N/A",
@@ -129,7 +129,7 @@ export const MOCK_TICKETS: Ticket[] = [
         activityLog: []
     },
     {
-        id: "SHH-2004",
+        id: "ASH-2004",
         title: "Report Configuration",
         clientName: "N/A",
         accountNumber: "N/A",
@@ -145,7 +145,7 @@ export const MOCK_TICKETS: Ticket[] = [
         activityLog: []
     },
     {
-        id: "SHH-2005",
+        id: "ASH-2005",
         title: "System Latency Report",
         clientName: "N/A",
         accountNumber: "N/A",

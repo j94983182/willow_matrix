@@ -1,4 +1,3 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -40,7 +39,7 @@
     --sidebar-ring: 0 0% 100% / 0.12;
 
     --surface-card: #ffffff;
-    --card-border-subtle: rgba(0,0,0,.10);
+    --card-border-subtle: rgba(0, 0, 0, .10);
 
     --palette-1: #98CEF3;
     --palette-2: #B9E0FF;
@@ -48,26 +47,39 @@
     --palette-4: #E6D6FD;
     --palette-5: #E4C5FB;
     --palette-6: #D2ACFB;
-    
-    --chart-1: 212 92% 51%; /* Blue */
-    --chart-2: 265 89% 60%; /* Purple */
-    --chart-3: 142 71% 45%; /* Green */
-    --chart-4: 45 100% 51%; /* Yellow */
-    --chart-5: 0 84% 60%; /* Red */
-    --chart-orange: 35 100% 58%; /* Orange */
+
+    --chart-1: 212 92% 51%;
+    /* Blue */
+    --chart-2: 265 89% 60%;
+    /* Purple */
+    --chart-3: 142 71% 45%;
+    /* Green */
+    --chart-4: 45 100% 51%;
+    /* Yellow */
+    --chart-5: 0 84% 60%;
+    /* Red */
+    --chart-orange: 35 100% 58%;
+    /* Orange */
 
     --kpi-color: var(--palette-1);
 
     --nav-divider: rgba(2, 6, 23, .10);
     --nav-border: rgba(2, 6, 23, .12);
 
-    --icon-color-1: 212 92% 51%; /* Blue */
-    --icon-color-2: 265 89% 60%; /* Purple */
-    --icon-color-3: 142 71% 45%; /* Green */
-    --icon-color-4: 45 100% 51%; /* Yellow */
-    --icon-color-5: 0 84% 60%; /* Red */
-    --icon-color-6: 35 100% 58%; /* Orange */
-    --icon-color-7: 190 80% 55%; /* Teal */
+    --icon-color-1: 212 92% 51%;
+    /* Blue */
+    --icon-color-2: 265 89% 60%;
+    /* Purple */
+    --icon-color-3: 142 71% 45%;
+    /* Green */
+    --icon-color-4: 45 100% 51%;
+    /* Yellow */
+    --icon-color-5: 0 84% 60%;
+    /* Red */
+    --icon-color-6: 35 100% 58%;
+    /* Orange */
+    --icon-color-7: 190 80% 55%;
+    /* Teal */
   }
 
   .dark {
@@ -101,10 +113,10 @@
     --sidebar-ring: 0 0% 100% / 0.12;
 
     --surface-card: #0c0c0c;
-    --card-border-subtle: rgba(255,255,255,.10);
+    --card-border-subtle: rgba(255, 255, 255, .10);
 
-    --nav-divider: rgba(255,255,255,.06);
-    --nav-border: rgba(255,255,255,.12);
+    --nav-divider: rgba(255, 255, 255, .06);
+    --nav-border: rgba(255, 255, 255, .12);
   }
 }
 
@@ -113,12 +125,17 @@
 /* ======================================================================== */
 
 @layer base {
-  html, body, #__next {
+
+  html,
+  body,
+  #__next {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
   }
 
-  html { height: 100%; }
+  html {
+    height: 100%;
+  }
 
   body {
     @apply bg-background text-foreground;
@@ -135,40 +152,34 @@
 /* ======================================================================== */
 
 @layer components {
-  :root { --card-radius: var(--radius); }
+  :root {
+    --card-radius: var(--radius);
+  }
 
-  :where(
-    .bg-card, .surface-card, [data-card="true"], .panel, .card, .shadcn-card,
+  :where(.bg-card, .surface-card, [data-card="true"], .panel, .card, .shadcn-card,
     .ant-card, .ant-card-bordered,
     .MuiCard-root, .MuiPaper-root.MuiCard-root,
     .chakra-card, .mantine-Card-root,
-    section[data-surface="card"], article[data-surface="card"]
-  ) {
+    section[data-surface="card"], article[data-surface="card"]) {
     border-radius: var(--card-radius);
     overflow: clip;
     background-clip: padding-box;
   }
 
-  :where(
-    .bg-card, .surface-card, .card, .ant-card, .MuiCard-root
-  ).rounded-none {
+  :where(.bg-card, .surface-card, .card, .ant-card, .MuiCard-root).rounded-none {
     border-radius: var(--card-radius);
   }
 
-  :where(.bg-card, .surface-card, .card, .ant-card, .MuiCard-root) > :where(
-    .card-header, .card-content, .card-footer,
-    .ant-card-body, .MuiCardContent-root, .MuiCardHeader-root
-  ) {
+  :where(.bg-card, .surface-card, .card, .ant-card, .MuiCard-root)> :where(.card-header, .card-content, .card-footer,
+    .ant-card-body, .MuiCardContent-root, .MuiCardHeader-root) {
     border-radius: inherit;
   }
 
-  .dark :where(
-    .bg-card, .surface-card, [data-card="true"], .panel, .card,
+  .dark :where(.bg-card, .surface-card, [data-card="true"], .panel, .card,
     .ant-card, .ant-card-bordered,
     .MuiCard-root, .MuiPaper-root.MuiCard-root,
     .chakra-card, .mantine-Card-root,
-    section[data-surface="card"], article[data-surface="card"]
-  ) {
+    section[data-surface="card"], article[data-surface="card"]) {
     background-color: #0c0c0c;
   }
 }
@@ -178,25 +189,64 @@
 /* ======================================================================== */
 
 @layer utilities {
-  .neon-glow { box-shadow: 0 0 60px 20px rgba(157,78,221,0.65), 0 0 120px 40px rgba(80,0,255,0.15); }
-  .kpi-value { color: var(--kpi-color) !important; }
-  .due-box { @apply inline-block px-2 py-0.5 rounded text-xs font-semibold; }
-
-  @keyframes pulse {
-    0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239,68,68,0.7); }
-    50% { transform: scale(1.02); box-shadow: 0 0 5px 3px rgba(239,68,68,0); }
+  .neon-glow {
+    box-shadow: 0 0 60px 20px rgba(157, 78, 221, 0.65), 0 0 120px 40px rgba(80, 0, 255, 0.15);
   }
 
-  .due-pulse { animation: pulse 1.5s infinite ease-in-out; }
+  .kpi-value {
+    color: var(--kpi-color) !important;
+  }
+
+  .due-box {
+    @apply inline-block px-2 py-0.5 rounded text-xs font-semibold;
+  }
+
+  @keyframes pulse {
+
+    0%,
+    100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+    }
+
+    50% {
+      transform: scale(1.02);
+      box-shadow: 0 0 5px 3px rgba(239, 68, 68, 0);
+    }
+  }
+
+  .due-pulse {
+    animation: pulse 1.5s infinite ease-in-out;
+  }
 
   /* Tags preserved */
-  .tag-client { @apply bg-blue-500/20 text-blue-300 border-blue-500/50 text-xs px-2 py-0.5 rounded-full border; }
-  .tag-prospect { @apply bg-purple-500/20 text-purple-300 border-purple-500/50 text-xs px-2 py-0.5 rounded-full border; }
-  .tag-lead { @apply bg-yellow-500/20 text-yellow-300 border-yellow-500/50 text-xs px-2 py-0.5 rounded-full border; }
-  .tag-referred { @apply bg-green-500/20 text-green-300 border-green-500/50 text-xs px-2 py-0.5 rounded-full border; }
-  .tag-vip { @apply bg-pink-500/20 text-pink-300 border-pink-500/50 text-xs px-2 py-0.5 rounded-full border; }
-  .tag-new { @apply bg-cyan-500/20 text-cyan-300 border-cyan-500/50 text-xs px-2 py-0.5 rounded-full border; }
-  .tag-default { @apply bg-gray-500/20 text-gray-300 border-gray-500/50 text-xs px-2 py-0.5 rounded-full border; }
+  .tag-client {
+    @apply bg-blue-500/20 text-blue-300 border-blue-500/50 text-xs px-2 py-0.5 rounded-full border;
+  }
+
+  .tag-prospect {
+    @apply bg-purple-500/20 text-purple-300 border-purple-500/50 text-xs px-2 py-0.5 rounded-full border;
+  }
+
+  .tag-lead {
+    @apply bg-yellow-500/20 text-yellow-300 border-yellow-500/50 text-xs px-2 py-0.5 rounded-full border;
+  }
+
+  .tag-referred {
+    @apply bg-green-500/20 text-green-300 border-green-500/50 text-xs px-2 py-0.5 rounded-full border;
+  }
+
+  .tag-vip {
+    @apply bg-pink-500/20 text-pink-300 border-pink-500/50 text-xs px-2 py-0.5 rounded-full border;
+  }
+
+  .tag-new {
+    @apply bg-cyan-500/20 text-cyan-300 border-cyan-500/50 text-xs px-2 py-0.5 rounded-full border;
+  }
+
+  .tag-default {
+    @apply bg-gray-500/20 text-gray-300 border-gray-500/50 text-xs px-2 py-0.5 rounded-full border;
+  }
 
   /* etc…  
      (all your utilities are preserved exactly as written, no changes needed) */
@@ -214,23 +264,23 @@
 
 /* Light mode faint divider */
 :root {
-  --topbar-border: rgba(2, 6, 23, 0.12); /* same as sidebar-light border */
+  --topbar-border: rgba(2, 6, 23, 0.12);
+  /* same as sidebar-light border */
 }
 
 /* Dark mode faint divider */
 .dark {
-  --topbar-border: rgba(255, 255, 255, 0.12); /* same as sidebar dark border */
+  --topbar-border: rgba(255, 255, 255, 0.12);
+  /* same as sidebar dark border */
 }
 
 /* Apply to all headers and topbars globally */
-:where(
-  header[data-topbar],
+:where(header[data-topbar],
   .topbar,
   .app-header,
   .navbar,
   header[role="banner"],
-  [data-topbar]
-) {
+  [data-topbar]) {
   border-bottom: 1px solid var(--topbar-border) !important;
   box-shadow: none !important;
   outline: none !important;
@@ -243,12 +293,10 @@
 }
 
 /* Remove all hardcoded bright borders from dark mode tables and cards */
-.dark :where(
-  table, tr, td, th, thead, tbody,
+.dark :where(table, tr, td, th, thead, tbody,
   .table, .table-row, .table-cell,
   [class*="table-row-"], [class*="table-cell-"],
-  [role="row"], [role="cell"], [role="gridcell"]
-) {
+  [role="row"], [role="cell"], [role="gridcell"]) {
   border-color: var(--nav-divider) !important;
 }
 
@@ -257,15 +305,17 @@
    Applies to EVERY card globally
 ============================ */
 :root {
-  --card-border-global-light: rgba(0,0,0,0.08); /* Keep light mode as is */
+  --card-border-global-light: rgba(0, 0, 0, 0.08);
+  /* Keep light mode as is */
 }
+
 .dark {
-  --card-border-global-dark: rgba(255,255,255,0.04); /* Reduced from 0.08 to 0.04 */
+  --card-border-global-dark: rgba(255, 255, 255, 0.04);
+  /* Reduced from 0.08 to 0.04 */
 }
 
 /* All cards use the same subtle border */
-:where(
-  .bg-card,
+:where(.bg-card,
   .surface-card,
   .card,
   .panel,
@@ -276,14 +326,12 @@
   .chakra-card,
   .mantine-Card-root,
   section[data-surface="card"],
-  article[data-surface="card"]
-) {
+  article[data-surface="card"]) {
   border: 1px solid var(--card-border-global-light) !important;
 }
 
 /* DARK THEME OVERRIDE */
-.dark :where(
-  .bg-card,
+.dark :where(.bg-card,
   .surface-card,
   .card,
   .panel,
@@ -294,164 +342,257 @@
   .chakra-card,
   .mantine-Card-root,
   section[data-surface="card"],
-  article[data-surface="card"]
-) {
+  article[data-surface="card"]) {
   border: 1px solid var(--card-border-global-dark) !important;
 }
 
 /* Custom styling for specific tables */
 .sec-filings-table .action-col a.view-btn {
-    color: #E5E7EB; /* Light Gray for visibility */
-    opacity: 1;
-    font-weight: 500;
-    cursor: pointer;
+  color: #E5E7EB;
+  /* Light Gray for visibility */
+  opacity: 1;
+  font-weight: 500;
+  cursor: pointer;
 }
+
 .dark .sec-filings-table .action-col a.view-btn {
-    color: #E5E7EB;
+  color: #E5E7EB;
 }
+
 .sec-filings-table .action-col a.view-btn:hover {
-    text-decoration: underline;
-    color: #ffffff;
+  text-decoration: underline;
+  color: #ffffff;
 }
 
 .bottom-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem; /* Matches Tailwind's `gap-6` */
-}
-  
-.ipo-card {
-    width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  /* Matches Tailwind's `gap-6` */
 }
 
-@media (max-width: 1024px) { /* Use lg breakpoint for stacking */
-    .bottom-row {
-        grid-template-columns: 1fr;
-    }
+.ipo-card {
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+
+  /* Use lg breakpoint for stacking */
+  .bottom-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Modal Overlay (Dark background behind popup) */
 .modal-overlay {
-    display: none; /* Hidden by default */
-    position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.8);
-    backdrop-filter: blur(5px);
+  display: none;
+  /* Hidden by default */
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
 }
 
 /* The Popup Box */
 .modal-content {
-    background-color: #0d0d0d;
-    margin: 5% auto;
-    padding: 20px;
-    border: 1px solid #333;
-    width: 80%;
-    max-width: 900px;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-    max-height: 80vh;
-    display: flex;
-    flex-direction: column;
+  background-color: #0d0d0d;
+  margin: 5% auto;
+  padding: 20px;
+  border: 1px solid #333;
+  width: 80%;
+  max-width: 900px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Scrollable area inside the popup */
 .modal-body {
-    overflow-y: auto;
-    flex-grow: 1;
-    margin-top: 15px;
+  overflow-y: auto;
+  flex-grow: 1;
+  margin-top: 15px;
 }
 
 /* Header & Close Button */
 .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #333;
-    padding-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #333;
+  padding-bottom: 10px;
 }
 
 .close-btn {
-    color: #aaa;
-    font-size: 28px;
-    font-weight: bold;
-    cursor: pointer;
+  color: #aaa;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
-.close-btn:hover { color: #fff; }
+.close-btn:hover {
+  color: #fff;
+}
 
 /* 1. Card Container: Sets the vertical stack */
 .usa-spending-card {
-    display: flex;
-    flex-direction: column;
-    height: 100%;           /* Fills the grid cell height */
-    min-height: 350px;      /* Consistent minimum size */
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  /* Fills the grid cell height */
+  min-height: 350px;
+  /* Consistent minimum size */
 }
 
 /* 2. Table Area: Grow to fill space */
 .usa-spending-card .table-container {
-    flex-grow: 1;                /* VITAL: Grows to push footer down */
-    overflow-y: hidden;       /* No scrollbar on the small card */
-    padding: 1rem; /* p-4 */
+  flex-grow: 1;
+  /* VITAL: Grows to push footer down */
+  overflow-y: hidden;
+  /* No scrollbar on the small card */
+  padding: 1rem;
+  /* p-4 */
 }
 
 /* 3. Footer Container: Transparent & Integrated */
 #usa-spending-footer {
-    padding: 12px 0;        /* Space around the text */
-    text-align: center;
-    background-color: transparent; /* No dark box background */
-    border-top: 1px solid #262626; /* Very subtle divider line */
-    margin-top: auto;       /* Double check to force bottom alignment */
+  padding: 12px 0;
+  /* Space around the text */
+  text-align: center;
+  background-color: transparent;
+  /* No dark box background */
+  border-top: 1px solid #262626;
+  /* Very subtle divider line */
+  margin-top: auto;
+  /* Double check to force bottom alignment */
 }
 
 /* 4. The Button Itself: Minimal Text Style */
 #btn-see-more {
-    background: none;       /* Transparent background */
-    border: none;           /* No border */
-    color: #6b7280;         /* Muted gray text */
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: color 0.2s;
-    width: 100%;            /* Clickable area fills width */
-    padding: 8px;
+  background: none;
+  /* Transparent background */
+  border: none;
+  /* No border */
+  color: #6b7280;
+  /* Muted gray text */
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s;
+  width: 100%;
+  /* Clickable area fills width */
+  padding: 8px;
 }
 
 #btn-see-more:hover {
-    color: #ffffff;         /* Bright white on hover */
-    text-decoration: underline; /* Optional: adds a clear "link" feel */
+  color: #ffffff;
+  /* Bright white on hover */
+  text-decoration: underline;
+  /* Optional: adds a clear "link" feel */
 }
 
 /* Add specific spacing between Amount and Description columns */
-.usa-spending-table th:nth-child(4), 
+.usa-spending-table th:nth-child(4),
 .usa-spending-table td:nth-child(4) {
-    padding-left: 40px; /* Adjust this number to increase/decrease the gap */
+  padding-left: 40px;
+  /* Adjust this number to increase/decrease the gap */
 }
 
 /* Ensure general cell padding is consistent */
-.usa-spending-table th, 
+.usa-spending-table th,
 .usa-spending-table td {
-    padding-top: 10px;
-    padding-bottom: 10px;
+  padding-top: 10px;
+  padding-bottom: 10px;
 }
 
 .usa-spending-table thead th {
-    position: sticky;
-    top: 0;
-    background-color: transparent; /* Changed from #0d0d0d */
-    z-index: 10;
+  position: sticky;
+  top: 0;
+  background-color: transparent;
+  /* Changed from #0d0d0d */
+  z-index: 10;
 }
+
 .dark .usa-spending-table thead th {
-    background-color: #0d0d0d;
+  background-color: #0d0d0d;
 }
 
 .usa-spending-table {
-    border-collapse: collapse; /* Ensures sticky header works correctly */
+  border-collapse: collapse;
+  /* Ensures sticky header works correctly */
 }
 
 .ipo-card .table-container {
-    overflow-x: auto;
+  overflow-x: auto;
+}
+
+/* ======================================================================== */
+/* GLOBAL SCROLLBAR HIDING - MAXIMUM PRIORITY                              */
+/* ======================================================================== */
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0px !important;
+  height: 0px !important;
+  background: transparent !important;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+div::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0px !important;
+  height: 0px !important;
+}
+
+/* Hide scrollbar for Firefox */
+@supports (scrollbar-width: none) {
+  * {
+    scrollbar-width: none !important;
+  }
+
+  html,
+  body {
+    scrollbar-width: none !important;
+  }
+}
+
+/* Hide scrollbar for IE and Edge */
+@supports (-ms-overflow-style: none) {
+  * {
+    -ms-overflow-style: none !important;
+  }
+
+  html,
+  body {
+    -ms-overflow-style: none !important;
+  }
+}
+
+/* Fallback for all browsers */
+html,
+body,
+div,
+main,
+aside,
+section,
+article,
+* {
+  -ms-overflow-style: none !important;
+  /* IE and Edge */
+  scrollbar-width: none !important;
+  /* Firefox */
+}
+
+/* Ensure scrolling functionality remains */
+html,
+body {
+  overflow: auto !important;
 }

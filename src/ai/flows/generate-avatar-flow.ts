@@ -26,7 +26,7 @@ export async function generateAvatarFlow(input: z.infer<typeof GenerateAvatarInp
             const descriptionResponse = await ai.generate({
                 model: 'googleai/gemini-2.0-flash',
                 prompt: [
-                    { text: "Describe the physical appearance of the person in this photo in detail, focusing on key features for a cartoon like hair style, hair color, eye color, skin tone, clothing, glasses, facial hair, and expression. Keep the description concise and comma-separated." },
+                    { text: "Describe the person in this photo to ensure a generated avatar looks like them. Explicitly state gender, skin tone (be specific), age, hair color/style, facial hair, glasses, and distinctive features. Keep it concise." },
                     { media: { url: input.photoUrl } }
                 ],
                 config: { temperature: 0.5 },
@@ -42,7 +42,7 @@ export async function generateAvatarFlow(input: z.infer<typeof GenerateAvatarInp
         // Try using the experimental image generation model
         const imageResponse = await ai.generate({
             model: 'googleai/gemini-2.0-flash-exp-image-generation',
-            prompt: `A professional cartoon profile picture of a person. Flat vector art style, minimalist, solid background. Features: ${description}`,
+            prompt: `A profile picture of a person in the style of The Simpsons (Matt Groening). Yellow skin #FFD90F, overbite, bulging eyes, simple lines, flat colors. The character MUST MATCH this description: ${description}. Maintain gender, hair, and distinct facial features but adapting them to the Simpsons universe. Colorful solid background.`,
             output: { format: 'media' }
         });
 

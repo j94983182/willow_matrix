@@ -11,9 +11,10 @@ interface TicketListProps {
     selectedTicketId?: string;
     onSelectTicket: (ticket: Ticket) => void;
     title: string;
+    headerActions?: React.ReactNode;
 }
 
-export function TicketList({ tickets, selectedTicketId, onSelectTicket, title }: TicketListProps) {
+export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, headerActions }: TicketListProps) {
     const [searchQuery, setSearchQuery] = useState("");
 
     const filteredTickets = tickets.filter(t => {
@@ -31,7 +32,10 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title }:
         <div className="h-full flex flex-col">
             <div className="p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                    <h3 className="font-semibold text-lg">{title} <span className="text-muted-foreground text-sm ml-2">({tickets.length})</span></h3>
+                    <div className="flex items-center gap-2">
+                        <h3 className="font-semibold text-lg">{title} <span className="text-muted-foreground text-sm ml-2">({tickets.length})</span></h3>
+                        {headerActions && <div className="flex items-center gap-1 ml-4">{headerActions}</div>}
+                    </div>
                 </div>
                 <div className="relative">
                     <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />

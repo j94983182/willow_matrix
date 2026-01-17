@@ -66,7 +66,10 @@ export async function getMarginAccounts(): Promise<MarginAccount[]> {
     return [
         generateMockAccount('Warning', 2000),
         generateMockAccount('Call', -15000),
-        generateMockAccount('House Call', -5000)
+        generateMockAccount('House Call', -5000),
+        generateMockAccount('Safe', 45000),
+        generateMockAccount('Warning', 800),
+        generateMockAccount('Safe', 125000)
     ];
 }
 

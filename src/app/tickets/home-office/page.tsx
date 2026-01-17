@@ -19,20 +19,17 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input"; // Added Import
-import { ChevronDown, Search } from "lucide-react"; // Added Search icon
+import { Input } from "@/components/ui/input";
+import { ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-
 
 export default function TicketingPage() {
     const { tickets, setTickets } = useTicket();
     const [selectedTicketId, setSelectedTicketId] = useState<string | undefined>(undefined);
     const [activeTab, setActiveTab] = useState("my-queue");
     const [selectedTeam, setSelectedTeam] = useState<Team>("Advisor Services");
-    const [activitySearch, setActivitySearch] = useState(""); // Added state
-
-    // Migration effect removed as it is handled in provider
+    const [activitySearch, setActivitySearch] = useState("");
+    const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'completed' | 'closed'>('all');
 
     // Auto-select top unassigned item when team changes
     useEffect(() => {
@@ -45,6 +42,24 @@ export default function TicketingPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedTeam]);
 
+    // Fix stale selection: if selected ticket is not in the current view, deselect it or select the first one
+    useEffect(() => {
+        if (selectedTicketId) {
+            let currentList: Ticket[] = [];
+            switch (activeTab) {
+                case 'my-queue': currentList = myQueue; break;
+                case 'watchlist': currentList = unassignedItems; break;
+                case 'all_status': currentList = allStatusTickets; break;
+            }
+
+            if (!currentList.find(t => t.id === selectedTicketId)) {
+                // Ticket moved out of view
+                setSelectedTicketId(currentList.length > 0 ? currentList[0].id : undefined);
+            }
+        }
+    }, [activeTab, tickets, selectedTeam, selectedTicketId]);
+
+
     // Filter tickets based on Selected Team
     const myQueue = tickets.filter(t => t.assignedTeam === selectedTeam && t.owner === "You" && ["Open", "Awaiting Input", "Action Required"].includes(t.status));
 
@@ -55,7 +70,21 @@ export default function TicketingPage() {
     const closedTickets = tickets.filter(t => t.assignedTeam === selectedTeam && t.status === "Closed");
 
     // All tickets for the selected team
-    const allStatusTickets = tickets.filter(t => t.assignedTeam === selectedTeam && ["Open", "Awaiting Input", "Action Required", "Completed", "Closed"].includes(t.status));
+    const allStatusTickets = tickets.filter(t => {
+        if (t.assignedTeam !== selectedTeam) return false;
+
+        // Base inclusion
+        const isIncluded = ["Open", "Awaiting Input", "Action Required", "Completed", "Closed"].includes(t.status);
+        if (!isIncluded) return false;
+
+        // Apply local status filter
+        if (statusFilter === 'all') return true;
+        if (statusFilter === 'open') return ["Open", "Awaiting Input", "Action Required"].includes(t.status);
+        if (statusFilter === 'completed') return t.status === "Completed";
+        if (statusFilter === 'closed') return t.status === "Closed";
+
+        return true;
+    });
 
     // Aggregate all activities for the selected team
     const allActivities = tickets
@@ -67,7 +96,7 @@ export default function TicketingPage() {
                 ticketId: t.id
             }))
         )
-        .filter(a => { // Added filter
+        .filter(a => {
             if (!activitySearch) return true;
             const searchLower = activitySearch.toLowerCase();
             return (
@@ -80,45 +109,79 @@ export default function TicketingPage() {
 
     const selectedTicket = tickets.find(t => t.id === selectedTicketId) || undefined;
 
-    const handleTransfer = (ticketId: string, toTeam: Team, reason: string) => {
-        setTickets(prev => prev.map(t => {
-            if (t.id === ticketId) {
-                return {
-                    ...t,
-                    assignedTeam: toTeam,
-                    owner: "N/A", // Explicitly unassign
-                    transferHistory: [
-                        ...t.transferHistory,
-                        {
-                            from: t.assignedTeam,
-                            to: toTeam,
-                            timestamp: new Date().toISOString(),
-                            reason
-                        }
-                    ],
-                    activityLog: [
-                        ...(t.activityLog || []),
-                        {
-                            id: Math.random().toString(36).substr(2, 9),
-                            author: "You",
-                            message: `Reassigned to ${toTeam}: "${reason}"`,
-                            timestamp: new Date().toISOString(),
-                            type: "transfer"
-                        }
-                    ]
-                };
-            }
-            return t;
-        }));
+    // Helper to generate IDs based on Team
+    const generateTicketId = (team: Team) => {
+        const prefixMap: Record<Team, string> = {
+            "Advisor Services": "ASH",
+            "Operations": "OPS",
+            "Compliance": "CMP",
+            "Principal Review Desk": "PRD",
+            "Asset Movement": "AM",
+            "Direct Business": "DB",
+            "Alternative Investments": "AI",
+            "Unassigned": "UNK"
+        };
+        const prefix = prefixMap[team] || "TKT";
+        return `${prefix}-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`;
     };
 
-    const handleCreateTicket = (data: { title: string; clientName: string; accountNumber: string; household: string; priority: "Low" | "Medium" | "High"; description: string }) => {
+    const handleTransfer = (ticketId: string, toTeam: Team, reason: string) => {
+        setTickets(prev => {
+            const oldTicket = prev.find(t => t.id === ticketId);
+            if (!oldTicket) return prev;
+
+            // 1. Create New Ticket
+            const newId = generateTicketId(toTeam);
+            const newTicket: Ticket = {
+                ...oldTicket,
+                id: newId,
+                assignedTeam: toTeam,
+                owner: "N/A", // Reset owner
+                status: "Open", // Reset status
+                transferHistory: [
+                    ...oldTicket.transferHistory,
+                    { from: oldTicket.assignedTeam, to: toTeam, timestamp: new Date().toISOString(), reason }
+                ],
+                activityLog: [
+                    ...(oldTicket.activityLog || []),
+                    {
+                        id: Math.random().toString(36).substr(2, 9),
+                        author: "System",
+                        message: `Transferred from ${oldTicket.assignedTeam} (Previous ID: ${oldTicket.id})`,
+                        timestamp: new Date().toISOString(),
+                        type: "transfer" as const
+                    }
+                ]
+            };
+
+
+            // 2. Update Old Ticket (Mark as closed/transferred)
+            const updatedOldTicket = {
+                ...oldTicket,
+                status: "Closed" as const, // Close it
+                activityLog: [
+                    ...(oldTicket.activityLog || []),
+                    {
+                        id: Math.random().toString(36).substr(2, 9),
+                        author: "You",
+                        message: `Transferred to ${toTeam} (New ID: ${newId})`,
+                        timestamp: new Date().toISOString(),
+                        type: "transfer" as const
+                    }
+                ]
+            };
+
+            // Return new list: replace old ticket with updated one, AND add new ticket
+            return [...prev.filter(t => t.id !== ticketId), updatedOldTicket, newTicket];
+        });
+    };
+
+    const handleCreateTicket = (data: { title: string; clientName: string; accountNumber: string; priority: "Low" | "Medium" | "High"; description: string }) => {
         const newTicket: Ticket = {
-            id: `ASH-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`,
+            id: generateTicketId("Advisor Services"), // Default to Advisor Services prefix ASH
             title: data.title,
             clientName: data.clientName,
             accountNumber: data.accountNumber,
-            household: data.household,
             status: "Open", // Start as Open
             assignedTeam: "Unassigned",
             creator: "You",
@@ -276,34 +339,8 @@ export default function TicketingPage() {
                         <TabsList className="w-full grid grid-cols-4">
                             <TabsTrigger value="my-queue">My Queue</TabsTrigger>
                             <TabsTrigger value="watchlist">Unassigned</TabsTrigger>
+                            <TabsTrigger value="all_status">All</TabsTrigger>
                             <TabsTrigger value="activity">Activity</TabsTrigger>
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <div
-                                        role="button"
-                                        className={cn(
-                                            "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-background/50 hover:text-foreground cursor-pointer",
-                                            ["pending", "completed", "closed", "all_status", "open"].includes(activeTab) && "bg-background text-foreground shadow-sm"
-                                        )}
-                                    >
-                                        {activeTab === 'all_status' ? 'All' : activeTab === 'open' ? 'Open' : activeTab === 'completed' ? 'Completed' : activeTab === 'closed' ? 'Closed' : 'All'} <ChevronDown className="ml-1 h-3 w-3" />
-                                    </div>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                    <DropdownMenuItem onClick={() => setActiveTab("all_status")}>
-                                        All
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => setActiveTab("open")}>
-                                        Open
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => setActiveTab("completed")}>
-                                        Completed
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => setActiveTab("closed")}>
-                                        Closed
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
                         </TabsList>
                     </div>
 
@@ -325,37 +362,40 @@ export default function TicketingPage() {
                         />
                     </TabsContent>
 
-                    <TabsContent value="open" className="flex-1 overflow-hidden m-0">
-                        <TicketList
-                            tickets={openTickets}
-                            selectedTicketId={selectedTicketId}
-                            onSelectTicket={(t) => setSelectedTicketId(t.id)}
-                            title="Open"
-                        />
-                    </TabsContent>
-                    <TabsContent value="completed" className="flex-1 overflow-hidden m-0">
-                        <TicketList
-                            tickets={completedTickets}
-                            selectedTicketId={selectedTicketId}
-                            onSelectTicket={(t) => setSelectedTicketId(t.id)}
-                            title="Completed"
-                        />
-                    </TabsContent>
-
-                    <TabsContent value="closed" className="flex-1 overflow-hidden m-0">
-                        <TicketList
-                            tickets={closedTickets}
-                            selectedTicketId={selectedTicketId}
-                            onSelectTicket={(t) => setSelectedTicketId(t.id)}
-                            title="Closed"
-                        />
-                    </TabsContent>
                     <TabsContent value="all_status" className="flex-1 overflow-hidden m-0">
                         <TicketList
                             tickets={allStatusTickets}
                             selectedTicketId={selectedTicketId}
                             onSelectTicket={(t) => setSelectedTicketId(t.id)}
                             title="All Tickets"
+                            headerActions={
+                                <div className="flex gap-1">
+                                    <button
+                                        onClick={() => setStatusFilter('all')}
+                                        className={cn("px-2 py-1 text-xs rounded-md transition-colors", statusFilter === 'all' ? "bg-primary/10 text-primary font-medium dark:bg-primary/20 dark:text-white" : "text-muted-foreground hover:bg-muted dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800")}
+                                    >
+                                        All
+                                    </button>
+                                    <button
+                                        onClick={() => setStatusFilter('open')}
+                                        className={cn("px-2 py-1 text-xs rounded-md transition-colors", statusFilter === 'open' ? "bg-primary/10 text-primary font-medium dark:bg-primary/20 dark:text-white" : "text-muted-foreground hover:bg-muted dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800")}
+                                    >
+                                        Open
+                                    </button>
+                                    <button
+                                        onClick={() => setStatusFilter('completed')}
+                                        className={cn("px-2 py-1 text-xs rounded-md transition-colors", statusFilter === 'completed' ? "bg-primary/10 text-primary font-medium dark:bg-primary/20 dark:text-white" : "text-muted-foreground hover:bg-muted dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800")}
+                                    >
+                                        Completed
+                                    </button>
+                                    <button
+                                        onClick={() => setStatusFilter('closed')}
+                                        className={cn("px-2 py-1 text-xs rounded-md transition-colors", statusFilter === 'closed' ? "bg-primary/10 text-primary font-medium dark:bg-primary/20 dark:text-white" : "text-muted-foreground hover:bg-muted dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800")}
+                                    >
+                                        Closed
+                                    </button>
+                                </div>
+                            }
                         />
                     </TabsContent>
                     <TabsContent value="activity" className="flex-1 overflow-y-auto p-0 m-0">
@@ -372,25 +412,41 @@ export default function TicketingPage() {
                             </div>
                         </div>
                         <div className="p-2 space-y-3">
-                            {allActivities.map((activity) => (
-                                <div key={activity.id + activity.ticketId} className="rounded-lg border dark:border-white/10 border-border/10 p-3 bg-background shadow-sm text-sm">
-                                    <div className="flex justify-between items-start mb-1 text-xs text-muted-foreground">
-                                        <span className="font-semibold text-foreground">{activity.author}</span>
-                                        <span>{new Date(activity.timestamp).toLocaleString()}</span>
+                            {allActivities.map((activity) => {
+                                const isTransferred = activity.type === 'transfer' && activity.message.includes('Transferred to');
+                                return (
+                                    <div key={activity.id + activity.ticketId} className="rounded-lg border dark:border-white/10 border-border/10 p-3 bg-background shadow-sm text-sm">
+                                        <div className="flex justify-between items-start mb-1 text-xs text-muted-foreground">
+                                            <div className="flex items-center gap-2">
+                                                <span className="font-semibold text-foreground">{activity.author}</span>
+                                                {/* Show Ticket ID for context */}
+                                                <span className={cn("font-mono text-[10px]", isTransferred ? "line-through text-muted-foreground" : "")}>
+                                                    {/* We don't have ticket ID in activity object directly created in previous steps, 
+                                                   but `allActivities` map adds `ticketId`.
+                                                   Wait, `allActivities` adds `ticketId` and `ticketTitle`. 
+                                                   But does it map the ID from the ticket or the activity?
+                                                   It maps from the ticket: `ticketId: t.id`.
+                                                   The user wants the TICKET NUMBER struck through.
+                                                */}
+                                                    {activity.ticketId}
+                                                </span>
+                                            </div>
+                                            <span>{new Date(activity.timestamp).toLocaleString()}</span>
+                                        </div>
+                                        <div
+                                            className="font-medium text-foreground dark:text-white cursor-pointer hover:underline mb-1 truncate"
+                                            onClick={() => {
+                                                setSelectedTicketId(activity.ticketId);
+                                            }}
+                                        >
+                                            {activity.ticketTitle}
+                                        </div>
+                                        <p className={`${activity.type === 'transfer' ? 'text-blue-400 italic' : ''}`}>
+                                            {activity.message}
+                                        </p>
                                     </div>
-                                    <div
-                                        className="font-medium text-foreground dark:text-white cursor-pointer hover:underline mb-1 truncate"
-                                        onClick={() => {
-                                            setSelectedTicketId(activity.ticketId);
-                                        }}
-                                    >
-                                        {activity.ticketTitle}
-                                    </div>
-                                    <p className={`${activity.type === 'transfer' ? 'text-blue-400 italic' : ''}`}>
-                                        {activity.message}
-                                    </p>
-                                </div>
-                            ))}
+                                );
+                            })}
                             {allActivities.length === 0 && (
                                 <div className="p-4 text-center text-muted-foreground text-sm">
                                     No activity recorded.

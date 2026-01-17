@@ -83,18 +83,33 @@ export default function AdvisoryAgentsPage() {
         setDocumentError(null);
 
         try {
+            console.log('[Advisory Page] Fetching documents from API...');
             const response = await fetch('/api/advisory-documents');
+            console.log('[Advisory Page] Response status:', response.status);
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('[Advisory Page] HTTP error:', response.status, errorText);
+                setDocumentError(`HTTP ${response.status}: ${errorText}`);
+                return;
+            }
+
             const data = await response.json();
+            console.log('[Advisory Page] Response data:', data);
 
             if (data.success) {
                 setDetectedDocuments(data.documents || []);
                 setLastRefreshTime(new Date());
+                console.log('[Advisory Page] Successfully loaded', data.documents?.length || 0, 'documents');
             } else {
-                setDocumentError(data.error || 'Failed to fetch documents');
+                const errorMsg = data.error || 'Failed to fetch documents';
+                console.error('[Advisory Page] API returned error:', errorMsg);
+                setDocumentError(errorMsg);
             }
         } catch (error) {
-            console.error('Error fetching detected documents:', error);
-            setDocumentError('Unable to connect to document service');
+            console.error('[Advisory Page] Fetch error:', error);
+            const errorMsg = error instanceof Error ? error.message : 'Unable to connect to document service';
+            setDocumentError(errorMsg);
         } finally {
             setIsLoadingDocuments(false);
         }

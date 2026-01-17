@@ -3,14 +3,16 @@
 
 import { useState, useEffect } from "react";
 import { getAuth, onAuthStateChanged, User, signOut } from "firebase/auth";
-import { app } from "@/lib/firebase"; 
+import { app } from "@/lib/firebase";
 import { RightSidebar } from "@/components/RightSidebar";
 import Login from "@/components/Login";
 import AppShell from "./AppShell";
 
-// Add 'sidebar' to props
-export function ClientLayout({ children }: { children: React.ReactNode}) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+import { SidebarProvider, useSidebar } from "@/contexts/sidebar-context";
+
+// Inner component to consume the context
+function ClientLayoutContent({ children }: { children: React.ReactNode }) {
+  const { isOpen, toggle } = useSidebar();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -34,13 +36,13 @@ export function ClientLayout({ children }: { children: React.ReactNode}) {
   // 3. Logged In -> Show Sidebar + App
   return (
     <div className="flex h-screen overflow-hidden bg-background">
-      
+
       {/* Main Content Area */}
       <div className="relative flex-1 flex flex-col overflow-y-auto overflow-x-hidden">
         <div
           className={`
             flex-1 transition-all duration-300 ease-in-out
-            ${isSidebarOpen ? "mr-96" : "mr-0"}
+            ${isOpen ? "mr-96" : "mr-0"}
           `}
         >
           {children}
@@ -49,9 +51,17 @@ export function ClientLayout({ children }: { children: React.ReactNode}) {
 
       {/* Right Sidebar */}
       <RightSidebar
-        isOpen={isSidebarOpen}
-        onToggle={() => setIsSidebarOpen(!isSidebarOpen)}
+        isOpen={isOpen}
+        onToggle={toggle}
       />
     </div>
+  );
+}
+
+export function ClientLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <SidebarProvider>
+      <ClientLayoutContent>{children}</ClientLayoutContent>
+    </SidebarProvider>
   );
 }

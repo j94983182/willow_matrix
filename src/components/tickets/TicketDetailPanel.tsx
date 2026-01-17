@@ -75,11 +75,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                         <h2 className="text-xl font-bold">{ticket.title}</h2>
 
 
-                        {/* 3. Household */}
-                        <div className="flex items-center gap-2 text-sm mt-1">
-                            <span className="font-bold text-foreground">Household:</span>
-                            <span className="text-foreground">{ticket.household || "N/A"}</span>
-                        </div>
+
 
                         {/* 4. Account Number */}
                         <div className="flex items-center gap-2 text-sm">
@@ -142,23 +138,18 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                 </div>
                 <div className="flex gap-2">
                     {/* Action Buttons */}
-                    {ticket.assignedTeam !== 'Operations' && ticket.assignedTeam !== 'Unassigned' && !isClosed && (
-                        <Button onClick={() => onAssignToMe && onAssignToMe(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700">
-                            <UserCircle2 className="h-4 w-4" />
-                            Assign to Me
-                        </Button>
-                    )}
-                    {ticket.assignedTeam === 'Unassigned' && !isClosed && (
-                        <Button onClick={() => onAssignToMe && onAssignToMe(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700">
-                            <UserCircle2 className="h-4 w-4" />
-                            Assign to Me
-                        </Button>
-                    )}
-
-                    {ticket.assignedTeam === 'Operations' && !isClosed && (
+                    {/* If assigned to 'You', show Unassign. Otherwise show Assign to Me (unless closed) */}
+                    {!isClosed && ticket.owner === 'You' && (
                         <Button onClick={() => onUnassign && onUnassign(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700">
                             <UserMinus className="h-4 w-4" />
                             Unassign
+                        </Button>
+                    )}
+
+                    {!isClosed && ticket.owner !== 'You' && (
+                        <Button onClick={() => onAssignToMe && onAssignToMe(ticket.id)} className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700">
+                            <UserCircle2 className="h-4 w-4" />
+                            Assign to Me
                         </Button>
                     )}
 
@@ -175,7 +166,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                     {!isClosed && onCloseTicket && (
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-green-600 text-white hover:bg-green-700">
+                                <Button className="gap-2 focus-visible:ring-offset-0 focus-visible:ring-white/20 bg-green-500/15 text-green-700 hover:bg-green-500/25 dark:text-green-400 dark:bg-green-500/10 dark:hover:bg-green-500/20">
                                     <CheckCircle2 className="h-4 w-4" />
                                     Resolve
                                     <ChevronDown className="h-4 w-4 ml-1 opacity-70" />

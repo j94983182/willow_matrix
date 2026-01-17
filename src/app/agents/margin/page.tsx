@@ -13,7 +13,10 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+import { useSidebar } from '@/contexts/sidebar-context';
+
 export default function MarginAgentPage() {
+    const { open } = useSidebar();
     const [accounts, setAccounts] = useState<MarginAccount[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedAccount, setSelectedAccount] = useState<MarginAccount | null>(null);
@@ -209,7 +212,7 @@ export default function MarginAgentPage() {
                                                                 className="h-6 px-2 text-xs text-primary dark:text-blue-400 hover:text-primary/80 dark:hover:text-blue-300 hover:bg-primary/10 dark:hover:bg-blue-400/10 cursor-pointer"
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
-                                                                    // Placeholder for future Gemini integration
+                                                                    open();
                                                                 }}
                                                             >
                                                                 <div role="button">
