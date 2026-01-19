@@ -1,7 +1,9 @@
 
 import { initializeApp } from "firebase/app";
 import { getFirestore, collection, addDoc, getDocs, query, deleteDoc } from "firebase/firestore";
-import "dotenv/config";
+import dotenv from "dotenv";
+dotenv.config({ path: '.env.local' });
+dotenv.config(); // fallback to .env if needed
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -10,148 +12,84 @@ const firebaseConfig = {
 };
 
 if (!firebaseConfig.projectId) {
-    console.error("Firebase project ID is not configured. Check your .env file.");
-    process.exit(1);
+  console.error("Firebase project ID is not configured. Check your .env file.");
+  process.exit(1);
 }
+console.log(`Using Firebase Project ID: ${firebaseConfig.projectId}`);
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-const households = [
-    {
+import { faker } from '@faker-js/faker';
+
+function generateHouseholds(count = 50) {
+  const households = [];
+  for (let i = 0; i < count; i++) {
+    const advisorName = faker.person.fullName();
+    const firmName = faker.company.name();
+
+    households.push({
       "advisor": {
-        "name": "John Miller",
-        "email": "john.miller@advisorfirm.com",
-        "phone": "555-901-3344",
-        "crd_personal": "1234567",
-        "crd_firm": "98765",
-        "address": "123 Elm St, Springfield, IL"
+        "name": advisorName,
+        "email": faker.internet.email({ firstName: advisorName.split(' ')[0], lastName: advisorName.split(' ')[1] }),
+        "phone": faker.phone.number(),
+        "crd_personal": faker.string.numeric(7),
+        "crd_firm": faker.string.numeric(5),
+        "address": `${faker.location.streetAddress()}, ${faker.location.city()}, ${faker.location.state({ abbreviated: true })}`
       },
-      "client_associates": [
-        {
-          "name": "Susan Brown",
-          "email": "susan.brown@advisorfirm.com",
-          "phone": "555-123-4567"
-        },
-        {
-          "name": "James Smith",
-          "email": "james.smith@advisorfirm.com",
-          "phone": "555-876-5432"
-        }
-      ],
-      "custodians": [
-        {
-          "name": "Pershing",
-          "g_numbers": ["G123456"],
-          "ip_codes": ["IP01"],
-          "masters": ["4400"]
-        },
-        {
-          "name": "Fidelity",
-          "branch": "AUS01",
-          "masters": ["8844"]
-        }
-      ],
+      "client_associates": Array.from({ length: faker.number.int({ min: 0, max: 2 }) }).map(() => ({
+        "name": faker.person.fullName(),
+        "email": faker.internet.email(),
+        "phone": faker.phone.number()
+      })),
+      "custodians": Array.from({ length: faker.number.int({ min: 1, max: 2 }) }).map(() => ({
+        "name": faker.helpers.arrayElement(["Pershing", "Fidelity", "Schwab", "LPL"]),
+        "g_numbers": [faker.string.alphanumeric(7).toUpperCase()],
+        "ip_codes": [`IP${faker.string.numeric(2)}`],
+        "masters": [faker.string.numeric(4)]
+      })),
       "tags": [
         "advisors",
-        "custodians",
-        "pershing",
-        "fidelity",
-        "multi-custodian",
-        "g#",
-        "crd"
+        faker.helpers.arrayElement(["pershing", "fidelity", "schwab"]),
+        "crd",
+        faker.helpers.arrayElement(["active", "pending", "prospect"])
       ],
       "searchable": [
-        "john",
-        "miller",
-        "john miller",
-        "susan",
-        "brown",
-        "james",
-        "smith",
-        "advisor",
-        "pershing",
-        "fidelity",
-        "g123456",
-        "ip01",
-        "4400",
-        "8844",
-        "crd",
-        "1234567",
-        "98765"
+        advisorName.toLowerCase(),
+        firmName.toLowerCase(),
+        "advisor"
       ]
-    },
-    {
-      "advisor": {
-        "name": "Maria Rodriguez",
-        "email": "maria.rodriguez@wealthco.com",
-        "phone": "555-447-2299",
-        "crd_personal": "7654321",
-        "crd_firm": "11223",
-        "address": "88 Market St, Dallas, TX"
-      },
-      "client_associates": [
-        {
-          "name": "Felipe Morales",
-          "email": "felipe.morales@wealthco.com",
-          "phone": "555-998-2211"
-        }
-      ],
-      "custodians": [
-        {
-          "name": "Schwab",
-          "masters": ["5500"],
-          "ip_codes": ["IP77"]
-        }
-      ],
-      "tags": [
-        "advisors",
-        "client associates",
-        "schwab",
-        "solo",
-        "crd"
-      ],
-      "searchable": [
-        "maria",
-        "rodriguez",
-        "maria rodriguez",
-        "felipe",
-        "morales",
-        "advisor",
-        "schwab",
-        "5500",
-        "ip77",
-        "crd",
-        "7654321",
-        "11223"
-      ]
-    }
-];
+    });
+  }
+  return households;
+}
+
+const households = generateHouseholds(50);
 
 async function seed() {
-    console.log("Checking for existing data...");
-    const householdsCollection = collection(db, "households");
-    const snapshot = await getDocs(query(householdsCollection));
+  console.log("Checking for existing data...");
+  const householdsCollection = collection(db, "households");
+  const snapshot = await getDocs(query(householdsCollection));
 
-    if (!snapshot.empty) {
-        console.log(`Found ${snapshot.size} existing documents. Deleting...`);
-        for (const doc of snapshot.docs) {
-            await deleteDoc(doc.ref);
-        }
-        console.log("Existing data cleared.");
+  if (!snapshot.empty) {
+    console.log(`Found ${snapshot.size} existing documents. Deleting...`);
+    for (const doc of snapshot.docs) {
+      await deleteDoc(doc.ref);
     }
+    console.log("Existing data cleared.");
+  }
 
-    console.log("Seeding new data...");
-    for (const h of households) {
-        try {
-            await addDoc(householdsCollection, h);
-        } catch (error) {
-            console.error("Error adding document: ", error);
-        }
+  console.log("Seeding new data...");
+  for (const h of households) {
+    try {
+      await addDoc(householdsCollection, h);
+    } catch (error) {
+      console.error("Error adding document: ", error);
     }
+  }
 
-    console.log(`${households.length} dummy CRM households created.`);
-    console.log("Seeding complete. You can now close this process (Ctrl+C).");
+  console.log(`${households.length} dummy CRM households created.`);
+  console.log("Seeding complete. You can now close this process (Ctrl+C).");
 }
 
 seed().catch(console.error);

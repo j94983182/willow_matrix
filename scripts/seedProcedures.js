@@ -1,12 +1,14 @@
 
 import { initializeApp } from "firebase/app";
 import { getFirestore, collection, addDoc, getDocs, query, deleteDoc, doc, setDoc } from "firebase/firestore";
-import "dotenv/config";
+import dotenv from "dotenv";
+dotenv.config({ path: '.env.local' });
+dotenv.config(); // fallback to .env if needed
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
 };
 
 if (!firebaseConfig.projectId) {
@@ -62,8 +64,8 @@ async function seedProcedures() {
 
             // Create the 'files' subcollection
             const filesCollectionRef = collection(teamDocRef, "files");
-            const files = teamsData[teamName as keyof typeof teamsData];
-            
+            const files = teamsData[teamName];
+
             for (const fileData of files) {
                 await addDoc(filesCollectionRef, fileData);
             }
