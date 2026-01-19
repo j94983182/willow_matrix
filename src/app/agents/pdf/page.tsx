@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Upload, FileText, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 
-export default function DummyPage() {
+export default function PdfPage() {
     const [pdfFile, setPdfFile] = useState<File | null>(null);
     const [count, setCount] = useState<number>(1);
     const [isGenerating, setIsGenerating] = useState(false);

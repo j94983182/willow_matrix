@@ -147,7 +147,7 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
     { name: 'Margin', icon: TrendingDown, href: '/agents/margin' },
     { name: 'Meeting Prep', icon: Sun, href: '/agents/morning-brief' },
     { name: 'Voice', icon: Mic, href: '/agents/voice' },
-    { name: 'Dummy', icon: Bot, href: '/agents/dummy' },
+    { name: 'PDF', icon: Bot, href: '/agents/pdf' },
   ],
   'Other': [
     { name: 'Settings', icon: Settings, href: '/settings' },

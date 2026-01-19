@@ -18,9 +18,18 @@ function ClientLayoutContent({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const auth = getAuth(app);
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       setLoading(false);
+
+      if (currentUser) {
+        // Set a simple auth cookie available to middleware
+        // Using strict sameSite for security.
+        document.cookie = "auth_token=1; path=/; max-age=2592000; SameSite=Strict";
+      } else {
+        // Clear cookie on logout
+        document.cookie = "auth_token=; path=/; max-age=0; SameSite=Strict";
+      }
     });
     return () => unsubscribe();
   }, []);
