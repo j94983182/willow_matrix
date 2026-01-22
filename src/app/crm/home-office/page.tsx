@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, Fragment } from "react";
+import { useState, Fragment, useEffect } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Loader2, Download } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
+import { toast } from "sonner";
 
 const initialFirms = [
   {
@@ -79,31 +83,7 @@ const initialFirms = [
   },
 ];
 
-const CLIENT_NAMES = [
-  "James Smith", "Maria Garcia", "Robert Johnson", "Lisa Davis",
-  "Michael Brown", "Jennifer Wilson", "William Moore", "Elizabeth Taylor",
-  "David Anderson", "Sarah Thomas", "Richard Jackson", "Karen White",
-  "Joseph Harris", "Nancy Martin", "Thomas Thompson", "Margaret Garcia",
-  "Charles Martinez", "Sandra Robinson", "Daniel Clark", "Ashley Rodriguez"
-];
-
-const generateClients = (firm: any, originalIndex: number) => {
-  return [0, 1].map((offset) => {
-    const nameIndex = (originalIndex * 2 + offset) % CLIENT_NAMES.length;
-    const fullName = CLIENT_NAMES[nameIndex];
-    const [firstName, lastName] = fullName.split(" ");
-    const domain = firm.email.split("@")[1] || "gmail.com";
-    return {
-      name: fullName,
-      // Deterministic dummy data based on index (so it doesn't change on render)
-      phone: firm.phone.slice(0, -4) + (1000 + nameIndex),
-      email: `${lastName.toLowerCase()}@${domain}`,
-      loginId: `XYZ${firstName[0]}${lastName.slice(0, 3)}`.toUpperCase(),
-      pin: 1000 + (nameIndex * 7) % 9000,
-      role: nameIndex % 2 === 0 ? "Financial Advisor" : "Client Associate"
-    };
-  });
-};
+import { generateClients } from "@/lib/dummy-generator";
 
 
 export default function CRMHomeOfficePage() {
@@ -112,8 +92,30 @@ export default function CRMHomeOfficePage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editIndex, setEditIndex] = useState<number | null>(null);
 
-  const [firms, setFirms] = useState(initialFirms);
+  const [firms, setFirms] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
   const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
+
+  useEffect(() => {
+    fetchFirms();
+  }, []);
+
+  const fetchFirms = async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('partner_firms')
+        .select('*, firm_staff(*)')
+        .order('name');
+
+      if (error) throw error;
+      if (data) setFirms(data);
+    } catch (error) {
+      console.error('Error fetching firms:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const toggleRow = (index: number) => {
     const newExpanded = new Set(expandedRows);
@@ -185,26 +187,45 @@ export default function CRMHomeOfficePage() {
   };
 
   // 💾 Save new or edited firm
-  const saveFirm = () => {
+  const saveFirm = async () => {
     const parsedTags = formData.tags;
 
-    if (editIndex !== null) {
-      const updated = [...firms];
-      updated[editIndex] = {
-        ...updated[editIndex],
-        ...formData,
-        tags: parsedTags,
-      };
-      setFirms(updated);
-    } else {
-      setFirms([
-        ...firms,
-        {
+    try {
+      if (editIndex !== null) {
+        const firmToUpdate = firms[editIndex];
+        const { error } = await supabase
+          .from('partner_firms')
+          .update({
+            ...formData,
+            tags: parsedTags
+          })
+          .filter('name', 'eq', firmToUpdate.name);
+
+        if (error) throw error;
+
+        const updated = [...firms];
+        updated[editIndex] = {
+          ...updated[editIndex],
           ...formData,
           tags: parsedTags,
-          category: 'Firm'
-        },
-      ]);
+        };
+        setFirms(updated);
+      } else {
+        const { data, error } = await supabase
+          .from('partner_firms')
+          .insert([{
+            ...formData,
+            tags: parsedTags,
+            category: 'Firm'
+          }])
+          .select();
+
+        if (error) throw error;
+        if (data) setFirms([...firms, data[0]]);
+      }
+    } catch (error) {
+      console.error('Error saving firm:', error);
+      alert('Failed to save firm. Check console for details.');
     }
 
     setModalOpen(false);
@@ -219,12 +240,54 @@ export default function CRMHomeOfficePage() {
     });
   };
 
+
+
+  const handleExportFirms = () => {
+    if (!firms || firms.length === 0) {
+      toast.error("No firms to export");
+      return;
+    }
+
+    // Map firms to schema-friendly format
+    const exportData = firms.map(f => ({
+      name: f.name,
+      phone: f.phone,
+      email: f.email,
+      address: f.address || "N/A",
+      crd: f.crd || "N/A",
+      ip: f.ip || "N/A",
+      tags: Array.isArray(f.tags) ? f.tags.join(", ") : f.tags,
+      category: f.category || "Firm"
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Partner Firms");
+
+    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    const dataBlob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8' });
+
+    saveAs(dataBlob, `Matrix_Partner_Firms_Export.xlsx`);
+    toast.success("Firms exported successfully");
+  };
+
   // 1. Pre-calculate clients and preserve original index
-  const firmsWithClients = firms.map((firm, index) => ({
-    ...firm,
-    originalIndex: index,
-    clients: generateClients(firm, index)
-  }));
+  // 1. Pre-calculate clients and preserve original index
+  const firmsWithClients = firms.map((firm, index) => {
+    let clients: any[] = [];
+
+    if (firm.firm_staff && firm.firm_staff.length > 0) {
+      clients = firm.firm_staff;
+    } else {
+      clients = generateClients(firm);
+    }
+
+    return {
+      ...firm,
+      originalIndex: index,
+      clients: clients
+    };
+  });
 
   // 2. Filter by Firm info OR Client name
   const filtered = firmsWithClients.filter((item) => {
@@ -238,7 +301,7 @@ export default function CRMHomeOfficePage() {
       item.phone.toLowerCase().includes(text) ||
       item.email.toLowerCase().includes(text);
 
-    const matchesClient = item.clients.some(c => c.name.toLowerCase().includes(text));
+    const matchesClient = item.clients.some((c: any) => c.name.toLowerCase().includes(text));
 
     return (matchesFirm || matchesClient) && matchesTag;
   });
@@ -257,17 +320,31 @@ export default function CRMHomeOfficePage() {
           />
         </div>
 
-        {/* Add Firm Button */}
-        <button
-          onClick={openAddModal}
-          className="px-6 py-4 rounded-xl bg-card border border-border hover:bg-accent transition font-medium whitespace-nowrap"
-        >
-          + Add Firm
-        </button>
+        {/* Actions Info */}
+        <div className="flex gap-2">
+          <button
+            onClick={handleExportFirms}
+            className="h-9 w-9 flex items-center justify-center rounded-lg bg-card border border-border hover:bg-accent transition"
+            title="Export to CSV"
+          >
+            <Download className="h-4 w-4 text-muted-foreground" />
+          </button>
+          <button
+            onClick={openAddModal}
+            className="h-9 px-4 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition font-medium whitespace-nowrap"
+          >
+            + Add Firm
+          </button>
+        </div>
       </div>
 
       {/* Table */}
-      <div className="bg-card rounded-2xl border border-border overflow-x-auto">
+      <div className="bg-card rounded-2xl border border-border overflow-x-auto relative min-h-[200px]">
+        {loading && (
+          <div className="absolute inset-0 bg-background/50 flex items-center justify-center z-10 backdrop-blur-sm">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        )}
         <table className="w-full text-left min-w-[640px]">
           <thead className="bg-muted/50">
             <tr>
@@ -282,7 +359,7 @@ export default function CRMHomeOfficePage() {
           <tbody>
             {filtered.map((firm) => {
               // Auto-expand if search matches a client name
-              const clientMatch = search && firm.clients.some(c => c.name.toLowerCase().includes(search.toLowerCase()));
+              const clientMatch = search && firm.clients.some((c: any) => c.name.toLowerCase().includes(search.toLowerCase()));
               const isExpanded = expandedRows.has(firm.originalIndex) || !!clientMatch;
               return (
                 <Fragment key={firm.originalIndex}>
@@ -298,7 +375,7 @@ export default function CRMHomeOfficePage() {
                     {/* Tags */}
                     <td className="py-4 px-6">
                       <div className="flex gap-2 flex-wrap">
-                        {firm.tags.map((tag, i) => (
+                        {firm.tags.map((tag: string, i: number) => (
                           <span
                             key={i}
                             onClick={(e) => {
@@ -327,7 +404,7 @@ export default function CRMHomeOfficePage() {
                     </td>
                   </tr>
                   {/* EXPANDED CLIENT ROWS */}
-                  {isExpanded && firm.clients.map((client, i) => (
+                  {isExpanded && firm.clients.map((client: any, i: number) => (
                     <tr key={`client-${firm.originalIndex}-${i}`} className="bg-muted/30 border-t border-border/40 hover:bg-muted/50">
                       <td className="py-3 px-6 pl-12 font-medium text-sm text-foreground/80">
                         <span className="font-semibold">{client.name}</span>
@@ -345,7 +422,7 @@ export default function CRMHomeOfficePage() {
                         {client.email}
                       </td>
                       <td className="py-3 px-6 text-sm text-muted-foreground">
-                        <span className="font-bold">Login ID</span>: {client.loginId}
+                        <span className="font-bold">{client.loginId ? "Login ID" : "CRD"}</span>: {client.loginId || client.crd}
                       </td>
                       <td className="py-3 px-6 text-right text-sm text-muted-foreground">
                         <span className="font-bold">PIN</span>: {client.pin}

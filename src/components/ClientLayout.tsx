@@ -37,40 +37,59 @@ function ClientLayoutContent({ children }: { children: React.ReactNode }) {
   // 1. Loading State
   if (loading) return <div className="h-screen w-full bg-black flex items-center justify-center text-zinc-500">Loading Matrix...</div>;
 
-  // 2. Not Logged In -> Show Login (And NOTHING else)
-  if (!user) {
-    return <Login />;
-  }
-
-  // 3. Logged In -> Show Sidebar + App
   return (
     <div className="flex h-screen overflow-hidden bg-background">
+      <AnimatePresence mode="wait">
+        {!user ? (
+          <motion.div
+            key="login"
+            className="absolute inset-0 z-50"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 0, filter: "blur(20px)", transition: { duration: 1.0, ease: "easeIn" } }}
+          >
+            <Login />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="app"
+            className="flex h-full w-full"
+            initial={{ opacity: 0, scale: 0.9, filter: "blur(10px)" }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            transition={{ duration: 1.0, delay: 0.5 }}
+          >
+            {/* Main Content Area */}
+            <div className="relative flex-1 flex flex-col overflow-y-auto overflow-x-hidden">
+              <div
+                className={`
+                    flex-1 transition-all duration-300 ease-in-out
+                    ${isOpen ? "mr-96" : "mr-0"}
+                  `}
+              >
+                {children}
+              </div>
+            </div>
 
-      {/* Main Content Area */}
-      <div className="relative flex-1 flex flex-col overflow-y-auto overflow-x-hidden">
-        <div
-          className={`
-            flex-1 transition-all duration-300 ease-in-out
-            ${isOpen ? "mr-96" : "mr-0"}
-          `}
-        >
-          {children}
-        </div>
-      </div>
-
-      {/* Right Sidebar */}
-      <RightSidebar
-        isOpen={isOpen}
-        onToggle={toggle}
-      />
+            {/* Right Sidebar */}
+            <RightSidebar
+              isOpen={isOpen}
+              onToggle={toggle}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
+import { AnimatePresence, motion } from "framer-motion";
+
+import { Toaster } from "@/components/ui/sonner";
 
 export function ClientLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <ClientLayoutContent>{children}</ClientLayoutContent>
+      <Toaster />
     </SidebarProvider>
   );
 }
