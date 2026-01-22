@@ -8,7 +8,7 @@ export function middleware(request: NextRequest) {
     // Define paths that do NOT require authentication
     // 1. The root "/" (handled by ClientLayout -> Login)
     // 2. Static assets / public files
-    // 3. API routes that might be public (optional, assuming none explicitly requested)
+    // 3. API routes (allow them to handle their own auth if needed)
     const isPublicPath =
         pathname === "/" ||
         pathname.startsWith("/_next") ||

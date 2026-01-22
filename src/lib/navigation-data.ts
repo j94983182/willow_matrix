@@ -4,7 +4,6 @@ import {
   Home as HomeIcon,
   Mail,
   Contact as ContactIcon,
-  ListChecks,
   CalendarDays,
   Briefcase,
   Workflow,
@@ -143,7 +142,6 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
   ],
   'Agents': [
     { name: 'Advisory', icon: FileText, href: '/agents/advisory' },
-    { name: 'Reminders', icon: ListChecks, href: '/agents/reminders' },
     { name: 'Margin', icon: TrendingDown, href: '/agents/margin' },
     { name: 'Meeting Prep', icon: Sun, href: '/agents/morning-brief' },
     { name: 'Voice', icon: Mic, href: '/agents/voice' },

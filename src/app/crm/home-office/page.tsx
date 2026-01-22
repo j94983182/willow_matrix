@@ -97,11 +97,23 @@ export default function CRMHomeOfficePage() {
   const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
 
   useEffect(() => {
-    fetchFirms();
+    fetchFirms(true);
+
+    // Listen for Maven updates to auto-refresh - DON'T show loading spinner
+    const handleMavenRefresh = () => fetchFirms(false);
+
+    window.addEventListener('maven-db-updated', handleMavenRefresh);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('maven-export-requested', handleExportFirms);
+    }
+    return () => {
+      window.removeEventListener('maven-db-updated', handleMavenRefresh);
+      window.removeEventListener('maven-export-requested', handleExportFirms);
+    };
   }, []);
 
-  const fetchFirms = async () => {
-    setLoading(true);
+  const fetchFirms = async (isInitial = false) => {
+    if (isInitial) setLoading(true);
     try {
       const { data, error } = await supabase
         .from('partner_firms')
@@ -188,44 +200,48 @@ export default function CRMHomeOfficePage() {
 
   // 💾 Save new or edited firm
   const saveFirm = async () => {
-    const parsedTags = formData.tags;
+    const payload = {
+      name: formData.name,
+      phone: formData.phone,
+      email: formData.email,
+      tags: formData.tags
+    };
 
     try {
       if (editIndex !== null) {
         const firmToUpdate = firms[editIndex];
         const { error } = await supabase
           .from('partner_firms')
-          .update({
-            ...formData,
-            tags: parsedTags
-          })
-          .filter('name', 'eq', firmToUpdate.name);
+          .update(payload)
+          .eq('id', firmToUpdate.id);
 
         if (error) throw error;
 
         const updated = [...firms];
         updated[editIndex] = {
           ...updated[editIndex],
-          ...formData,
-          tags: parsedTags,
+          ...payload
         };
         setFirms(updated);
+        toast.success("Firm updated successfully");
       } else {
         const { data, error } = await supabase
           .from('partner_firms')
           .insert([{
-            ...formData,
-            tags: parsedTags,
+            ...payload,
             category: 'Firm'
           }])
           .select();
 
         if (error) throw error;
-        if (data) setFirms([...firms, data[0]]);
+        if (data) {
+          setFirms([...firms, data[0]]);
+          toast.success("Firm created successfully");
+        }
       }
     } catch (error) {
       console.error('Error saving firm:', error);
-      alert('Failed to save firm. Check console for details.');
+      toast.error('Failed to save firm settings.');
     }
 
     setModalOpen(false);
