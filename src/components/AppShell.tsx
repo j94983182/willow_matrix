@@ -10,17 +10,12 @@ import { cn } from "@/lib/utils";
 const HEADER_H = 48; // px
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const [forceOpen, setForceOpen] = useState<SectionKey | null>(null);
+  const collapsed = !isHovered; // Sidebar is collapsed when not hovered
   const SBW = collapsed ? 72 : 200;
 
-  function handleSidebarToggle() {
-    setCollapsed(v => !v);
-    setForceOpen(null);
-  }
-
   function handleExpandRequest(section: SectionKey) {
-    setCollapsed(false);
     setForceOpen(section);
   }
 
@@ -41,10 +36,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         className="fixed inset-x-0 top-0 z-40 h-[var(--hh)] bg-background/60 backdrop-blur"
         data-topbar
       >
-        <TopToolbar
-          onToggleCollapsed={handleSidebarToggle}
-          collapsed={collapsed}
-        />
+        <TopToolbar />
       </header>
 
       {/* --------------------------------------------------------- */}
@@ -56,6 +48,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           "nav-scroll"
         )}
         style={{ width: "var(--sbw)" }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
       >
         <Sidebar
           collapsed={collapsed}

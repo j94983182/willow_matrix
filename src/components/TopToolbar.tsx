@@ -3,19 +3,14 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Brain, ChevronLeft, ChevronRight, LogIn, LogOut, Loader2, MessageSquare } from 'lucide-react';
+import { Brain, LogIn, LogOut, Loader2, MessageSquare } from 'lucide-react';
 import FullscreenToggle from './chrome/FullscreenToggle';
 import { ThemeToggle } from './theme-toggle';
 import { ProfileMenu } from './ProfileMenu';
 import { Button } from './ui/button';
 import { useAuth } from '@/contexts/auth-context';
 
-interface TopToolbarProps {
-  onToggleCollapsed: () => void;
-  collapsed: boolean;
-}
-
-export function TopToolbar({ onToggleCollapsed, collapsed }: TopToolbarProps) {
+export function TopToolbar() {
   const { user, isLoading, signInWithGoogleAndGetGmailToken, signOutGoogle } = useAuth();
 
   return (
@@ -29,16 +24,6 @@ export function TopToolbar({ onToggleCollapsed, collapsed }: TopToolbarProps) {
         >
           <Brain className="w-5 h-5 text-foreground/70" />
         </Link>
-        <Button
-          onClick={onToggleCollapsed}
-          variant="ghost"
-          size="icon"
-          aria-label="Toggle sidebar"
-          title="Toggle sidebar"
-          className="h-9 w-9 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-        >
-          {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-        </Button>
       </div>
 
       {/* RIGHT CLUSTER — STAYS AT FAR RIGHT */}
