@@ -43,7 +43,6 @@ export function CloseTicketModal({ ticket, isOpen, onClose, initialStatus, onCon
                         {status === 'Completed' ? 'Complete Ticket' : 'Close Ticket'}
                     </DialogTitle>
                     <DialogDescription>
-                        Finalize this ticket. You can add a resolution note or send a final reply to the client.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-6 py-4">
@@ -77,7 +76,7 @@ export function CloseTicketModal({ ticket, isOpen, onClose, initialStatus, onCon
 
                     <div className="grid gap-2">
                         <Label htmlFor="message" className="text-foreground font-semibold">
-                            {noteType === 'reply' ? 'Message to Client' : 'Internal Resolution Note'}
+                            {noteType === 'reply' ? 'Message to Client' : 'Internal Note (Optional)'}
                         </Label>
                         <Textarea
                             id="message"
@@ -90,7 +89,7 @@ export function CloseTicketModal({ ticket, isOpen, onClose, initialStatus, onCon
                 </div>
                 <DialogFooter>
                     <Button variant="outline" onClick={onClose} className="text-foreground border-input hover:bg-accent hover:text-accent-foreground">Cancel</Button>
-                    <Button onClick={handleConfirm} disabled={!message.trim()}>
+                    <Button onClick={handleConfirm}>
                         {status === 'Completed' ? 'Complete Ticket' : 'Close Ticket'}
                     </Button>
                 </DialogFooter>

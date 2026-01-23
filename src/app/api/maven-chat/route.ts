@@ -202,11 +202,14 @@ ${JSON.stringify(firms, null, 2)}
 
 User wants to do: ${message}
 
-If the user wants to CREATE, UPDATE, or EDIT information, use the provided tools. 
-If the user wants to EXPORT or DOWNLOAD data, use the export_data tool.
-When creating a firm, be sure to pass custodians like 'Schwab' or 'Fidelity' in the 'tags' array if provided.
-Always use the exact UUID (id) from the context when calling tools for updates.
-After a tool is called and you get the result, confirm to the user what was action was taken.`;
+STRICT RESPONSE RULES:
+1. BE EXTREMELY CONCISE.
+2. Provide only the direct answer.
+3. NO conversational filler (e.g., "Okay, I can help with that", "According to my data").
+4. Use bullet points for lists.
+5. If the user wants to CREATE, UPDATE, or EDIT information, use the provided tools first, then confirm ONLY the successful action.
+6. If the user wants to EXPORT or DOWNLOAD data, use the export_data tool.
+7. Use the exact UUID (id) from the context when calling tools for updates.`;
 
         // 3. Initialize Gemini with Tools
         const model = genAI.getGenerativeModel({

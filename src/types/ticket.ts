@@ -23,6 +23,8 @@ export interface Ticket {
     createdAt: string; // ISO string for easier serialization/mocking
     description?: string;
     priority?: "Low" | "Medium" | "High";
+    timerExpired?: boolean;
+    timerEndsAt?: string; // ISO timestamp for when the timer expires
     transferHistory: {
         from: Team;
         to: Team;
@@ -34,6 +36,7 @@ export interface Ticket {
         author: string;
         message: string;
         timestamp: string; // ISO string
+        attachments?: string[];
         type: "note" | "transfer" | "status_change" | "reply";
     }[];
 }

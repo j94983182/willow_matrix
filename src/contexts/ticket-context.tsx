@@ -151,16 +151,14 @@ export const MOCK_TICKETS: Ticket[] = [
         accountNumber: "N/A",
         household: "Global Advisors",
         creator: "System Monitor",
-        owner: "N/A",
-        status: "Closed",
+        owner: "You",
+        status: "Open",
         assignedTeam: "Advisor Services",
         priority: "High",
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 96).toISOString(),
         description: "Reports of slow loading times on trade blotter.",
         transferHistory: [],
-        activityLog: [
-            { id: "a6", author: "System", message: "Resolved by network team", timestamp: new Date(Date.now() - 1000 * 60 * 60 * 80).toISOString(), type: "status_change" }
-        ]
+        activityLog: []
     },
 
     // --- COMPLIANCE ---

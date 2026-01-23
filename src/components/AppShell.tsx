@@ -6,10 +6,12 @@ import { useState } from "react";
 import Sidebar, { type SectionKey } from "@/components/Sidebar";
 import { TopToolbar } from "./TopToolbar";
 import { cn } from "@/lib/utils";
+import { useSidebar } from "@/contexts/sidebar-context";
 
 const HEADER_H = 48; // px
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
+  const { isOpen } = useSidebar();
   const [isHovered, setIsHovered] = useState(false);
   const [forceOpen, setForceOpen] = useState<SectionKey | null>(null);
   const collapsed = !isHovered; // Sidebar is collapsed when not hovered
@@ -21,7 +23,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className="min-h-screen bg-background text-foreground"
+      className="min-h-screen w-full overflow-x-hidden bg-background text-foreground"
       style={
         {
           "--hh": `${HEADER_H}px`,
@@ -63,9 +65,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* MAIN CONTENT                                              */}
       {/* --------------------------------------------------------- */}
       <main
-        className="relative z-10 p-6 transition-[margin-left] duration-200 bg-transparent"
+        className="relative z-10 p-6 transition-[margin-right,margin-left] duration-300 bg-transparent"
         style={{
           marginLeft: "var(--sbw)",
+          marginRight: isOpen ? "24rem" : "0px",
           paddingTop: "var(--hh)",
         }}
       >

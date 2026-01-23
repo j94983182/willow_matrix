@@ -250,7 +250,7 @@ export default function TicketingPage() {
         }));
     };
 
-    const handleAddActivity = (ticketId: string, message: string, type: 'note' | 'reply') => {
+    const handleAddActivity = (ticketId: string, message: string, type: 'note' | 'reply', attachments?: string[]) => {
         setTickets(prev => prev.map(t => {
             if (t.id === ticketId) {
                 // If replying to client, status becomes "Awaiting Input"
@@ -269,6 +269,7 @@ export default function TicketingPage() {
                             author: "You",
                             message: message,
                             timestamp: new Date().toISOString(),
+                            attachments: attachments,
                             type: type
                         }
                     ]
@@ -310,8 +311,8 @@ export default function TicketingPage() {
     return (
         <div className="flex h-[calc(100vh-6rem)] w-full gap-4 p-4">
             {/* Sidebar / List View */}
-            <div className="w-1/3 min-w-[300px] flex flex-col rounded-xl border dark:border-white/10 bg-card shadow-sm">
-                <div className="p-2 border-b dark:border-white/10">
+            <div className="w-1/3 min-w-[300px] flex flex-col rounded-xl border border-border/10 dark:border-white/5 bg-card shadow-sm overflow-hidden">
+                <div className="p-2 border-b border-border/10 dark:border-white/5">
                     <Select
                         value={selectedTeam}
                         onValueChange={(v) => setSelectedTeam(v as Team)}
@@ -400,7 +401,7 @@ export default function TicketingPage() {
                     </TabsContent>
                     <TabsContent value="activity" className="flex-1 overflow-y-auto p-0 m-0">
                         <div className="p-4 space-y-4">
-                            <h3 className="font-semibold text-lg">Activity</h3>
+                            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Activity ({allActivities.length})</h3>
                             <div className="relative">
                                 <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
@@ -415,7 +416,7 @@ export default function TicketingPage() {
                             {allActivities.map((activity) => {
                                 const isTransferred = activity.type === 'transfer' && activity.message.includes('Transferred to');
                                 return (
-                                    <div key={activity.id + activity.ticketId} className="rounded-lg border dark:border-white/10 border-border/10 p-3 bg-background shadow-sm text-sm">
+                                    <div key={activity.id + activity.ticketId} className="rounded-lg border border-border/5 dark:border-white/5 p-3 bg-background/50 shadow-sm text-sm">
                                         <div className="flex justify-between items-start mb-1 text-xs text-muted-foreground">
                                             <div className="flex items-center gap-2">
                                                 <span className="font-semibold text-foreground">{activity.author}</span>
@@ -458,14 +459,17 @@ export default function TicketingPage() {
             </div>
 
             {/* Main Workspace */}
-            <div className="flex-1 rounded-xl border bg-card shadow-sm overflow-hidden">
+            <div className="flex-1 rounded-xl border border-border/10 dark:border-white/5 bg-card shadow-sm overflow-hidden">
                 <TicketDetailPanel
-                    ticket={selectedTicketId ? tickets.find(t => t.id === selectedTicketId) : undefined}
+                    ticket={selectedTicket ? tickets.find(t => t.id === selectedTicket.id) : undefined}
                     onTransfer={(id, team) => handleTransfer(id, team, "Manual transfer")}
                     onAssignToMe={handleAssignToMe}
                     onUnassign={handleUnassign}
                     onAddActivity={handleAddActivity}
                     onCloseTicket={handleCloseTicket}
+                    onUpdateTicket={(id, updates) => {
+                        setTickets(prev => prev.map(t => t.id === id ? { ...t, ...updates } : t));
+                    }}
                 />
             </div>
         </div>
