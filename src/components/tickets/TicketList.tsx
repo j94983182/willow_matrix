@@ -57,19 +57,12 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, h
 
     return (
         <div className="h-full flex flex-col bg-card/10">
-            <div className="p-4 space-y-4 border-b border-white/5 bg-card/30 backdrop-blur-sm">
-                <div className="flex items-center justify-between">
-                    <div className="flex flex-col gap-0.5">
-                        <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                            {title} ({tickets.length})
-                        </h3>
-                    </div>
-                    {headerActions && <div className="flex items-center gap-2">{headerActions}</div>}
-                </div>
+            <div className="p-4 pb-3 border-b border-white/5 bg-card/30 backdrop-blur-sm relative">
+                {headerActions && <div className="absolute right-4 top-4 z-10">{headerActions}</div>}
                 <div className="relative group">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                     <Input
-                        placeholder="Quick search..."
+                        placeholder={`Tickets (${tickets.length})`}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-9 h-9 bg-background/50 border-white/5 focus-visible:ring-1 focus-visible:ring-primary/20"

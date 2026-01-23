@@ -44,6 +44,7 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { useSettings } from "@/contexts/settings-context";
 
 interface TicketDetailPanelProps {
     ticket: Ticket | undefined;
@@ -61,6 +62,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
     const [transferModalInitialMode, setTransferModalInitialMode] = useState<'team' | 'user' | null>(null);
     const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
     const [closeStatus, setCloseStatus] = useState<'Completed' | 'Closed'>('Completed');
+    const { ticketToTextMode } = useSettings();
 
     const [replyMode, setReplyMode] = useState<'internal' | 'client' | 'activity'>('client');
     const [message, setMessage] = useState("");
@@ -534,31 +536,54 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
             </div>
 
             {/* Scrollable Content Area */}
-            <ScrollArea className="flex-1 m-4 mb-0 rounded-xl bg-background/40 border border-black/5 dark:border-white/5">
-                <div className="px-4 py-8 space-y-4">
+            <ScrollArea className="flex-1 m-4 mb-0 rounded-xl bg-background/40 border border-black/5 dark:border-white/5 overflow-x-hidden">
+                <motion.div
+                    className={cn(
+                        "px-4 py-8 space-y-4",
+                        ticketToTextMode ? "cursor-grab active:cursor-grabbing touch-pan-y" : ""
+                    )}
+                    drag={ticketToTextMode ? "x" : false}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={{ left: 0.35, right: 0 }}
+                >
                     {/* Description Section */}
-                    <section className="space-y-4">
-                        <div className="flex items-center gap-3">
-                            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
-                                <span className="text-xs font-bold text-primary dark:text-white">
-                                    {getInitials(ticket.creator)}
-                                </span>
+                    {ticketToTextMode ? (
+                        /* iMessage Style Description */
+                        /* iMessage Style Description */
+                        <div className="flex w-full flex-col items-start mb-4 relative group">
+                            <span className="text-xs text-muted-foreground mb-1 ml-2">{ticket.creator}</span>
+                            <div className="max-w-[75%] bg-zinc-200 dark:bg-zinc-800 px-4 py-2 rounded-2xl rounded-tl-none text-sm text-foreground relative">
+                                {ticket.description || "No detailed description provided."}
                             </div>
-                            <div className="flex items-baseline gap-2">
-                                <span className="text-sm font-bold text-foreground">
-                                    {ticket.creator}
-                                </span>
-                                <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-tighter whitespace-nowrap">
-                                    {format(new Date(ticket.createdAt), "MMM d, h:mm a")}
-                                </span>
-                            </div>
+                            <span className="absolute -right-16 top-1/2 mt-3 -translate-y-1/2 text-[10px] font-bold text-muted-foreground whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 md:opacity-100">
+                                {format(new Date(ticket.createdAt), "h:mm a")}
+                            </span>
                         </div>
-                        <div className="flex flex-col gap-2">
-                            <div className="relative max-w-[90%] bg-transparent p-4 rounded-2xl rounded-tl-none text-sm leading-relaxed text-foreground/90 whitespace-pre-wrap">
-                                {ticket.description || "No detailed description provided for this ticket."}
+                    ) : (
+                        /* Standard Description */
+                        <section className="flex flex-col gap-0">
+                            <div className="flex items-center gap-3">
+                                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
+                                    <span className="text-xs font-bold text-primary dark:text-white">
+                                        {getInitials(ticket.creator)}
+                                    </span>
+                                </div>
+                                <div className="flex items-baseline gap-2">
+                                    <span className="text-sm font-bold text-foreground">
+                                        {ticket.creator}
+                                    </span>
+                                    <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-tighter whitespace-nowrap">
+                                        {format(new Date(ticket.createdAt), "MMM d, h:mm a")}
+                                    </span>
+                                </div>
                             </div>
-                        </div>
-                    </section>
+                            <div className="flex flex-col gap-0">
+                                <div className="relative max-w-[90%] bg-transparent pl-7 pr-4 pb-2 pt-0 mt-1 rounded-2xl rounded-tl-none text-sm leading-relaxed text-foreground/90 whitespace-pre-wrap">
+                                    {ticket.description || "No detailed description provided for this ticket."}
+                                </div>
+                            </div>
+                        </section>
+                    )}
 
                     {/* Activity Feed Section */}
                     <section className="space-y-5 pb-8">
@@ -572,61 +597,93 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                                         transition={{ delay: idx * 0.05 }}
                                         className="relative group"
                                     >
-                                        <div className="flex flex-col gap-0">
-                                            <div className="flex items-center gap-2">
-                                                <div className={cn(
-                                                    "h-5 w-5 rounded-full flex items-center justify-center border text-[9px] font-bold",
-                                                    bg.author === 'You'
-                                                        ? "bg-primary/20 border-primary/30 text-primary dark:text-white"
-                                                        : "bg-muted border-border text-muted-foreground"
+                                        {ticketToTextMode ? (
+                                            /* iMessage Style Message */
+                                            <div className={cn(
+                                                "flex w-full mb-2 flex-col relative group",
+                                                bg.author === 'You' ? "items-end" : "items-start"
+                                            )}>
+                                                <span className={cn(
+                                                    "text-xs text-muted-foreground mb-1",
+                                                    bg.author === 'You' ? "text-right" : "text-left"
                                                 )}>
-                                                    {getInitials(bg.author === 'You' ? 'Me' : bg.author)}
-                                                </div>
-                                                <span className="font-bold text-sm text-foreground">
                                                     {bg.author === 'You' ? 'Me' : bg.author}
                                                 </span>
-                                                <span className="text-[10px] text-muted-foreground font-medium">
-                                                    {formatDistanceToNow(new Date(bg.timestamp), { addSuffix: true })}
-                                                </span>
-                                                {bg.type === 'note' && (
-                                                    <Badge variant="outline" className="text-[9px] h-4 py-0 bg-yellow-500/5 text-yellow-600 border-yellow-500/20">NOTE</Badge>
-                                                )}
-                                                {bg.type === 'transfer' && (
-                                                    <Badge variant="outline" className="text-[9px] h-4 py-0 bg-blue-500/5 text-blue-600 border-blue-500/20">TRANSFER</Badge>
-                                                )}
-                                            </div>
-                                            <div className={cn(
-                                                "text-sm leading-relaxed px-4 pb-2 pt-0 rounded-2xl rounded-tl-none whitespace-pre-wrap bg-transparent border-none w-fit max-w-[90%]",
-                                                bg.type === 'transfer' ? "text-muted-foreground italic font-medium bg-transparent border-none p-0 max-w-full" : "text-foreground/90",
-                                                bg.type === 'note' ? "italic opacity-90 border border-yellow-500/20 bg-yellow-500/5 px-4 py-3" : ""
-                                            )}>
-                                                {replyMode === 'activity' ? (
-                                                    bg.type === 'reply' ? `Replied to client: "${bg.message}"` :
-                                                        bg.type === 'note' ? `Added internal note: "${bg.message}"` :
-                                                            bg.message
-                                                ) : bg.message}
-                                            </div>
-                                            {bg.attachments && bg.attachments.length > 0 && (
-                                                <div className="flex flex-wrap gap-2 mt-2">
-                                                    {bg.attachments.map((fileName, fIdx) => (
-                                                        <div
-                                                            key={fIdx}
-                                                            onClick={() => setPreviewFile(fileName)}
-                                                            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/30 border border-white/5 rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors cursor-pointer group/file"
-                                                        >
-                                                            <Paperclip className="h-3.5 w-3.5 group-hover/file:text-primary transition-colors" />
-                                                            <span>{fileName}</span>
-                                                        </div>
-                                                    ))}
+                                                {/* Text Bubble */}
+                                                <div className="relative">
+                                                    <div className={cn(
+                                                        "max-w-[90%] w-auto inline-block px-4 py-2 rounded-2xl text-sm whitespace-pre-wrap break-words shadow-sm",
+                                                        bg.author === 'You'
+                                                            ? "bg-blue-500 text-white rounded-tr-none"
+                                                            : "bg-zinc-200 dark:bg-zinc-800 text-foreground rounded-tl-none",
+                                                        bg.type === 'note' && "bg-yellow-500/10 text-yellow-600 border border-yellow-500/20 italic",
+                                                        bg.type === 'transfer' && "bg-transparent shadow-none text-center text-xs text-muted-foreground w-full italic"
+                                                    )}>
+                                                        {bg.message}
+                                                    </div>
+                                                    <span className="absolute -right-16 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 md:opacity-100">
+                                                        {format(new Date(bg.timestamp), "h:mm a")}
+                                                    </span>
                                                 </div>
-                                            )}
-                                        </div>
+                                            </div>
+                                        ) : (
+                                            /* Standard Style Message */
+                                            <div className="flex flex-col gap-0">
+                                                <div className="flex items-center gap-2">
+                                                    <div className={cn(
+                                                        "h-8 w-8 rounded-full flex items-center justify-center border text-xs font-bold",
+                                                        bg.author === 'You'
+                                                            ? "bg-primary/20 border-primary/30 text-primary dark:text-white"
+                                                            : "bg-muted border-border text-muted-foreground"
+                                                    )}>
+                                                        {getInitials(bg.author === 'You' ? 'Me' : bg.author)}
+                                                    </div>
+                                                    <span className="font-bold text-sm text-foreground">
+                                                        {bg.author === 'You' ? 'Me' : bg.author}
+                                                    </span>
+                                                    <span className="text-[10px] text-muted-foreground font-medium">
+                                                        {formatDistanceToNow(new Date(bg.timestamp), { addSuffix: true })}
+                                                    </span>
+                                                    {bg.type === 'note' && (
+                                                        <Badge variant="outline" className="text-[9px] h-4 py-0 bg-yellow-500/5 text-yellow-600 border-yellow-500/20">NOTE</Badge>
+                                                    )}
+                                                    {bg.type === 'transfer' && (
+                                                        <Badge variant="outline" className="text-[9px] h-4 py-0 bg-blue-500/5 text-blue-600 border-blue-500/20">TRANSFER</Badge>
+                                                    )}
+                                                </div>
+                                                <div className={cn(
+                                                    "text-sm leading-relaxed pl-7 pr-4 pb-2 pt-0 mt-1 rounded-2xl rounded-tl-none whitespace-pre-wrap bg-transparent border-none w-fit max-w-[90%]",
+                                                    bg.type === 'transfer' ? "text-muted-foreground italic font-medium bg-transparent border-none p-0 max-w-full" : "text-foreground/90",
+                                                    bg.type === 'note' ? "italic opacity-90 border border-yellow-500/20 bg-yellow-500/5 px-4 py-3" : ""
+                                                )}>
+                                                    {replyMode === 'activity' ? (
+                                                        bg.type === 'reply' ? `Replied to client: "${bg.message}"` :
+                                                            bg.type === 'note' ? `Added internal note: "${bg.message}"` :
+                                                                bg.message
+                                                    ) : bg.message}
+                                                </div>
+                                                {bg.attachments && bg.attachments.length > 0 && (
+                                                    <div className="flex flex-wrap gap-2 mt-2">
+                                                        {bg.attachments.map((fileName, fIdx) => (
+                                                            <div
+                                                                key={fIdx}
+                                                                onClick={() => setPreviewFile(fileName)}
+                                                                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/30 border border-white/5 rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors cursor-pointer group/file"
+                                                            >
+                                                                <Paperclip className="h-3.5 w-3.5 group-hover/file:text-primary transition-colors" />
+                                                                <span>{fileName}</span>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
                                     </motion.div>
                                 ))
                             )}
                         </div>
                     </section>
-                </div>
+                </motion.div>
             </ScrollArea>
 
             {/* Interaction Footer */}
@@ -656,6 +713,12 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                             title="Summarize thread"
                         >
                             Summarize
+                        </button>
+                        <button
+                            className="text-xs font-semibold text-muted-foreground hover:text-foreground/80 transition-colors flex items-center gap-1.5"
+                            title="Consult Maven"
+                        >
+                            Maven
                         </button>
                     </div>
 
