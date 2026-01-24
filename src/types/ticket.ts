@@ -16,15 +16,16 @@ export interface Ticket {
     creator: string;
     owner?: string; // Defaults to "Pending" if undefined? Or explicitly set.
     accountNumber?: string;
-    status: "Open" | "Closed" | "Completed" | "Awaiting Input" | "Action Required";
+    status: "Closed" | "Completed" | "Awaiting Input" | "Action Required";
     assignedTeam: Team;
     attachments?: string[]; // URLs or file names
 
     createdAt: string; // ISO string for easier serialization/mocking
     description?: string;
-    priority?: "Low" | "Medium" | "High";
+
     timerExpired?: boolean;
     timerEndsAt?: string; // ISO timestamp for when the timer expires
+    wasRead?: boolean;
     transferHistory: {
         from: Team;
         to: Team;

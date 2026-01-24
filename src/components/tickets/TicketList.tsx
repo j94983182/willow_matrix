@@ -35,18 +35,11 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, h
         return 0; // Maintain existing order for others
     });
 
-    const getPriorityStyles = (priority: string) => {
-        switch (priority) {
-            case 'Low': return 'text-green-600 dark:text-green-400';
-            case 'Medium': return 'text-yellow-600 dark:text-yellow-400';
-            case 'High': return 'text-red-600 dark:text-red-400';
-            default: return 'text-muted-foreground';
-        }
-    };
+
 
     const getStatusStyles = (status: string) => {
         switch (status) {
-            case 'Open': return 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20';
+
             case 'Awaiting Input': return 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20';
             case 'Action Required': return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20';
             case 'Completed': return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
@@ -57,17 +50,17 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, h
 
     return (
         <div className="h-full flex flex-col bg-card/10">
-            <div className="p-4 pb-3 border-b border-white/5 bg-card/30 backdrop-blur-sm relative">
-                {headerActions && <div className="absolute right-4 top-4 z-10">{headerActions}</div>}
-                <div className="relative group">
+            <div className="p-4 pb-3 border-b border-white/5 bg-card/30 backdrop-blur-sm flex items-center justify-between gap-4">
+                <div className="relative group flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                     <Input
-                        placeholder={`Tickets (${tickets.length})`}
+                        placeholder={`Search...`}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-9 h-9 bg-background/50 border-white/5 focus-visible:ring-1 focus-visible:ring-primary/20"
                     />
                 </div>
+                {headerActions && <div className="shrink-0">{headerActions}</div>}
             </div>
 
             <div className="flex-1 overflow-y-auto custom-scrollbar">
@@ -114,7 +107,7 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, h
                                                     />
                                                 )}
                                             </div>
-                                            <h4 className="font-semibold text-sm leading-tight transition-colors truncate text-foreground group-hover:text-primary/80">
+                                            <h4 className="font-semibold text-sm leading-tight transition-colors truncate text-foreground group-hover:text-primary/80 dark:group-hover:text-white">
                                                 {ticket.title}
                                             </h4>
                                         </div>
@@ -141,7 +134,7 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, h
                                             {ticket.transferHistory.length > 0 && (
                                                 <div className="flex items-center" title={`Transferred from ${ticket.transferHistory[ticket.transferHistory.length - 1].from}`}>
                                                     <Badge variant="secondary" className="text-[9px] h-5 px-1.5 bg-amber-500/10 text-amber-600 border-amber-500/20">
-                                                        TRF
+                                                        Transfer
                                                     </Badge>
                                                 </div>
                                             )}
@@ -151,12 +144,7 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, h
                                             )}
                                         </div>
 
-                                        <div className={cn(
-                                            "text-[10px] font-bold uppercase tracking-wider",
-                                            getPriorityStyles(ticket.priority || "")
-                                        )}>
-                                            {ticket.priority}
-                                        </div>
+
                                     </div>
                                 </motion.div>
                             ))

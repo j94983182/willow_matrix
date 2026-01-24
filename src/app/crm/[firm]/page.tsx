@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { firmDetails } from "@/data/firms";
 import { supabase } from "@/lib/supabase";
 import { generateClients, getConsistentIndex } from "@/lib/dummy-generator";
@@ -23,8 +23,8 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import CrmFooterSection from "@/components/crm/CrmFooterSection";
-import { ChevronDown, Loader2, Download } from "lucide-react";
+import CustodianCodesGrid from "@/components/crm/CustodianCodesGrid";
+import { ChevronDown, Loader2, Download, FileText } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -97,6 +97,15 @@ export default function FirmProfile() {
   const [addForm, setAddForm] = useState({ name: "", email: "", phone: "", role: "Financial Advisor", pin: "", crd: "" });
 
   const data = useMemo(() => staticData || dbFirmData, [staticData, dbFirmData]);
+
+  const firmDocsInputRef = useRef<HTMLInputElement>(null);
+  const miscDocsInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files?.[0]) {
+      toast.success(`Successfully accessed: ${e.target.files[0].name}`);
+    }
+  };
 
   const teamMembers = useMemo(() => {
     if (!data) return [];
@@ -222,71 +231,99 @@ export default function FirmProfile() {
     <div className="p-6 md:p-10 space-y-6 text-foreground animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row justify-between items-start gap-4 mb-10">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight">{decoded}</h1>
+          <div className="flex flex-wrap items-baseline gap-4">
+            <h1 className="text-4xl font-bold tracking-tight">{decoded}</h1>
+            <div className="flex gap-2 items-center">
+              <input type="file" ref={firmDocsInputRef} className="hidden" onChange={handleFileChange} />
+              <input type="file" ref={miscDocsInputRef} className="hidden" onChange={handleFileChange} />
+
+              <Button
+                variant="secondary"
+                onClick={() => firmDocsInputRef.current?.click()}
+                className="rounded-xl h-10 border-none bg-zinc-800/40 hover:bg-zinc-800/60 dark:bg-zinc-800/60 dark:hover:bg-zinc-800/80 transition-all group px-4"
+              >
+                <Download className="h-4 w-4 text-white group-hover:text-emerald-500 transition-colors mr-2" />
+                <span className="text-xs font-bold uppercase tracking-wider text-white">{data?.firmInfo?.ip || "FIRM"} DOCUMENTS</span>
+              </Button>
+
+              <Button
+                variant="secondary"
+                onClick={() => miscDocsInputRef.current?.click()}
+                className="rounded-xl h-10 border-none bg-zinc-800/40 hover:bg-zinc-800/60 dark:bg-zinc-800/60 dark:hover:bg-zinc-800/80 transition-all group px-4"
+              >
+                <Download className="h-4 w-4 text-white group-hover:text-blue-500 transition-colors mr-2" />
+                <span className="text-xs font-bold uppercase tracking-wider text-white">MISC DOCUMENTS</span>
+              </Button>
+            </div>
+          </div>
           <div className="flex flex-wrap gap-2 mt-3">
-            {data.tags?.map((tag: string) => (
+            {data?.tags?.map((tag: string) => (
               <span key={tag} className={cn("px-3 py-1 rounded-full text-xs font-semibold border backdrop-blur-sm", tagColors[tag] || "bg-muted text-muted-foreground border-border")}>{tag}</span>
             ))}
           </div>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline" className="rounded-xl" onClick={handleExport}><Download className="h-4 w-4 mr-2" />Export</Button>
-          <Button className="rounded-xl bg-blue-600 hover:bg-blue-500 text-white" onClick={() => {
+          <Button variant="outline" className="rounded-xl px-3 dark:bg-secondary dark:hover:bg-secondary/80 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors" onClick={handleExport}><Download className="h-4 w-4 text-white" /></Button>
+          <Button className="rounded-xl bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 transition-all font-semibold" onClick={() => {
             setAddForm({ name: "", email: "", phone: "", role: "Financial Advisor", pin: getDeterministicPin(Date.now().toString()), crd: getDeterministicCrd(Date.now().toString()) });
             setAddModalOpen(true);
-          }}>+ Add Contact</Button>
+          }}>Add Contact</Button>
         </div>
       </div>
 
-      <Card className="p-6 border-border/50 bg-card/50 backdrop-blur-sm shadow-xl rounded-2xl overflow-hidden border">
-        <div className="grid grid-cols-2 md:grid-cols-7 text-xs font-bold text-muted-foreground uppercase tracking-widest pb-3 border-b border-border/50 mb-4">
-          <div>CRD</div><div>Phone</div><div className="hidden md:block col-span-2">Address</div><div className="hidden md:block">Email</div><div className="hidden md:block"></div><div className="text-right">Action</div>
+      <Card className="p-6 bg-card border border-border/10 shadow-sm rounded-2xl overflow-hidden">
+        <div className="grid grid-cols-2 md:grid-cols-7 text-xs font-bold text-muted-foreground uppercase tracking-widest py-3 mb-6 bg-muted/30 -mx-6 -mt-6 px-6 items-center">
+          <div className="text-center">CRD</div><div className="text-center">Phone</div><div className="hidden md:block col-span-2 text-center">Address</div><div className="hidden md:block text-center">Email</div><div className="hidden md:block"></div><div className="text-center">Action</div>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-7 items-center text-sm gap-y-4">
-          <div className="font-medium">{data.firmInfo?.crd || "-"}</div>
-          <div className="font-medium">{data.firmInfo?.phone || "-"}</div>
-          <div className="hidden md:block col-span-2 truncate text-muted-foreground">{data.firmInfo?.address || "-"}</div>
-          <div className="hidden md:block truncate text-muted-foreground">{data.firmInfo?.email || "-"}</div>
+          <div className="font-medium text-center">{data.firmInfo?.crd || "-"}</div>
+          <div className="font-medium text-center">{data.firmInfo?.phone || "-"}</div>
+          <div className="hidden md:block col-span-2 truncate font-medium text-center">{data.firmInfo?.address || "-"}</div>
+          <div className="hidden md:block truncate font-medium text-center">{data.firmInfo?.email || "-"}</div>
           <div className="hidden md:block"></div>
-          <div className="text-right">
-            <Button variant="ghost" size="sm" className="h-8 rounded-lg text-blue-500 hover:bg-blue-500/10 font-semibold" onClick={() => {
+          <div className="text-center">
+            <Button variant="ghost" size="sm" className="h-8 rounded-lg text-foreground hover:text-emerald-500 hover:bg-emerald-500/10 font-semibold transition-colors" onClick={() => {
               setEditFirmForm({ name: decoded, phone: data.firmInfo?.phone || "", email: data.firmInfo?.email || "", crd: data.firmInfo?.crd || "", address: data.firmInfo?.address || "" });
               setEditFirmModalOpen(true);
-            }}>Manage Firm</Button>
+            }}>Edit</Button>
           </div>
         </div>
       </Card>
 
-      <Card className="border-border/50 bg-card/30 backdrop-blur-sm shadow-2xl rounded-2xl overflow-hidden border">
+      <Card className="bg-card border border-border/10 shadow-sm rounded-2xl overflow-hidden">
         <Table>
           <TableHeader className="bg-muted/30">
-            <TableRow className="hover:bg-transparent border-border/50">
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground py-4 pl-6">Full Name</TableHead>
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground">Title</TableHead>
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground">Internal Pin</TableHead>
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground">Professional CRD</TableHead>
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground">Business Email</TableHead>
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-right pr-6">Management</TableHead>
+            <TableRow className="hover:bg-transparent border-border/10">
+              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground py-4 pl-6 text-left">Full Name</TableHead>
+              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">Title</TableHead>
+              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">PIN</TableHead>
+              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">CRD</TableHead>
+              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">Email</TableHead>
+              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">Phone</TableHead>
+              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">Calls</TableHead>
+              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">Tickets</TableHead>
+              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {teamMembers.map((m: any) => (
-              <TableRow key={m.id || m.email || m.name} className="hover:bg-blue-500/5 transition-colors border-border/50 border-b last:border-0 h-16">
-                <TableCell className="font-semibold pl-6">{m.name}</TableCell>
-                <TableCell>
-                  <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-tighter", m.isAdvisor ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20" : "bg-blue-500/10 text-blue-500 border border-blue-500/20")}>
+              <TableRow key={m.id || m.email || m.name} className="hover:bg-muted/50 transition-colors border-border/10 border-b last:border-0 h-16">
+                <TableCell className="font-semibold pl-6 text-left">{m.name}</TableCell>
+                <TableCell className="text-center">
+                  <span className={cn("text-xs font-bold uppercase tracking-wider", m.isAdvisor ? "text-emerald-500" : "text-blue-500")}>
                     {m.role}
                   </span>
                 </TableCell>
-                <TableCell className="font-mono text-muted-foreground text-xs">
-                  <span className="blur-[3px] hover:blur-none transition-all cursor-help" title="Hover to reveal PIN">
-                    {m.pin}
-                  </span>
+                <TableCell className="text-center font-semibold">
+                  {m.pin}
                 </TableCell>
-                <TableCell className="font-mono text-muted-foreground text-xs">{m.crd}</TableCell>
-                <TableCell className="text-muted-foreground transition-all hover:text-foreground">{m.email}</TableCell>
-                <TableCell className="text-right pr-6">
-                  <Button variant="ghost" size="sm" className="h-8 rounded-lg hover:text-primary hover:bg-primary/5 transition-all" onClick={() => {
+                <TableCell className="text-center font-semibold">{m.crd}</TableCell>
+                <TableCell className="text-center font-semibold">{m.email}</TableCell>
+                <TableCell className="text-center font-semibold">{m.phone || "-"}</TableCell>
+                <TableCell className="text-center font-semibold">{m.calls}</TableCell>
+                <TableCell className="text-center font-semibold">{m.tickets}</TableCell>
+                <TableCell className="text-center">
+                  <Button variant="ghost" size="sm" className="h-8 rounded-lg text-foreground hover:bg-emerald-500/10 hover:text-emerald-500 transition-all" onClick={() => {
                     setEditingStaff(m);
                     setEditForm({ name: m.name, email: m.email, phone: m.phone || "", role: m.role, pin: m.pin, crd: m.crd });
                     setEditModalOpen(true);
@@ -298,11 +335,15 @@ export default function FirmProfile() {
         </Table>
       </Card>
 
-      <CrmFooterSection firm={data} custodians={data.custodians || []} />
+      <CustodianCodesGrid
+        firmId={(data as any).id}
+        initialCustodians={data.custodians || data.tags || []}
+        staff={teamMembers.map(m => m.name)}
+      />
 
       {/* MODALS */}
       <Dialog open={addModalOpen} onOpenChange={setAddModalOpen}>
-        <DialogContent className="rounded-3xl border-border/50 bg-background/95 backdrop-blur-xl shadow-2xl border">
+        <DialogContent className="rounded-3xl border-border/10 bg-background/40 backdrop-blur-xl shadow-2xl border">
           <DialogHeader><DialogTitle className="text-2xl font-bold">New Staff Configuration</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
@@ -332,7 +373,7 @@ export default function FirmProfile() {
       </Dialog>
 
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
-        <DialogContent className="rounded-3xl border-border/50 bg-background/95 backdrop-blur-xl shadow-2xl border">
+        <DialogContent className="rounded-3xl border-border/10 bg-background/40 backdrop-blur-xl shadow-2xl border">
           <DialogHeader><DialogTitle className="text-2xl font-bold">Update Profile Access</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
@@ -352,7 +393,7 @@ export default function FirmProfile() {
       </Dialog>
 
       <Dialog open={editFirmModalOpen} onOpenChange={setEditFirmModalOpen}>
-        <DialogContent className="rounded-3xl border-border/50 bg-background/95 backdrop-blur-xl shadow-2xl border">
+        <DialogContent className="rounded-3xl border-border/10 bg-background/40 backdrop-blur-xl shadow-2xl border">
           <DialogHeader><DialogTitle className="text-2xl font-bold">Organizational Systems</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">

@@ -20,8 +20,9 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export default function TicketingPage() {
     const { tickets, setTickets } = useTicket();
@@ -30,6 +31,7 @@ export default function TicketingPage() {
     const [selectedTeam, setSelectedTeam] = useState<Team>("Advisor Services");
     const [activitySearch, setActivitySearch] = useState("");
     const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'completed' | 'closed'>('all');
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
     // Auto-select top unassigned item when team changes
     useEffect(() => {
@@ -59,13 +61,23 @@ export default function TicketingPage() {
         }
     }, [activeTab, tickets, selectedTeam, selectedTicketId]);
 
+    // Mark as read when selected
+    useEffect(() => {
+        if (selectedTicketId) {
+            const ticket = tickets.find(t => t.id === selectedTicketId);
+            if (ticket && ticket.status === 'Awaiting Input' && !ticket.wasRead) {
+                setTickets(prev => prev.map(t => t.id === selectedTicketId ? { ...t, wasRead: true } : t));
+            }
+        }
+    }, [selectedTicketId, tickets]);
+
 
     // Filter tickets based on Selected Team
-    const myQueue = tickets.filter(t => t.assignedTeam === selectedTeam && t.owner === "You" && ["Open", "Awaiting Input", "Action Required"].includes(t.status));
+    const myQueue = tickets.filter(t => t.assignedTeam === selectedTeam && t.owner === "You" && ["Awaiting Input", "Action Required"].includes(t.status));
 
     const unassignedItems = tickets.filter(t => t.assignedTeam === selectedTeam && (t.owner === "N/A" || !t.owner));
 
-    const openTickets = tickets.filter(t => t.assignedTeam === selectedTeam && (t.status === "Open" || t.status === "Awaiting Input" || t.status === "Action Required"));
+    const openTickets = tickets.filter(t => t.assignedTeam === selectedTeam && (t.status === "Awaiting Input" || t.status === "Action Required"));
     const completedTickets = tickets.filter(t => t.assignedTeam === selectedTeam && t.status === "Completed");
     const closedTickets = tickets.filter(t => t.assignedTeam === selectedTeam && t.status === "Closed");
 
@@ -74,12 +86,12 @@ export default function TicketingPage() {
         if (t.assignedTeam !== selectedTeam) return false;
 
         // Base inclusion
-        const isIncluded = ["Open", "Awaiting Input", "Action Required", "Completed", "Closed"].includes(t.status);
+        const isIncluded = ["Awaiting Input", "Action Required", "Completed", "Closed"].includes(t.status);
         if (!isIncluded) return false;
 
         // Apply local status filter
         if (statusFilter === 'all') return true;
-        if (statusFilter === 'open') return ["Open", "Awaiting Input", "Action Required"].includes(t.status);
+        if (statusFilter === 'open') return ["Awaiting Input", "Action Required"].includes(t.status);
         if (statusFilter === 'completed') return t.status === "Completed";
         if (statusFilter === 'closed') return t.status === "Closed";
 
@@ -137,7 +149,7 @@ export default function TicketingPage() {
                 id: newId,
                 assignedTeam: toTeam,
                 owner: "N/A", // Reset owner
-                status: "Open", // Reset status
+                status: "Action Required", // Reset status
                 transferHistory: [
                     ...oldTicket.transferHistory,
                     { from: oldTicket.assignedTeam, to: toTeam, timestamp: new Date().toISOString(), reason }
@@ -176,19 +188,18 @@ export default function TicketingPage() {
         });
     };
 
-    const handleCreateTicket = (data: { title: string; clientName: string; accountNumber: string; priority: "Low" | "Medium" | "High"; description: string }) => {
+    const handleCreateTicket = (data: { title: string; clientName: string; accountNumber: string; description: string }) => {
         const newTicket: Ticket = {
             id: generateTicketId("Advisor Services"), // Default to Advisor Services prefix ASH
             title: data.title,
             clientName: data.clientName,
             accountNumber: data.accountNumber,
-            status: "Open", // Start as Open
+            status: "Action Required", // Start as Action Required
             assignedTeam: "Unassigned",
             creator: "You",
             owner: "N/A",
             createdAt: new Date().toISOString(),
             description: data.description,
-            priority: data.priority,
             transferHistory: [],
             activityLog: [{
                 id: Math.random().toString(36).substr(2, 9),
@@ -210,7 +221,7 @@ export default function TicketingPage() {
                 return {
                     ...t,
                     assignedTeam: selectedTeam, // Assign to the current team context
-                    status: "Open",
+                    status: "Action Required",
                     owner: "You",
                     transferHistory: [
                         ...t.transferHistory,
@@ -233,7 +244,7 @@ export default function TicketingPage() {
                 return {
                     ...t,
                     assignedTeam: selectedTeam, // Keep in same team, just remove owner
-                    status: "Open",
+                    status: "Action Required",
                     owner: "N/A",
                     transferHistory: [
                         ...t.transferHistory,
@@ -311,155 +322,229 @@ export default function TicketingPage() {
     return (
         <div className="flex h-[calc(100vh-6rem)] w-full gap-4 p-4">
             {/* Sidebar / List View */}
-            <div className="w-1/3 min-w-[300px] flex flex-col rounded-xl border border-border/10 dark:border-white/5 bg-card shadow-sm overflow-hidden">
-                <div className="p-2 border-b border-border/10 dark:border-white/5">
-                    <Select
-                        value={selectedTeam}
-                        onValueChange={(v) => setSelectedTeam(v as Team)}
+            <div className={cn(
+                "flex flex-col rounded-xl border border-border/10 dark:border-white/[0.01] bg-card shadow-sm overflow-hidden transition-all duration-300",
+                isSidebarCollapsed ? "w-24 min-w-[6rem]" : "w-[28%] min-w-[300px]"
+            )}>
+                <div className={cn("p-2 flex items-center gap-1", isSidebarCollapsed && "justify-center p-2")}>
+                    {!isSidebarCollapsed && (
+                        <Select
+                            value={selectedTeam}
+                            onValueChange={(v) => setSelectedTeam(v as Team)}
+                        >
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select Team" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Advisor Services">Advisor Services</SelectItem>
+                                <SelectItem value="Compliance">Compliance</SelectItem>
+                                <SelectItem value="Operations">Operations</SelectItem>
+                                <SelectItem value="Principal Review Desk">Principal Review Desk</SelectItem>
+                                <SelectItem value="Direct Business">Direct Business</SelectItem>
+                                <SelectItem value="Alternative Investments">Alternative Investments</SelectItem>
+                                <SelectItem value="Asset Movement">Asset Movement</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    )}
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 shrink-0"
+                        onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+                        title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
                     >
-                        <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select Team" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="Advisor Services">Advisor Services</SelectItem>
-                            <SelectItem value="Compliance">Compliance</SelectItem>
-                            <SelectItem value="Operations">Operations</SelectItem>
-                            <SelectItem value="Principal Review Desk">Principal Review Desk</SelectItem>
-                            <SelectItem value="Direct Business">Direct Business</SelectItem>
-                            <SelectItem value="Alternative Investments">Alternative Investments</SelectItem>
-                            <SelectItem value="Asset Movement">Asset Movement</SelectItem>
-                        </SelectContent>
-                    </Select>
+                        {isSidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+                    </Button>
                 </div>
-                <Tabs
-                    value={activeTab}
-                    onValueChange={setActiveTab}
-                    className="w-full flex-1 flex flex-col"
-                >
-                    <div className="p-2">
-                        <TabsList className="w-full grid grid-cols-4">
-                            <TabsTrigger value="my-queue">My Queue</TabsTrigger>
-                            <TabsTrigger value="watchlist">Unassigned</TabsTrigger>
-                            <TabsTrigger value="all_status">All</TabsTrigger>
-                            <TabsTrigger value="activity">Activity</TabsTrigger>
-                        </TabsList>
-                    </div>
 
-                    <TabsContent value="my-queue" className="flex-1 overflow-hidden m-0">
-                        <TicketList
-                            tickets={myQueue}
-                            selectedTicketId={selectedTicketId}
-                            onSelectTicket={(t) => setSelectedTicketId(t.id)}
-                            title="My Items"
-                        />
-                    </TabsContent>
-
-                    <TabsContent value="watchlist" className="flex-1 overflow-hidden m-0">
-                        <TicketList
-                            tickets={unassignedItems}
-                            selectedTicketId={selectedTicketId}
-                            onSelectTicket={(t) => setSelectedTicketId(t.id)}
-                            title="Unassigned"
-                        />
-                    </TabsContent>
-
-                    <TabsContent value="all_status" className="flex-1 overflow-hidden m-0">
-                        <TicketList
-                            tickets={allStatusTickets}
-                            selectedTicketId={selectedTicketId}
-                            onSelectTicket={(t) => setSelectedTicketId(t.id)}
-                            title="All Tickets"
-                            headerActions={
-                                <div className="flex gap-1">
-                                    <button
-                                        onClick={() => setStatusFilter('all')}
-                                        className={cn("px-2 py-1 text-xs rounded-md transition-colors", statusFilter === 'all' ? "bg-primary/10 text-primary font-medium dark:bg-primary/20 dark:text-white" : "text-muted-foreground hover:bg-muted dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800")}
-                                    >
-                                        All
-                                    </button>
-                                    <button
-                                        onClick={() => setStatusFilter('open')}
-                                        className={cn("px-2 py-1 text-xs rounded-md transition-colors", statusFilter === 'open' ? "bg-primary/10 text-primary font-medium dark:bg-primary/20 dark:text-white" : "text-muted-foreground hover:bg-muted dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800")}
-                                    >
-                                        Open
-                                    </button>
-                                    <button
-                                        onClick={() => setStatusFilter('completed')}
-                                        className={cn("px-2 py-1 text-xs rounded-md transition-colors", statusFilter === 'completed' ? "bg-primary/10 text-primary font-medium dark:bg-primary/20 dark:text-white" : "text-muted-foreground hover:bg-muted dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800")}
-                                    >
-                                        Completed
-                                    </button>
-                                    <button
-                                        onClick={() => setStatusFilter('closed')}
-                                        className={cn("px-2 py-1 text-xs rounded-md transition-colors", statusFilter === 'closed' ? "bg-primary/10 text-primary font-medium dark:bg-primary/20 dark:text-white" : "text-muted-foreground hover:bg-muted dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800")}
-                                    >
-                                        Closed
-                                    </button>
-                                </div>
-                            }
-                        />
-                    </TabsContent>
-                    <TabsContent value="activity" className="flex-1 overflow-y-auto p-0 m-0">
-                        <div className="p-4 space-y-4">
-                            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Activity ({allActivities.length})</h3>
-                            <div className="relative">
-                                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                                <Input
-                                    placeholder="Search activity..."
-                                    value={activitySearch}
-                                    onChange={(e) => setActivitySearch(e.target.value)}
-                                    className="pl-8"
-                                />
-                            </div>
+                {!isSidebarCollapsed && (
+                    <Tabs
+                        value={activeTab}
+                        onValueChange={setActiveTab}
+                        className="w-full flex-1 flex flex-col"
+                    >
+                        <div className="px-4 py-3 border-b border-border/5 dark:border-white/[0.01]">
+                            <TabsList className="w-full h-auto bg-transparent p-0 flex justify-between gap-2">
+                                <TabsTrigger
+                                    value="my-queue"
+                                    className="h-auto p-0 bg-transparent text-xs font-semibold text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:font-bold data-[state=active]:shadow-none transition-all hover:text-foreground/80"
+                                >
+                                    My Queue
+                                </TabsTrigger>
+                                <TabsTrigger
+                                    value="watchlist"
+                                    className="h-auto p-0 bg-transparent text-xs font-semibold text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:font-bold data-[state=active]:shadow-none transition-all hover:text-foreground/80"
+                                >
+                                    Unassigned
+                                </TabsTrigger>
+                                <TabsTrigger
+                                    value="all_status"
+                                    className="h-auto p-0 bg-transparent text-xs font-semibold text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:font-bold data-[state=active]:shadow-none transition-all hover:text-foreground/80"
+                                >
+                                    All
+                                </TabsTrigger>
+                                <TabsTrigger
+                                    value="activity"
+                                    className="h-auto p-0 bg-transparent text-xs font-semibold text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:font-bold data-[state=active]:shadow-none transition-all hover:text-foreground/80"
+                                >
+                                    Activity
+                                </TabsTrigger>
+                            </TabsList>
                         </div>
-                        <div className="p-2 space-y-3">
-                            {allActivities.map((activity) => {
-                                const isTransferred = activity.type === 'transfer' && activity.message.includes('Transferred to');
-                                return (
-                                    <div key={activity.id + activity.ticketId} className="rounded-lg border border-border/5 dark:border-white/5 p-3 bg-background/50 shadow-sm text-sm">
-                                        <div className="flex justify-between items-start mb-1 text-xs text-muted-foreground">
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-semibold text-foreground">{activity.author}</span>
-                                                {/* Show Ticket ID for context */}
-                                                <span className={cn("font-mono text-[10px]", isTransferred ? "line-through text-muted-foreground" : "")}>
-                                                    {/* We don't have ticket ID in activity object directly created in previous steps, 
+
+                        <TabsContent value="my-queue" className="flex-1 overflow-hidden m-0">
+                            <TicketList
+                                tickets={myQueue}
+                                selectedTicketId={selectedTicketId}
+                                onSelectTicket={(t) => setSelectedTicketId(t.id)}
+                                title="My Items"
+                            />
+                        </TabsContent>
+
+                        <TabsContent value="watchlist" className="flex-1 overflow-hidden m-0">
+                            <TicketList
+                                tickets={unassignedItems}
+                                selectedTicketId={selectedTicketId}
+                                onSelectTicket={(t) => setSelectedTicketId(t.id)}
+                                title="Unassigned"
+                            />
+                        </TabsContent>
+
+                        <TabsContent value="all_status" className="flex-1 overflow-hidden m-0">
+                            <TicketList
+                                tickets={allStatusTickets}
+                                selectedTicketId={selectedTicketId}
+                                onSelectTicket={(t) => setSelectedTicketId(t.id)}
+                                title="All Tickets"
+                                headerActions={
+                                    <div className="flex gap-1">
+                                        <button
+                                            onClick={() => setStatusFilter('all')}
+                                            className={cn("px-2 py-1 text-xs rounded-md transition-colors", statusFilter === 'all' ? "bg-primary/10 text-primary font-medium dark:bg-primary/20 dark:text-white" : "text-muted-foreground hover:bg-muted dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800")}
+                                        >
+                                            All
+                                        </button>
+                                        <button
+                                            onClick={() => setStatusFilter('open')}
+                                            className={cn("px-2 py-1 text-xs rounded-md transition-colors", statusFilter === 'open' ? "bg-primary/10 text-primary font-medium dark:bg-primary/20 dark:text-white" : "text-muted-foreground hover:bg-muted dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800")}
+                                        >
+                                            Open
+                                        </button>
+                                        <button
+                                            onClick={() => setStatusFilter('completed')}
+                                            className={cn("px-2 py-1 text-xs rounded-md transition-colors", statusFilter === 'completed' ? "bg-primary/10 text-primary font-medium dark:bg-primary/20 dark:text-white" : "text-muted-foreground hover:bg-muted dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800")}
+                                        >
+                                            Completed
+                                        </button>
+                                        <button
+                                            onClick={() => setStatusFilter('closed')}
+                                            className={cn("px-2 py-1 text-xs rounded-md transition-colors", statusFilter === 'closed' ? "bg-primary/10 text-primary font-medium dark:bg-primary/20 dark:text-white" : "text-muted-foreground hover:bg-muted dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800")}
+                                        >
+                                            Closed
+                                        </button>
+                                    </div>
+                                }
+                            />
+                        </TabsContent>
+                        <TabsContent value="activity" className="flex-1 overflow-y-auto p-0 m-0">
+                            <div className="p-4 space-y-4">
+                                <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Activity ({allActivities.length})</h3>
+                                <div className="relative">
+                                    <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                    <Input
+                                        placeholder="Search activity..."
+                                        value={activitySearch}
+                                        onChange={(e) => setActivitySearch(e.target.value)}
+                                        className="pl-8"
+                                    />
+                                </div>
+                            </div>
+                            <div className="p-2 space-y-3">
+                                {allActivities.map((activity) => {
+                                    const isTransferred = activity.type === 'transfer' && activity.message.includes('Transferred to');
+                                    return (
+                                        <div key={activity.id + activity.ticketId} className="rounded-lg border border-border/5 dark:border-white/5 p-3 bg-background/50 shadow-sm text-sm">
+                                            <div className="flex justify-between items-start mb-1 text-xs text-muted-foreground">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-semibold text-foreground">{activity.author}</span>
+                                                    {/* Show Ticket ID for context */}
+                                                    <span className={cn("font-mono text-[10px]", isTransferred ? "line-through text-muted-foreground" : "")}>
+                                                        {/* We don't have ticket ID in activity object directly created in previous steps, 
                                                    but `allActivities` map adds `ticketId`.
                                                    Wait, `allActivities` adds `ticketId` and `ticketTitle`. 
                                                    But does it map the ID from the ticket or the activity?
                                                    It maps from the ticket: `ticketId: t.id`.
                                                    The user wants the TICKET NUMBER struck through.
                                                 */}
-                                                    {activity.ticketId}
-                                                </span>
+                                                        {activity.ticketId}
+                                                    </span>
+                                                </div>
+                                                <span>{new Date(activity.timestamp).toLocaleString()}</span>
                                             </div>
-                                            <span>{new Date(activity.timestamp).toLocaleString()}</span>
+                                            <div
+                                                className="font-medium text-foreground dark:text-white cursor-pointer hover:underline mb-1 truncate"
+                                                onClick={() => {
+                                                    setSelectedTicketId(activity.ticketId);
+                                                }}
+                                            >
+                                                {activity.ticketTitle}
+                                            </div>
+                                            <p className={`${activity.type === 'transfer' ? 'text-blue-400 italic' : ''}`}>
+                                                {activity.message}
+                                            </p>
                                         </div>
-                                        <div
-                                            className="font-medium text-foreground dark:text-white cursor-pointer hover:underline mb-1 truncate"
-                                            onClick={() => {
-                                                setSelectedTicketId(activity.ticketId);
-                                            }}
-                                        >
-                                            {activity.ticketTitle}
-                                        </div>
-                                        <p className={`${activity.type === 'transfer' ? 'text-blue-400 italic' : ''}`}>
-                                            {activity.message}
-                                        </p>
+                                    );
+                                })}
+                                {allActivities.length === 0 && (
+                                    <div className="p-4 text-center text-muted-foreground text-sm">
+                                        No activity recorded.
                                     </div>
-                                );
-                            })}
-                            {allActivities.length === 0 && (
-                                <div className="p-4 text-center text-muted-foreground text-sm">
-                                    No activity recorded.
-                                </div>
-                            )}
-                        </div>
-                    </TabsContent>
-                </Tabs>
+                                )}
+                            </div>
+                        </TabsContent>
+                    </Tabs>
+                )}
+
+                {isSidebarCollapsed && (
+                    <div className="flex-1 flex flex-col items-center gap-3 py-4 overflow-y-auto w-full no-scrollbar">
+                        {(activeTab === 'my-queue' ? myQueue :
+                            activeTab === 'watchlist' ? unassignedItems :
+                                activeTab === 'all_status' ? allStatusTickets :
+                                    []).map((ticket) => (
+                                        <button
+                                            key={ticket.id}
+                                            onClick={() => setSelectedTicketId(ticket.id)}
+                                            title={`${ticket.title} • ${ticket.clientName || 'No Client'} \n(${ticket.status})`}
+                                            className={cn(
+                                                "w-[4.5rem] h-8 rounded-md flex items-center justify-center text-[10px] font-mono font-bold transition-all border shrink-0 relative",
+                                                selectedTicketId === ticket.id
+                                                    ? "bg-primary text-primary-foreground border-primary shadow-md z-10"
+                                                    : "bg-secondary/50 text-muted-foreground border-transparent hover:border-primary/50 hover:bg-secondary"
+                                            )}
+                                        >
+                                            {ticket.id}
+
+                                            {/* Status Indicator Dot */}
+                                            {["Action Required", "Awaiting Input"].includes(ticket.status) && (
+                                                <span className={cn(
+                                                    "absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border-2 border-card",
+                                                    ticket.status === 'Action Required' ? "bg-rose-500" : "bg-purple-500"
+                                                )} />
+                                            )}
+                                        </button>
+                                    ))}
+
+                        {(activeTab === 'activity') && (
+                            <div className="text-[10px] text-muted-foreground text-center px-1">
+                                Activity Feed
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
 
             {/* Main Workspace */}
-            <div className="flex-1 rounded-xl border border-border/10 dark:border-white/5 bg-card shadow-sm overflow-hidden">
+            <div className="flex-1 rounded-xl border border-border/10 dark:border-white/[0.01] bg-card shadow-sm overflow-hidden">
                 <TicketDetailPanel
                     ticket={selectedTicket ? tickets.find(t => t.id === selectedTicket.id) : undefined}
                     onTransfer={(id, team) => handleTransfer(id, team, "Manual transfer")}
@@ -470,6 +555,7 @@ export default function TicketingPage() {
                     onUpdateTicket={(id, updates) => {
                         setTickets(prev => prev.map(t => t.id === id ? { ...t, ...updates } : t));
                     }}
+                    showExtendButton={activeTab === 'my-queue'}
                 />
             </div>
         </div>

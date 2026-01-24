@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { navigationData } from "@/lib/navigation-data";
 import { useNavigation, type NavItem } from "@/contexts/navigation-context";
+import { useTicket } from "@/contexts/ticket-context";
 import { cn } from "@/lib/utils";
 
 export type SectionKey = "reports" | "crm" | "analytics" | "resources" | "mail" | "agents";
@@ -101,6 +102,11 @@ export default function Sidebar({
   const isAgents = useMemo(() => pathname?.startsWith("/agents"), [pathname]);
   const isSettings = useMemo(() => pathname === "/settings", [pathname]);
 
+  const { tickets } = useTicket();
+  const hasNotifications = tickets.some(t =>
+    (t.owner === "You" && (t.timerExpired || (t.status === "Awaiting Input" && !t.wasRead)))
+  );
+
 
   const [openReports, setOpenReports] = useState(isReports);
   const [openCRM, setOpenCRM] = useState(isCRM);
@@ -150,10 +156,12 @@ export default function Sidebar({
     setOpen,
     items,
     href,
-    iconClassName
+    iconClassName,
+    showNotification
   }: {
     keyName: SectionKey | "tickets" | "teams";
     title: string; icon: any; open: boolean; setOpen: (v: boolean) => void; items: NavItem[]; href?: string; iconClassName?: string;
+    showNotification?: boolean;
   }) => {
     if (!items) return null; // Guard against null/undefined items
 
@@ -178,7 +186,12 @@ export default function Sidebar({
          hover:bg-accent hover:text-accent-foreground ${collapsed ? 'px-0 justify-center' : 'px-3 justify-between'}`}
         >
           <span className="flex items-center gap-3">
-            <Icon className={cn("h-5 w-5 shrink-0", iconClassName)} />
+            <div className="relative">
+              <Icon className={cn("h-5 w-5 shrink-0", iconClassName)} />
+              {showNotification && (
+                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-red-500 animate-pulse ring-2 ring-background" />
+              )}
+            </div>
             {!collapsed && title}
           </span>
 
@@ -258,7 +271,9 @@ export default function Sidebar({
           open={openTickets}
           setOpen={setOpenTickets}
           items={ticketsItems}
+
           iconClassName="text-[hsl(var(--icon-color-1))]"
+          showNotification={hasNotifications}
         />
 
 

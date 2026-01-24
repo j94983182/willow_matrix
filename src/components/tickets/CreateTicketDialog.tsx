@@ -37,7 +37,7 @@ import { Plus } from 'lucide-react';
 const formSchema = z.object({
   title: z.string().min(1, 'Title is required'),
   description: z.string().optional(),
-  priority: z.enum(['Low', 'Medium', 'High']),
+
   status: z.enum(['Open', 'Awaiting Input', 'Action Required', 'Completed', 'Closed']),
   clientName: z.string().optional(),
   accountNumber: z.string().optional(),
@@ -51,7 +51,7 @@ export function CreateTicketDialog() {
     defaultValues: {
       title: '',
       description: '',
-      priority: 'Medium',
+
       status: 'Open',
       clientName: '',
       accountNumber: '',
@@ -102,28 +102,7 @@ export function CreateTicketDialog() {
             />
 
             <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="priority"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Priority</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select priority" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Low">Low</SelectItem>
-                        <SelectItem value="Medium">Medium</SelectItem>
-                        <SelectItem value="High">High</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+
               <FormField
                 control={form.control}
                 name="status"

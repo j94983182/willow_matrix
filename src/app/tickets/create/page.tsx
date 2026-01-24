@@ -20,7 +20,7 @@ export default function CreateTicketPage() {
     const [clientName, setClientName] = useState("");
 
     const [team, setTeam] = useState<Team>("Unassigned");
-    const [priority, setPriority] = useState<"Low" | "Medium" | "High">("Medium");
+
     const [description, setDescription] = useState("");
     const [isSuccess, setIsSuccess] = useState(false);
 
@@ -36,13 +36,13 @@ export default function CreateTicketPage() {
                 clientName: clientName || "N/A",
                 accountNumber,
 
-                status: "Open",
+                status: "Action Required",
                 assignedTeam: team,
                 creator: "You",
                 owner: "N/A",
                 createdAt: new Date().toISOString(),
                 description,
-                priority,
+
                 transferHistory: [],
                 activityLog: [{
                     id: Math.random().toString(36).substr(2, 9),
@@ -65,7 +65,7 @@ export default function CreateTicketPage() {
         setClientName("");
 
         setTeam("Unassigned");
-        setPriority("Medium");
+
         setDescription("");
         setIsSuccess(false);
     };
@@ -104,28 +104,15 @@ export default function CreateTicketPage() {
 
             <Card>
                 <CardContent className="p-6 space-y-6">
-                    <div className="space-y-2">
+                    <div className="space-y-2 text-center">
                         <h1 className="text-3xl font-bold tracking-tight">Create Ticket</h1>
                     </div>
 
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4">
                         <div className="grid gap-2">
                             <Label>Assigned Team</Label>
                             <TeamSelector value={team} onChange={setTeam} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label>Priority</Label>
-                            <Select value={priority} onValueChange={(v: "Low" | "Medium" | "High") => setPriority(v)}>
-                                <SelectTrigger>
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Low">Low</SelectItem>
-                                    <SelectItem value="Medium">Medium</SelectItem>
-                                    <SelectItem value="High">High</SelectItem>
-                                </SelectContent>
-                            </Select>
                         </div>
                     </div>
 

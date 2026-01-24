@@ -9,13 +9,13 @@ const prisma = globalForPrisma.prisma || new PrismaClient();
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 
 export type TicketStatus = 'Open' | 'Awaiting Input' | 'Action Required' | 'Completed' | 'Closed';
-export type TicketPriority = 'Low' | 'Medium' | 'High';
+
 
 export interface CreateTicketData {
   title: string;
   description?: string;
   status?: TicketStatus;
-  priority?: TicketPriority;
+
   clientName?: string;
   accountNumber?: string;
   household?: string;
@@ -45,7 +45,7 @@ export async function createTicket(data: CreateTicketData) {
       data: {
         ...data,
         status: data.status || 'Open',
-        priority: data.priority || 'Medium',
+
         assignedTeam: data.assignedTeam || 'Unassigned',
       },
     });

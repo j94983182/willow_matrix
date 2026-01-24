@@ -18,7 +18,7 @@ interface Ticket {
   id: string;
   title: string;
   status: string;
-  priority: string;
+
   clientName: string | null;
   createdAt: string;
 }
@@ -36,18 +36,11 @@ export function TicketTable({ tickets }: { tickets: Ticket[] }) {
     }
   };
 
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'High': return 'bg-red-500/10 text-red-500 hover:bg-red-500/20';
-      case 'Medium': return 'bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20';
-      case 'Low': return 'bg-green-500/10 text-green-500 hover:bg-green-500/20';
-      default: return 'bg-gray-500/10 text-gray-500';
-    }
-  };
+
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'Open': return 'bg-blue-500/10 text-blue-500';
+
       case 'Completed': return 'bg-green-500/10 text-green-500';
       case 'Action Required': return 'bg-orange-500/10 text-orange-500';
       default: return 'bg-gray-500/10 text-gray-500';
@@ -62,7 +55,7 @@ export function TicketTable({ tickets }: { tickets: Ticket[] }) {
             <TableHead>Title</TableHead>
             <TableHead>Client</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead>Priority</TableHead>
+
             <TableHead>Created</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
@@ -70,7 +63,7 @@ export function TicketTable({ tickets }: { tickets: Ticket[] }) {
         <TableBody>
           {tickets.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
+              <TableCell colSpan={5} className="text-center py-10 text-muted-foreground">
                 No tickets found.
               </TableCell>
             </TableRow>
@@ -84,11 +77,7 @@ export function TicketTable({ tickets }: { tickets: Ticket[] }) {
                     {ticket.status}
                   </Badge>
                 </TableCell>
-                <TableCell>
-                  <Badge variant="outline" className={`border-0 ${getPriorityColor(ticket.priority)}`}>
-                    {ticket.priority}
-                  </Badge>
-                </TableCell>
+
                 <TableCell>{new Date(ticket.createdAt).toLocaleDateString()}</TableCell>
                 <TableCell className="text-right">
                   <Button variant="ghost" size="icon" onClick={() => handleDelete(ticket.id)}>

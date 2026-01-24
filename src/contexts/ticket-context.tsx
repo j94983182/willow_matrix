@@ -14,9 +14,9 @@ export const MOCK_TICKETS: Ticket[] = [
 
         creator: "Sarah Advisor",
         owner: "You",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Operations",
-        priority: "High",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
         description: "Client requested same-day wire of $500k. Signature verified, needs final release.",
         transferHistory: [],
@@ -35,7 +35,7 @@ export const MOCK_TICKETS: Ticket[] = [
         owner: "You",
         status: "Awaiting Input",
         assignedTeam: "Operations",
-        priority: "Medium",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
         description: "Waiting for death certificate upload from advisor.",
         transferHistory: [],
@@ -51,9 +51,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "Singer Individual",
         creator: "System",
         owner: "N/A",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Operations",
-        priority: "Low",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
         description: "System flagged an error during auto-processing of beneficiary form.",
         transferHistory: [],
@@ -67,9 +67,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "Paper St. Soap Co",
         creator: "ATM System",
         owner: "N/A",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Operations",
-        priority: "Medium",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
         description: "Large check deposit requires manual clearing.",
         transferHistory: [],
@@ -85,9 +85,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "N/A",
         creator: "Bob Manager",
         owner: "You",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Advisor Services",
-        priority: "High",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
         description: "New associate cannot access trading platform. Error code 403.",
         transferHistory: [],
@@ -106,7 +106,7 @@ export const MOCK_TICKETS: Ticket[] = [
         owner: "You",
         status: "Awaiting Input",
         assignedTeam: "Advisor Services",
-        priority: "Medium",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
         description: "Q4 billing looks incorrect for household group B.",
         transferHistory: [],
@@ -120,9 +120,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "Davidson Financial",
         creator: "Ops Manager",
         owner: "N/A",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Advisor Services",
-        priority: "Medium",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
         description: "Setup credentials and entitlements for new joiner.",
         transferHistory: [],
@@ -136,9 +136,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "Zenith Capital",
         creator: "Tom User",
         owner: "N/A",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Advisor Services",
-        priority: "Low",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString(),
         description: "Need help customizing the monthly performance report template.",
         transferHistory: [],
@@ -152,9 +152,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "Global Advisors",
         creator: "System Monitor",
         owner: "You",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Advisor Services",
-        priority: "High",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 96).toISOString(),
         description: "Reports of slow loading times on trade blotter.",
         transferHistory: [],
@@ -170,9 +170,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "Crypto King Corp",
         creator: "AML System",
         owner: "N/A",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Compliance",
-        priority: "High",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
         description: "$1.2M moved in and out within 24 hours. Pattern matching flagged.",
         transferHistory: [],
@@ -186,9 +186,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "Elder Trust",
         creator: "Sarah Advisor",
         owner: "N/A",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Compliance",
-        priority: "High",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
         description: "Concern about cognitive decline and new power of attorney request.",
         transferHistory: [],
@@ -204,7 +204,7 @@ export const MOCK_TICKETS: Ticket[] = [
         owner: "You",
         status: "Action Required",
         assignedTeam: "Compliance",
-        priority: "Low",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
         description: "Review new Q1 slide deck for regulatory compliance.",
         transferHistory: [],
@@ -220,9 +220,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "Risk Taker Inc",
         creator: "Tom Trader",
         owner: "N/A",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Principal Review Desk",
-        priority: "High",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
         description: "Application for uncovered calls. Suitability check required.",
         transferHistory: [],
@@ -236,9 +236,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "Daisy Family",
         creator: "Mike Advisor",
         owner: "N/A",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Principal Review Desk",
-        priority: "Medium",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
         description: "Bought 1000 shares instead of 100. Requesting bust/adjust.",
         transferHistory: [],
@@ -254,9 +254,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "Client X Household",
         creator: "System",
         owner: "N/A",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Asset Movement",
-        priority: "Medium",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
         description: "Full account transfer from Fidelity. Assets pending delivery.",
         transferHistory: [],
@@ -270,9 +270,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "Rich Family",
         creator: "Sarah Advisor",
         owner: "You",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Asset Movement",
-        priority: "Medium",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
         description: "Internal journal to spouse's account.",
         transferHistory: [],
@@ -290,9 +290,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "Rob Retirement",
         creator: "Paperwork Scan",
         owner: "N/A",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Direct Business",
-        priority: "Low",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString(),
         description: "Physical app received for Jackson National annuity.",
         transferHistory: [],
@@ -308,9 +308,9 @@ export const MOCK_TICKETS: Ticket[] = [
         household: "HNW Trust",
         creator: "Advisor",
         owner: "N/A",
-        status: "Open",
+        status: "Action Required",
         assignedTeam: "Alternative Investments",
-        priority: "High",
+
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
         description: "Subscription document for Blackstone BREIT. Needs accreditation check.",
         transferHistory: [],
@@ -337,7 +337,7 @@ export function TicketProvider({ children }: { children: React.ReactNode }) {
             let changed = false;
             // @ts-ignore - Handle legacy 'Pending' status if present in state
             if (t.status === 'Pending') {
-                updated.status = 'Open';
+                updated.status = 'Action Required';
                 changed = true;
             }
             if (t.owner === 'Pending') {

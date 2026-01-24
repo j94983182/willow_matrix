@@ -10,7 +10,7 @@ import { PlusCircle } from "lucide-react";
 interface CreateTicketModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onCreate: (ticketData: { title: string; clientName: string; accountNumber: string; household: string; priority: "Low" | "Medium" | "High"; description: string; attachments?: File[] }) => void;
+    onCreate: (ticketData: { title: string; clientName: string; accountNumber: string; household: string; description: string; attachments?: File[] }) => void;
 }
 
 export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketModalProps) {
@@ -18,19 +18,19 @@ export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketMod
     const [clientName, setClientName] = useState("");
     const [accountNumber, setAccountNumber] = useState("");
     const [household, setHousehold] = useState("");
-    const [priority, setPriority] = useState<"Low" | "Medium" | "High">("Medium");
+
     const [description, setDescription] = useState("");
 
     const handleCreate = () => {
         if (title.trim() && clientName.trim()) {
-            onCreate({ title, clientName, accountNumber, household, priority, description });
+            onCreate({ title, clientName, accountNumber, household, description });
             onClose();
             // Reset
             setTitle("");
             setClientName("");
             setAccountNumber("");
             setHousehold("");
-            setPriority("Medium");
+
             setDescription("");
         }
     };
@@ -86,19 +86,7 @@ export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketMod
                             />
                         </div>
                     </div>
-                    <div className="grid gap-2">
-                        <Label htmlFor="priority" className="text-foreground dark:text-foreground">Priority</Label>
-                        <Select value={priority} onValueChange={(v: "Low" | "Medium" | "High") => setPriority(v)}>
-                            <SelectTrigger className="text-foreground">
-                                <SelectValue placeholder="Select priority" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="Low">Low</SelectItem>
-                                <SelectItem value="Medium">Medium</SelectItem>
-                                <SelectItem value="High">High</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
+
                     <div className="grid gap-2">
                         <Label htmlFor="description" className="text-foreground dark:text-foreground">Description</Label>
                         <Textarea
