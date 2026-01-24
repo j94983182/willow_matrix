@@ -92,7 +92,7 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
     const [editingCustodian, setEditingCustodian] = useState<string | null>(null);
     const [filterBy, setFilterBy] = useState<string | null>(null);
     const [sortBy, setSortBy] = useState<{ field: 'code' | 'access' | null; direction: 'asc' | 'desc' }>({ field: null, direction: 'asc' });
-    const [collapsedCustodians, setCollapsedCustodians] = useState<Set<string>>(new Set());
+    const [collapsedCustodians, setCollapsedCustodians] = useState<Set<string>>(new Set(initialCustodians));
 
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [filteredStaff, setFilteredStaff] = useState<string[]>([]);

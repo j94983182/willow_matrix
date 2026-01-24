@@ -313,7 +313,7 @@ export default function FirmProfile() {
       <Card className="p-6 bg-card border border-border/10 shadow-sm rounded-2xl overflow-hidden">
         <div className="flex items-center justify-between py-4 mb-6 bg-muted/30 -mx-6 -mt-6 px-6">
           <div className="grid grid-cols-2 md:grid-cols-6 text-sm font-bold text-muted-foreground uppercase tracking-widest items-center flex-1">
-            <div className="text-center">CRD</div><div className="text-center">Phone</div><div className="hidden md:block col-span-2 text-center">Address</div><div className="hidden md:block text-center">Email</div><div className="hidden md:block"></div>
+            <div className="text-left">CRD</div><div className="text-left">Phone</div><div className="hidden md:block col-span-2 text-left">Address</div><div className="hidden md:block text-left">Email</div><div className="hidden md:block"></div>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -340,10 +340,10 @@ export default function FirmProfile() {
           </DropdownMenu>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-6 items-center text-base gap-y-4">
-          <div className="font-medium text-center">{data.firmInfo?.crd || "-"}</div>
-          <div className="font-medium text-center">{data.firmInfo?.phone || "-"}</div>
-          <div className="hidden md:block col-span-2 truncate font-medium text-center">{data.firmInfo?.address || "-"}</div>
-          <div className="hidden md:block truncate font-medium text-center">{data.firmInfo?.email || "-"}</div>
+          <div className="font-medium text-left">{data.firmInfo?.crd || "-"}</div>
+          <div className="font-medium text-left">{data.firmInfo?.phone || "-"}</div>
+          <div className="hidden md:block col-span-2 truncate font-medium text-left">{data.firmInfo?.address || "-"}</div>
+          <div className="hidden md:block truncate font-medium text-left">{data.firmInfo?.email || "-"}</div>
           <div className="hidden md:block">
             <div className="flex justify-end">
               <DropdownMenu>
@@ -365,14 +365,14 @@ export default function FirmProfile() {
         <Table>
           <TableHeader className="bg-muted/30">
             <TableRow className="hover:bg-transparent border-border/10">
-              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground py-5 text-center">Full Name</TableHead>
-              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">Title</TableHead>
-              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">PIN</TableHead>
-              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">CRD</TableHead>
-              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">Email</TableHead>
-              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">Phone</TableHead>
-              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">Calls</TableHead>
-              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">Tickets</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground py-5 text-left pl-6">Full Name</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Title</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">PIN</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">CRD</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Email</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Phone</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Calls</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Tickets</TableHead>
               <TableHead className="text-right pr-6">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -400,23 +400,23 @@ export default function FirmProfile() {
           <TableBody>
             {(isEditMode ? editedMembers : teamMembers).map((m: any, index: number) => (
               <TableRow key={m.id || m.email || m.name} className="hover:bg-muted/50 transition-colors border-border/10 border-b last:border-0 h-20 text-base">
-                <TableCell className="font-bold text-center">
+                <TableCell className="font-bold text-left pl-6">
                   {isEditMode ? (
                     <input
                       type="text"
                       value={m.name}
                       onChange={(e) => handleFieldChange(index, 'name', e.target.value)}
-                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-center focus:border-emerald-500 focus:outline-none"
+                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
                     />
                   ) : m.name}
                 </TableCell>
-                <TableCell className="text-center">
+                <TableCell className="text-left">
                   {isEditMode ? (
                     <input
                       type="text"
                       value={m.role}
                       onChange={(e) => handleFieldChange(index, 'role', e.target.value)}
-                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-center focus:border-emerald-500 focus:outline-none"
+                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
                     />
                   ) : (
                     <span className={cn("text-xs font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-white/5", m.isAdvisor ? "text-emerald-500" : "text-blue-500")}>
@@ -424,48 +424,48 @@ export default function FirmProfile() {
                     </span>
                   )}
                 </TableCell>
-                <TableCell className="text-center font-bold font-mono">
+                <TableCell className="text-left font-bold font-mono">
                   {isEditMode ? (
                     <input
                       type="text"
                       value={m.pin}
                       onChange={(e) => handleFieldChange(index, 'pin', e.target.value)}
-                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-center font-mono focus:border-emerald-500 focus:outline-none"
+                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left font-mono focus:border-emerald-500 focus:outline-none"
                     />
                   ) : m.pin}
                 </TableCell>
-                <TableCell className="text-center font-bold">
+                <TableCell className="text-left font-bold">
                   {isEditMode ? (
                     <input
                       type="text"
                       value={m.crd}
                       onChange={(e) => handleFieldChange(index, 'crd', e.target.value)}
-                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-center focus:border-emerald-500 focus:outline-none"
+                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
                     />
                   ) : m.crd}
                 </TableCell>
-                <TableCell className="text-center font-semibold text-sm opacity-80">
+                <TableCell className="text-left font-bold">
                   {isEditMode ? (
                     <input
                       type="email"
                       value={m.email}
                       onChange={(e) => handleFieldChange(index, 'email', e.target.value)}
-                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-center focus:border-emerald-500 focus:outline-none"
+                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
                     />
                   ) : m.email}
                 </TableCell>
-                <TableCell className="text-center font-bold">
+                <TableCell className="text-left font-bold">
                   {isEditMode ? (
                     <input
                       type="tel"
                       value={m.phone || ''}
                       onChange={(e) => handleFieldChange(index, 'phone', e.target.value)}
-                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-center focus:border-emerald-500 focus:outline-none"
+                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
                     />
                   ) : (m.phone || "-")}
                 </TableCell>
-                <TableCell className="text-center font-bold">{m.calls}</TableCell>
-                <TableCell className="text-center font-bold">{m.tickets}</TableCell>
+                <TableCell className="text-left font-bold">{m.calls}</TableCell>
+                <TableCell className="text-left font-bold">{m.tickets}</TableCell>
                 <TableCell className="text-center">
                   {isEditMode ? (
                     <div className="flex items-center justify-center gap-2">
@@ -504,6 +504,7 @@ export default function FirmProfile() {
       </Card>
 
       <CustodianCodesGrid
+        key={decoded}
         firmId={(data as any).id}
         initialCustodians={data.custodians || data.tags || []}
         staff={teamMembers.map(m => m.name)}

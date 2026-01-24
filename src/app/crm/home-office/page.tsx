@@ -258,34 +258,7 @@ export default function CRMHomeOfficePage() {
 
 
 
-  const handleExportFirms = () => {
-    if (!firms || firms.length === 0) {
-      toast.error("No firms to export");
-      return;
-    }
 
-    // Map firms to schema-friendly format
-    const exportData = firms.map(f => ({
-      name: f.name,
-      phone: f.phone,
-      email: f.email,
-      address: f.address || "N/A",
-      crd: f.crd || "N/A",
-      ip: f.ip || "N/A",
-      tags: Array.isArray(f.tags) ? f.tags.join(", ") : f.tags,
-      category: f.category || "Firm"
-    }));
-
-    const worksheet = XLSX.utils.json_to_sheet(exportData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Partner Firms");
-
-    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-    const dataBlob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8' });
-
-    saveAs(dataBlob, `Matrix_Partner_Firms_Export.xlsx`);
-    toast.success("Firms exported successfully");
-  };
 
   // 1. Pre-calculate clients and preserve original index
   // 1. Pre-calculate clients and preserve original index
@@ -321,6 +294,35 @@ export default function CRMHomeOfficePage() {
 
     return (matchesFirm || matchesClient) && matchesTag;
   });
+
+  const handleExportFirms = () => {
+    if (!filtered || filtered.length === 0) {
+      toast.error("No firms to export");
+      return;
+    }
+
+    // Map firms to schema-friendly format
+    const exportData = filtered.map(f => ({
+      name: f.name,
+      phone: f.phone,
+      email: f.email,
+      address: f.address || "N/A",
+      crd: f.crd || "N/A",
+      ip: f.ip || "N/A",
+      tags: Array.isArray(f.tags) ? f.tags.join(", ") : f.tags,
+      category: f.category || "Firm"
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Partner Firms");
+
+    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    const dataBlob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8' });
+
+    saveAs(dataBlob, `Matrix_Partner_Firms_Export.xlsx`);
+    toast.success("Firms exported successfully");
+  };
 
 
   return (
