@@ -124,7 +124,7 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                     firm_id: firmId,
                     custodian: custodian,
                     code_type: config.label,
-                    code_value: newCode.value,
+                    code_value: newCode.value.toUpperCase(),
                     assigned_to: newCode.assignedTo.startsWith("@") ? newCode.assignedTo.substring(1) : newCode.assignedTo || null
                 }])
                 .select()
@@ -283,8 +283,8 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                 <Input
                                                     placeholder={`${config.label} Value`}
                                                     value={newCode.value}
-                                                    onChange={(e) => setNewCode({ ...newCode, value: e.target.value })}
-                                                    className="h-9 text-sm rounded-lg bg-white/5 border-none focus-visible:ring-1 focus-visible:ring-white/20 text-white"
+                                                    onChange={(e) => setNewCode({ ...newCode, value: e.target.value.toUpperCase() })}
+                                                    className="h-9 text-sm rounded-lg bg-white/5 border-none focus-visible:ring-1 focus-visible:ring-white/20 text-white uppercase"
                                                     autoFocus
                                                 />
                                                 <div className="relative">
