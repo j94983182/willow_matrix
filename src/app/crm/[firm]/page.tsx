@@ -62,6 +62,15 @@ const tagColors: Record<string, string> = {
 // Deterministic generators based on name to prevent re-render "flicker"
 const getDeterministicPin = (name: string) => (1000 + (getConsistentIndex(name) % 8999)).toString();
 const getDeterministicCrd = (name: string) => (1000000 + (getConsistentIndex(name) % 8999999)).toString();
+const getDeterministicLoginId = (name: string) => {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length < 2) return "PPTQ" + (name.charAt(0) || "").toUpperCase() + (name.substring(1, 4) || "").toUpperCase();
+  const firstName = parts[0];
+  const lastName = parts[parts.length - 1];
+  const firstInitial = firstName.charAt(0).toUpperCase();
+  const lastThree = lastName.substring(0, 3).toUpperCase();
+  return `PPTQ${firstInitial}${lastThree}`;
+};
 
 function parseAddress(fullAddress: string) {
   if (!fullAddress) return { street: "", city: "", state: "", zip: "" };
@@ -78,10 +87,11 @@ const flattenData = (member: any, firmName: string) => ({
   "Firm Name": firmName,
   "Name": member.name,
   "Role": member.role,
+  "Login ID": member.loginId,
+  "PIN": member.pin,
+  "CRD": member.crd,
   "Email": member.email,
   "Phone": member.phone || "N/A",
-  "CRD": member.crd,
-  "PIN": member.pin,
   "Tickets": member.tickets || "0",
   "Calls": member.calls || "0"
 });
@@ -217,12 +227,14 @@ export default function FirmProfile() {
       ...a, role: "Financial Advisor", isAdvisor: true,
       tickets: a.tickets || "5", calls: a.calls || "3",
       crd: a.crd || getDeterministicCrd(a.name + "advisor"),
-      pin: a.pin || getDeterministicPin(a.name + "advisor")
+      pin: a.pin || getDeterministicPin(a.name + "advisor"),
+      loginId: a.loginId || getDeterministicLoginId(a.name)
     }));
     const associates = (data.associates || []).map((a: any) => ({
       ...a, role: a.role || "Client Associate", isAdvisor: false,
       tickets: a.tickets || "12", calls: a.calls || "8",
-      crd: "-", pin: a.pin || getDeterministicPin(a.name + "associate")
+      crd: "-", pin: a.pin || getDeterministicPin(a.name + "associate"),
+      loginId: a.loginId || getDeterministicLoginId(a.name)
     }));
     return [...advisors, ...associates];
   }, [data]);
@@ -434,6 +446,7 @@ export default function FirmProfile() {
             <TableRow className="hover:bg-transparent border-border/10">
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground py-5 text-left pl-6 w-[250px]">Full Name</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left w-[200px]">Title</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Login ID</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">PIN</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">CRD</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Email</TableHead>
@@ -480,6 +493,16 @@ export default function FirmProfile() {
                         </span>
                       </div>
                     )}
+                  </TableCell>
+                  <TableCell className="text-left font-bold font-mono text-white/60">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={displayMember.loginId || ''}
+                        onChange={(e) => handleFieldChange(index, 'loginId', e.target.value)}
+                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left font-mono focus:border-emerald-500 focus:outline-none"
+                      />
+                    ) : displayMember.loginId}
                   </TableCell>
                   <TableCell className="text-left font-bold font-mono text-white/60">
                     {isEditing ? (

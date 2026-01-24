@@ -13,6 +13,7 @@ import { TeamSelector } from "@/components/tickets/TeamSelector";
 import { Team, Ticket } from "@/types/ticket";
 import { useTicket } from "@/contexts/ticket-context";
 import { UserSelector } from "@/components/tickets/UserSelector";
+import { QuickRequestDialog } from "@/components/tickets/QuickRequestDialog";
 import { useEffect } from "react";
 
 
@@ -113,12 +114,11 @@ export default function CreateTicketPage() {
 
     return (
         <div className="container mx-auto py-8 max-w-2xl space-y-8">
-
-
             <Card>
                 <CardContent className="p-6 space-y-6">
-                    <div className="space-y-2 text-center">
-                        <h1 className="text-3xl font-bold tracking-tight">Create Ticket</h1>
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-2xl font-bold tracking-tight">Create Ticket</h2>
+                        <QuickRequestDialog />
                     </div>
 
 

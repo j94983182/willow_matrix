@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { TeamSelector } from '@/components/tickets/TeamSelector';
 import { UserSelector } from '@/components/tickets/UserSelector';
+import { QuickRequestDialog } from '@/components/tickets/QuickRequestDialog';
 import { Team } from '@/types/ticket';
 import {
   Dialog,
@@ -84,13 +85,14 @@ export function CreateTicketDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          New Ticket
-        </Button>
-      </DialogTrigger>
+    <div className="flex gap-2">
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button>
+            <Plus className="mr-2 h-4 w-4" />
+            New Ticket
+          </Button>
+        </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Create New Ticket</DialogTitle>
@@ -232,6 +234,8 @@ export function CreateTicketDialog() {
           </form>
         </Form>
       </DialogContent>
-    </Dialog>
+      </Dialog>
+      <QuickRequestDialog />
+    </div>
   );
 }

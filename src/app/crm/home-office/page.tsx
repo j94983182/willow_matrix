@@ -686,13 +686,23 @@ export default function CRMHomeOfficePage() {
                         <tr className="bg-muted/20 border-t border-border/40">
                           <td colSpan={5} className="py-6 px-8">
                             <div className="grid grid-cols-2 gap-8">
-                              {/* LEFT: PIN Display */}
-                              <div className="space-y-2">
-                                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                                  PIN
+                              {/* LEFT: Login ID and PIN Display Side by Side */}
+                              <div className="flex gap-8">
+                                <div className="space-y-2">
+                                  <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                                    Login ID
+                                  </div>
+                                  <div className="text-lg font-mono font-bold text-white/80 tracking-wider">
+                                    {person.loginId || "N/A"}
+                                  </div>
                                 </div>
-                                <div className="text-2xl font-mono font-bold text-white/90 tracking-wider">
-                                  {person.pin || "N/A"}
+                                <div className="space-y-2">
+                                  <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                                    PIN
+                                  </div>
+                                  <div className="text-2xl font-mono font-bold text-white/90 tracking-wider">
+                                    {person.pin || "N/A"}
+                                  </div>
                                 </div>
                               </div>
 
@@ -700,7 +710,7 @@ export default function CRMHomeOfficePage() {
                               <div className="space-y-3">
                                 <div className="flex items-center justify-between">
                                   <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                                    Skills & Expertise
+                                    Skills
                                   </div>
                                   {!editingSkillsFor[person.id] && (
                                     <button
@@ -870,12 +880,6 @@ export default function CRMHomeOfficePage() {
                         </td>
                         <td className="py-4 px-6 text-muted-foreground">
                           {client?.email || ""}
-                        </td>
-                        <td className="py-4 px-6 text-muted-foreground">
-                          <span className="font-bold">{client?.loginId ? "Login ID" : "CRD"}</span>: {client?.loginId || client?.crd || "N/A"}
-                        </td>
-                        <td className="py-4 px-6 text-right text-muted-foreground">
-                          <span className="font-bold">PIN</span>: {client?.pin || "N/A"}
                         </td>
                       </tr>
                     ))}

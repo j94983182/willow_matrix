@@ -111,36 +111,22 @@ function ClientLayoutContent({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
-      <AnimatePresence mode="wait">
-        {!user ? (
-          <motion.div
-            key="login"
-            className="absolute inset-0 z-50"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 0, filter: "blur(20px)", transition: { duration: 1.0, ease: "easeIn" } }}
-          >
-            <Login />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="app"
-            className="relative h-screen w-screen"
-            initial={{ opacity: 0, scale: 0.9, filter: "blur(10px)" }}
-            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-            transition={{ duration: 1.0, delay: 0.5 }}
-          >
-            {/* AppShell handles its own layout and sidebars */}
-            {children}
+      {!user ? (
+        <div className="absolute inset-0 z-50">
+          <Login />
+        </div>
+      ) : (
+        <div className="relative h-screen w-screen">
+          {/* AppShell handles its own layout and sidebars */}
+          {children}
 
-            {/* Right Sidebar is always absolute/fixed relative to this container */}
-            <RightSidebar
-              isOpen={isOpen}
-              onToggle={toggle}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+          {/* Right Sidebar is always absolute/fixed relative to this container */}
+          <RightSidebar
+            isOpen={isOpen}
+            onToggle={toggle}
+          />
+        </div>
+      )}
     </div>
   );
 }
