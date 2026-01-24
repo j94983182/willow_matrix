@@ -1,6 +1,7 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { firmDetails } from "@/data/firms";
 import { supabase } from "@/lib/supabase";
@@ -24,7 +25,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import CustodianCodesGrid from "@/components/crm/CustodianCodesGrid";
-import { ChevronDown, Loader2, Download, FileText, MoreVertical, Pencil, Plus, Check, Trash2 } from "lucide-react";
+import { ChevronDown, Loader2, Download, FileText, MoreVertical, Pencil, Plus, Check, Trash2, Mail, Ticket, Phone } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -87,6 +88,7 @@ const flattenData = (member: any, firmName: string) => ({
 
 export default function FirmProfile() {
   const { firm } = useParams();
+  const router = useRouter();
   const decoded = decodeURIComponent(firm as string);
   const staticData = firmDetails[decoded as keyof typeof firmDetails];
 
@@ -124,14 +126,41 @@ export default function FirmProfile() {
   };
 
   const handleSaveRow = async (index: number) => {
-    // Here you would save this specific row to Supabase
-    // For now, just remove it from the edited list
-    setEditedMembers(prev => prev.filter((_, i) => i !== index));
-    toast.success("Changes saved");
+    const memberToUpdate = editedMembers[index];
 
-    // If this was the last row, exit edit mode
-    if (editedMembers.length === 1) {
-      setIsEditMode(false);
+    // If it's dummy data (no ID), we can't save to DB yet (unless we handle insert, but assuming edit existing)
+    if (!memberToUpdate.id) {
+      toast.error("Cannot edit generated dummy data. Add a real member first.");
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from('firm_staff')
+        .update({
+          name: memberToUpdate.name,
+          role: memberToUpdate.role,
+          email: memberToUpdate.email,
+          phone: memberToUpdate.phone,
+          pin: memberToUpdate.pin,
+          crd: memberToUpdate.crd,
+          is_advisor: memberToUpdate.role === "Financial Advisor"
+        })
+        .eq('id', memberToUpdate.id);
+
+      if (error) throw error;
+
+      toast.success("Changes saved");
+      // Remove from edit mode only after successful save
+      setEditedMembers(prev => prev.filter((_, i) => i !== index));
+      fetchFirmData(false); // Refresh data source
+
+      if (editedMembers.length === 1) {
+        setIsEditMode(false);
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error("Failed to save changes");
     }
   };
 
@@ -365,8 +394,8 @@ export default function FirmProfile() {
         <Table>
           <TableHeader className="bg-muted/30">
             <TableRow className="hover:bg-transparent border-border/10">
-              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground py-5 text-left pl-6">Full Name</TableHead>
-              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Title</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground py-5 text-left pl-6 w-[250px]">Full Name</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left w-[200px]">Title</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">PIN</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">CRD</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Email</TableHead>
@@ -399,8 +428,14 @@ export default function FirmProfile() {
           </TableHeader>
           <TableBody>
             {(isEditMode ? editedMembers : teamMembers).map((m: any, index: number) => (
-              <TableRow key={m.id || m.email || m.name} className="hover:bg-muted/50 transition-colors border-border/10 border-b last:border-0 h-20 text-base">
-                <TableCell className="font-bold text-left pl-6">
+              <TableRow
+                key={m.id || m.email || m.name}
+                className={cn(
+                  "hover:bg-white/5 transition-colors border-border/10 border-b last:border-0 h-16 text-base",
+                  index % 2 === 0 ? "bg-transparent" : "bg-white/[0.02]"
+                )}
+              >
+                <TableCell className="font-bold text-left pl-6 w-[250px] truncate">
                   {isEditMode ? (
                     <input
                       type="text"
@@ -410,7 +445,7 @@ export default function FirmProfile() {
                     />
                   ) : m.name}
                 </TableCell>
-                <TableCell className="text-left">
+                <TableCell className="text-left w-[200px]">
                   {isEditMode ? (
                     <input
                       type="text"
@@ -419,12 +454,14 @@ export default function FirmProfile() {
                       className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
                     />
                   ) : (
-                    <span className={cn("text-xs font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-white/5", m.isAdvisor ? "text-emerald-500" : "text-blue-500")}>
-                      {m.role}
-                    </span>
+                    <div className="flex items-center">
+                      <span className={cn("text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md border", m.isAdvisor ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" : "bg-blue-500/10 text-blue-500 border-blue-500/20")}>
+                        {m.role}
+                      </span>
+                    </div>
                   )}
                 </TableCell>
-                <TableCell className="text-left font-bold font-mono">
+                <TableCell className="text-left font-bold font-mono text-white/60">
                   {isEditMode ? (
                     <input
                       type="text"
@@ -434,7 +471,7 @@ export default function FirmProfile() {
                     />
                   ) : m.pin}
                 </TableCell>
-                <TableCell className="text-left font-bold">
+                <TableCell className="text-left font-bold text-white/60">
                   {isEditMode ? (
                     <input
                       type="text"
@@ -444,7 +481,7 @@ export default function FirmProfile() {
                     />
                   ) : m.crd}
                 </TableCell>
-                <TableCell className="text-left font-bold">
+                <TableCell className="text-left font-bold text-white/80">
                   {isEditMode ? (
                     <input
                       type="email"
@@ -454,7 +491,7 @@ export default function FirmProfile() {
                     />
                   ) : m.email}
                 </TableCell>
-                <TableCell className="text-left font-bold">
+                <TableCell className="text-left font-bold text-white/80">
                   {isEditMode ? (
                     <input
                       type="tel"
@@ -464,8 +501,8 @@ export default function FirmProfile() {
                     />
                   ) : (m.phone || "-")}
                 </TableCell>
-                <TableCell className="text-left font-bold">{m.calls}</TableCell>
-                <TableCell className="text-left font-bold">{m.tickets}</TableCell>
+                <TableCell className="text-left font-bold text-white/60">{m.calls}</TableCell>
+                <TableCell className="text-left font-bold text-white/60">{m.tickets}</TableCell>
                 <TableCell className="text-center">
                   {isEditMode ? (
                     <div className="flex items-center justify-center gap-2">
@@ -490,8 +527,29 @@ export default function FirmProfile() {
                             <ChevronDown className="h-3.5 w-3.5" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-32 bg-zinc-900 border-white/10 text-white rounded-xl">
-                          <DropdownMenuItem disabled>No actions</DropdownMenuItem>
+                        <DropdownMenuContent align="end" className="w-40 bg-zinc-900 border-white/10 text-white rounded-xl p-1">
+                          <DropdownMenuItem
+                            className="cursor-pointer hover:bg-emerald-500/20 focus:bg-emerald-500/20 gap-2 mb-1 rounded-lg"
+                            onClick={() => {
+                              if (m?.email) window.location.href = `mailto:${m.email}`;
+                            }}
+                          >
+                            <Mail className="h-3.5 w-3.5 text-emerald-500" />
+                            <span className="text-sm font-medium">Email</span>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link
+                              href={`/tickets/create?individual=${encodeURIComponent(m?.name || '')}`}
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg py-1.5 px-2 text-sm font-medium hover:bg-blue-500/20 focus:bg-blue-500/20"
+                            >
+                              <Ticket className="h-3.5 w-3.5 text-blue-500" />
+                              <span>Ticket</span>
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem disabled className="cursor-not-allowed opacity-50 gap-2 rounded-lg">
+                            <Phone className="h-3.5 w-3.5" />
+                            <span className="text-sm font-medium">Call</span>
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
@@ -512,31 +570,45 @@ export default function FirmProfile() {
 
       {/* MODALS */}
       <Dialog open={addModalOpen} onOpenChange={setAddModalOpen}>
-        <DialogContent className="rounded-3xl border-border/10 bg-background/40 backdrop-blur-xl shadow-2xl border">
-          <DialogHeader><DialogTitle className="text-2xl font-bold">New Staff Configuration</DialogTitle></DialogHeader>
+        <DialogContent className="rounded-3xl border border-white/[0.02] bg-black/40 backdrop-blur-xl shadow-2xl sm:max-w-[500px]">
+          <DialogHeader><DialogTitle className="text-2xl font-bold text-white">New Employee</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label className="text-xs uppercase font-bold tracking-widest text-muted-foreground">Member Full Name</Label>
-              <Input placeholder="E.g. James Wilson" className="rounded-xl border-border/40" value={addForm.name} onChange={e => setAddForm({ ...addForm, name: e.target.value })} />
+              <Label className="text-xs uppercase font-bold tracking-widest text-white/70">Full Name</Label>
+              <Input placeholder="E.g. James Wilson" className="rounded-xl border-white/[0.02] bg-white/5 text-white placeholder:text-white/30 focus:border-white/[0.05] focus:ring-0" value={addForm.name} onChange={e => setAddForm({ ...addForm, name: e.target.value })} />
             </div>
             <div className="space-y-2">
-              <Label className="text-xs uppercase font-bold tracking-widest text-muted-foreground">Primary Working Email</Label>
-              <Input placeholder="james.w@firm.com" className="rounded-xl border-border/40" value={addForm.email} onChange={e => setAddForm({ ...addForm, email: e.target.value })} />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-xs uppercase font-bold tracking-widest text-muted-foreground">Organizational Designation</Label>
+              <Label className="text-xs uppercase font-bold tracking-widest text-white/70">Title</Label>
               <Select value={addForm.role} onValueChange={v => setAddForm({ ...addForm, role: v })}>
-                <SelectTrigger className="rounded-xl border-border/40"><SelectValue /></SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectTrigger className="rounded-xl border-white/[0.02] bg-white/5 text-white focus:border-white/[0.05] focus:ring-0"><SelectValue /></SelectTrigger>
+                <SelectContent className="rounded-xl bg-zinc-900 border-white/10 text-white">
                   <SelectItem value="Financial Advisor">Financial Advisor</SelectItem>
                   <SelectItem value="Client Associate">Client Associate</SelectItem>
                 </SelectContent>
               </Select>
             </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-xs uppercase font-bold tracking-widest text-white/70">PIN</Label>
+                <Input placeholder="1234" className="rounded-xl border-white/[0.02] bg-white/5 text-white placeholder:text-white/30 focus:border-white/[0.05] focus:ring-0" value={addForm.pin} onChange={e => setAddForm({ ...addForm, pin: e.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs uppercase font-bold tracking-widest text-white/70">CRD</Label>
+                <Input placeholder="1234567" className="rounded-xl border-white/[0.02] bg-white/5 text-white placeholder:text-white/30 focus:border-white/[0.05] focus:ring-0" value={addForm.crd} onChange={e => setAddForm({ ...addForm, crd: e.target.value })} />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs uppercase font-bold tracking-widest text-white/70">Email</Label>
+              <Input placeholder="james.w@firm.com" className="rounded-xl border-white/[0.02] bg-white/5 text-white placeholder:text-white/30 focus:border-white/[0.05] focus:ring-0" value={addForm.email} onChange={e => setAddForm({ ...addForm, email: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs uppercase font-bold tracking-widest text-white/70">Phone</Label>
+              <Input placeholder="555-0123" className="rounded-xl border-white/[0.02] bg-white/5 text-white placeholder:text-white/30 focus:border-white/[0.05] focus:ring-0" value={addForm.phone} onChange={e => setAddForm({ ...addForm, phone: e.target.value })} />
+            </div>
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="ghost" className="rounded-xl" onClick={() => setAddModalOpen(false)}>Discard</Button>
-            <Button className="rounded-xl bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-500/20" onClick={saveNewStaff}>Confirm Member</Button>
+            <Button variant="ghost" className="rounded-xl text-white hover:bg-white/10" onClick={() => setAddModalOpen(false)}>Discard</Button>
+            <Button className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-500/20 border border-emerald-500/50" onClick={saveNewStaff}>Submit</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

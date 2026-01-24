@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, Fragment, useEffect } from "react";
+import { useState, Fragment, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Loader2, Download } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import * as XLSX from 'xlsx';
-import { saveAs } from 'file-saver';
 import { toast } from "sonner";
 
 const initialFirms = [
@@ -86,15 +84,24 @@ const initialFirms = [
 import { generateClients } from "@/lib/dummy-generator";
 
 
+
+
 export default function CRMHomeOfficePage() {
+  const [activeTab, setActiveTab] = useState<'advisors' | 'sanctuary'>('advisors');
   const [search, setSearch] = useState("");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editIndex, setEditIndex] = useState<number | null>(null);
 
   const [firms, setFirms] = useState<any[]>([]);
+  const [sanctuaryData, setSanctuaryData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
+  const [expandedRows, setExpandedRows] = useState<Set<string | number>>(new Set());
+
+  // Force re-render log
+  useEffect(() => {
+    console.log("CRM Home Office Mounted");
+  }, []);
 
   useEffect(() => {
     fetchFirms(true);
@@ -115,26 +122,34 @@ export default function CRMHomeOfficePage() {
   const fetchFirms = async (isInitial = false) => {
     if (isInitial) setLoading(true);
     try {
-      const { data, error } = await supabase
+      const { data: firmsData, error: firmsError } = await supabase
         .from('partner_firms')
         .select('*, firm_staff(*)')
         .order('name');
 
-      if (error) throw error;
-      if (data) setFirms(data);
+      const { data: staffData, error: staffError } = await supabase
+        .from('sanctuary_staff')
+        .select('*')
+        .order('team');
+
+      if (firmsError) throw firmsError;
+      if (staffError) throw staffError;
+
+      if (firmsData) setFirms(firmsData);
+      if (staffData) setSanctuaryData(staffData);
     } catch (error) {
-      console.error('Error fetching firms:', error);
+      console.error('Error fetching CRM data:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  const toggleRow = (index: number) => {
+  const toggleRow = (id: string | number) => {
     const newExpanded = new Set(expandedRows);
-    if (newExpanded.has(index)) {
-      newExpanded.delete(index);
+    if (newExpanded.has(id)) {
+      newExpanded.delete(id);
     } else {
-      newExpanded.add(index);
+      newExpanded.add(id);
     }
     setExpandedRows(newExpanded);
   };
@@ -159,10 +174,20 @@ export default function CRMHomeOfficePage() {
     Fidelity: "bg-green-600/20 text-green-700 dark:text-green-400 border-green-500/30",
     Goldman: "bg-red-600/20 text-red-700 dark:text-red-400 border-red-500/30",
     PAS: "bg-purple-600/20 text-purple-700 dark:text-purple-400 border-purple-500/30",
+    // Sanctuary specific
+    Service: "bg-blue-600/20 text-blue-400 border-blue-500/30",
+    Operations: "bg-zinc-600/20 text-zinc-400 border-zinc-500/30",
+    Compliance: "bg-red-600/20 text-red-400 border-red-500/30",
+    Onboarding: "bg-emerald-600/20 text-emerald-400 border-emerald-500/30"
   };
   const roleColors: Record<string, string> = {
     "Financial Advisor": "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800",
     "Client Associate": "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 border border-purple-200 dark:border-purple-800",
+    // Sanctuary Roles
+    "Service": "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-200 dark:border-blue-800",
+    "Operations": "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700",
+    "Compliance": "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800",
+    "Onboarding": "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800",
   };
   const availableTags = ["Pershing", "Schwab", "Fidelity", "Goldman", "PAS"];
 
@@ -262,66 +287,118 @@ export default function CRMHomeOfficePage() {
 
   // 1. Pre-calculate clients and preserve original index
   // 1. Pre-calculate clients and preserve original index
-  const firmsWithClients = firms.map((firm, index) => {
-    let clients: any[] = [];
+  // 1. Pre-calculate clients and preserve original index
+  // 1. Pre-calculate clients and preserve original index
+  // 1. Process firms and clients with useMemo for performance and safety
+  const processedData = useMemo(() => {
+    // 1a. Enrich firms with clients
+    const enrichedFirms = firms.map((firm, index) => {
+      let clients: any[] = [];
+      try {
+        if (firm?.firm_staff && Array.isArray(firm.firm_staff) && firm.firm_staff.length > 0) {
+          clients = firm.firm_staff;
+        } else if (firm?.category !== 'Team' && firm?.name) {
+          clients = generateClients(firm);
+        }
+      } catch (err) {
+        console.error("Error generating clients for firm:", firm?.name, err);
+      }
 
-    if (firm.firm_staff && firm.firm_staff.length > 0) {
-      clients = firm.firm_staff;
+      if (!firm || typeof firm !== 'object') return null;
+
+      return {
+        ...firm,
+        name: firm.name || 'Unknown',
+        email: firm.email || '',
+        phone: firm.phone || '',
+        tags: Array.isArray(firm.tags) ? firm.tags : [],
+        category: firm.category || 'Firm',
+        originalIndex: index,
+        clients: clients || []
+      };
+    }).filter(item => item !== null) as any[];
+
+    // 1b. Use dedicated Sanctuary data
+    const sanctuaryStaff = sanctuaryData.map(staff => ({
+      ...staff,
+      teamName: staff.team || "Unknown Team"
+    }));
+
+    return { enrichedFirms, sanctuaryStaff };
+  }, [firms, sanctuaryData]);
+
+  const { enrichedFirms: firmsWithClients, sanctuaryStaff } = processedData;
+
+  // 2. Filter logic
+  const filtered = useMemo(() => {
+    if (activeTab === 'advisors') {
+      return firmsWithClients.filter((item) => {
+        if (item.category === 'Team') return false;
+
+        const text = search.toLowerCase();
+        const matchesTag = selectedTag === null || item.tags.includes(selectedTag);
+
+        if (!text) return matchesTag;
+
+        const matchesFirm =
+          item.name.toLowerCase().includes(text) ||
+          item.phone.toLowerCase().includes(text) ||
+          item.email.toLowerCase().includes(text);
+
+        const matchesClient = item.clients.some((c: any) => (c?.name || '').toLowerCase().includes(text));
+
+        return (matchesFirm || matchesClient) && matchesTag;
+      });
     } else {
-      clients = generateClients(firm);
+      // Sanctuary Tab filtering is done on the flat list directly in render, 
+      // or we can pre-filter here. Let's pre-filter for consistency.
+      const s = search.toLowerCase();
+      return sanctuaryStaff.filter((staff: any) => {
+        if (!s) return true;
+        return (
+          (staff.name || '').toLowerCase().includes(s) ||
+          (staff.email || '').toLowerCase().includes(s) ||
+          (staff.teamName || '').toLowerCase().includes(s)
+        );
+      });
     }
+  }, [activeTab, firmsWithClients, sanctuaryStaff, search, selectedTag]);
 
-    return {
-      ...firm,
-      originalIndex: index,
-      clients: clients
-    };
-  });
-
-  // 2. Filter by Firm info OR Client name
-  const filtered = firmsWithClients.filter((item) => {
-    const text = search.toLowerCase();
-    const matchesTag = selectedTag === null || item.tags.includes(selectedTag);
-
-    if (!text) return matchesTag;
-
-    const matchesFirm =
-      item.name.toLowerCase().includes(text) ||
-      item.phone.toLowerCase().includes(text) ||
-      item.email.toLowerCase().includes(text);
-
-    const matchesClient = item.clients.some((c: any) => c.name.toLowerCase().includes(text));
-
-    return (matchesFirm || matchesClient) && matchesTag;
-  });
-
-  const handleExportFirms = () => {
+  const handleExportFirms = async () => {
     if (!filtered || filtered.length === 0) {
-      toast.error("No firms to export");
+      toast.error("No data to export");
       return;
     }
 
-    // Map firms to schema-friendly format
-    const exportData = filtered.map(f => ({
-      name: f.name,
-      phone: f.phone,
-      email: f.email,
-      address: f.address || "N/A",
-      crd: f.crd || "N/A",
-      ip: f.ip || "N/A",
-      tags: Array.isArray(f.tags) ? f.tags.join(", ") : f.tags,
-      category: f.category || "Firm"
-    }));
+    try {
+      const XLSX = await import('xlsx');
+      const { saveAs } = await import('file-saver');
 
-    const worksheet = XLSX.utils.json_to_sheet(exportData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Partner Firms");
+      // Map firms to schema-friendly format
+      const exportData = filtered.map(f => ({
+        name: f.name,
+        phone: (f as any).phone,
+        email: (f as any).email,
+        address: (f as any).address || "N/A",
+        crd: (f as any).crd || "N/A",
+        ip: (f as any).ip || "N/A",
+        tags: Array.isArray(f.tags) ? f.tags.join(", ") : f.tags || "",
+        category: f.category || "Firm"
+      }));
 
-    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-    const dataBlob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8' });
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, activeTab === 'advisors' ? "Partner Firms" : "Sanctuary Teams");
 
-    saveAs(dataBlob, `Matrix_Partner_Firms_Export.xlsx`);
-    toast.success("Firms exported successfully");
+      const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+      const dataBlob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8' });
+
+      saveAs(dataBlob, `Matrix_Export.xlsx`);
+      toast.success("Exported successfully");
+    } catch (e) {
+      console.error("Export failed", e);
+      toast.error("Failed to export data");
+    }
   };
 
 
@@ -329,13 +406,33 @@ export default function CRMHomeOfficePage() {
     <div className="text-foreground p-6 md:p-10">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
         {/* Search Bar */}
-        <div className="flex-1 max-w-2xl relative w-full md:w-auto">
+        <div className="flex-1 max-w-md relative w-full md:w-auto flex items-center gap-6">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search Partner Firms"
+            placeholder={activeTab === 'advisors' ? "Search Partner Firms" : "Search Teams"}
             className="w-full p-4 rounded-2xl bg-card border border-border outline-none focus:border-ring"
           />
+          <div className="flex items-center gap-4 shrink-0">
+            <button
+              onClick={() => setActiveTab('advisors')}
+              className={cn(
+                "text-sm font-bold transition-colors cursor-pointer",
+                activeTab === 'advisors' ? "text-white" : "text-muted-foreground hover:text-white/80"
+              )}
+            >
+              Advisors
+            </button>
+            <button
+              onClick={() => setActiveTab('sanctuary')}
+              className={cn(
+                "text-sm font-bold transition-colors cursor-pointer",
+                activeTab === 'sanctuary' ? "text-white" : "text-muted-foreground hover:text-white/80"
+              )}
+            >
+              Sanctuary
+            </button>
+          </div>
         </div>
 
         {/* Actions Info */}
@@ -347,113 +444,225 @@ export default function CRMHomeOfficePage() {
           >
             <Download className="h-4 w-4 text-muted-foreground" />
           </button>
-          <button
-            onClick={openAddModal}
-            className="h-9 px-4 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition font-medium whitespace-nowrap"
-          >
-            + Add Firm
-          </button>
+          {activeTab === 'advisors' && (
+            <button
+              onClick={openAddModal}
+              className="h-9 px-4 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition font-medium whitespace-nowrap"
+            >
+              + Add Firm
+            </button>
+          )}
         </div>
       </div>
 
       {/* Table */}
       <div className="bg-card rounded-2xl border border-border overflow-x-auto relative min-h-[200px]">
-        {loading && (
+        {loading && activeTab === 'advisors' && (
           <div className="absolute inset-0 bg-background/50 flex items-center justify-center z-10 backdrop-blur-sm">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         )}
         <table className="w-full text-left min-w-[640px]">
-          <thead className="bg-muted/50">
+          <thead className="sticky top-0 bg-muted/50 backdrop-blur z-10 border-b border-border">
             <tr>
-              <th className="py-4 px-6 text-muted-foreground">Name</th>
-              <th className="py-4 px-6 text-muted-foreground">Phone</th>
-              <th className="py-4 px-6 text-muted-foreground">Email</th>
-              <th className="py-4 px-6 text-muted-foreground">Custodian</th>
-              <th className="py-4 px-6 text-muted-foreground"></th>
+              {activeTab === 'sanctuary' ? (
+                <>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-1/4">Name</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-1/4">Email</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-1/4">Phone</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-1/4">Team</th>
+                  <th className="w-[50px]"></th>
+                </>
+              ) : (
+                <>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-1/3">Firm Name</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground">Phone</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground">Email</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground">Tags</th>
+                  <th className="w-[50px]"></th>
+                </>
+              )}
             </tr>
           </thead>
 
           <tbody>
-            {filtered.map((firm) => {
-              // Auto-expand if search matches a client name
-              const clientMatch = search && firm.clients.some((c: any) => c.name.toLowerCase().includes(search.toLowerCase()));
-              const isExpanded = expandedRows.has(firm.originalIndex) || !!clientMatch;
-              return (
-                <Fragment key={firm.originalIndex}>
-                  {/* FIRM ROW */}
-                  <tr key={`firm-${firm.originalIndex}`} className="border-t border-border hover:bg-accent/50 transition">
-                    <td className="py-4 px-6 font-medium">
-                      <Link href={`/crm/${encodeURIComponent(firm.name)}`} className="hover:underline">
-                        {firm.name}
-                      </Link>
-                    </td>
-                    <td className="py-4 px-6 text-muted-foreground">{firm.phone}</td>
-                    <td className="py-4 px-6 text-muted-foreground">{firm.email}</td>
-                    {/* Tags */}
-                    <td className="py-4 px-6">
-                      <div className="flex gap-2 flex-wrap">
-                        {firm.tags.map((tag: string, i: number) => (
-                          <span
-                            key={i}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleTagFilter(tag);
-                            }}
-                            className={cn(
-                              `px-3 py-1 rounded-full text-sm border cursor-pointer transition`,
-                              tagColors[tag] || "bg-muted border-border",
-                              selectedTag === tag ? "ring-2 ring-ring scale-105" : ""
-                            )}
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </td>
-                    {/* Chevron (Toggle) */}
-                    <td className="py-4 px-6 text-right cursor-pointer" onClick={() => toggleRow(firm.originalIndex)}>
-                      <ChevronDown
-                        className={cn(
-                          "ml-auto h-4 w-4 text-muted-foreground transition-transform duration-200",
-                          isExpanded && "rotate-180"
-                        )}
-                      />
-                    </td>
-                  </tr>
-                  {/* EXPANDED CLIENT ROWS */}
-                  {isExpanded && firm.clients.map((client: any, i: number) => (
-                    <tr key={`client-${firm.originalIndex}-${i}`} className="bg-muted/30 border-t border-border/40 hover:bg-muted/50">
-                      <td className="py-3 px-6 pl-12 font-medium text-sm text-foreground/80">
-                        <span className="font-semibold">{client.name}</span>
-                        <span className={cn(
-                          "ml-2 text-xs uppercase tracking-wide px-1.5 py-0.5 rounded",
-                          roleColors[client.role] || "bg-muted text-muted-foreground"
-                        )}>
-                          {client.role}
-                        </span>
-                      </td>
-                      <td className="py-3 px-6 text-sm text-muted-foreground">
-                        {client.phone}
-                      </td>
-                      <td className="py-3 px-6 text-sm text-muted-foreground">
-                        {client.email}
-                      </td>
-                      <td className="py-3 px-6 text-sm text-muted-foreground">
-                        <span className="font-bold">{client.loginId ? "Login ID" : "CRD"}</span>: {client.loginId || client.crd}
-                      </td>
-                      <td className="py-3 px-6 text-right text-sm text-muted-foreground">
-                        <span className="font-bold">PIN</span>: {client.pin}
+            {activeTab === 'sanctuary' ? (
+              // SANCTUARY VIEW: Flat list of individuals (Filtered)
+              (() => {
+                if (filtered.length === 0) {
+                  return (
+                    <tr className="border-t border-border">
+                      <td colSpan={5} className="text-center py-8 text-muted-foreground">
+                        No staff found.
                       </td>
                     </tr>
-                  ))}
-                </Fragment>
-              );
-            })}
-            {filtered.length === 0 && (
+                  );
+                }
+
+                return filtered.map((person: any, idx: number) => {
+                  const isExpanded = person.id ? expandedRows.has(person.id) : false;
+                  return (
+                    <Fragment key={`${person.teamName}-${person.name}-${idx}`}>
+                      <tr
+                        className={cn(
+                          "border-t border-border transition hover:bg-accent/50",
+                          idx % 2 === 0 ? "bg-card/50" : "bg-muted/10",
+                          isExpanded && "bg-accent/10"
+                        )}
+                      >
+                        {/* 1. Name */}
+                        <td className="py-4 px-6 font-medium">
+                          <div className="flex items-center gap-3">
+                            <span>{person.name || "Unknown"}</span>
+                            <span className={cn(
+                              "text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded-full font-bold",
+                              (person.role && roleColors[person.role]) || "bg-muted text-muted-foreground"
+                            )}>
+                              {person.role || "Staff"}
+                            </span>
+                          </div>
+                        </td>
+                        {/* 2. Email */}
+                        <td className="py-4 px-6 text-muted-foreground">
+                          {person.email || "N/A"}
+                        </td>
+                        {/* 3. Phone */}
+                        <td className="py-4 px-6 text-muted-foreground">
+                          {person.phone || "N/A"}
+                        </td>
+                        {/* 4. Team */}
+                        <td className="py-4 px-6 text-muted-foreground font-medium text-foreground/80">
+                          {person.teamName}
+                        </td>
+                        {/* Chevron */}
+                        <td className="py-4 px-6 text-right">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (person.id) toggleRow(person.id);
+                            }}
+                            className="p-1 hover:bg-muted rounded-full transition-colors"
+                          >
+                            <ChevronDown
+                              className={cn(
+                                "h-4 w-4 text-muted-foreground transition-transform duration-200",
+                                isExpanded && "rotate-180"
+                              )}
+                            />
+                          </button>
+                        </td>
+                      </tr>
+                      {isExpanded && (
+                        <tr className="bg-muted/20 border-t border-border/40">
+                          <td colSpan={5} className="py-8 px-8">
+                            {/* Placeholder for additional info */}
+                            <div className="h-24 w-full border-2 border-dashed border-muted-foreground/20 rounded-xl flex items-center justify-center text-muted-foreground/50 text-sm">
+                              Additional Information Area
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  );
+                });
+              })()
+            ) : (
+              // ADVISORS View logic...
+              Array.isArray(filtered) && filtered.map((item: any, idx) => {
+                if (!item) return null;
+                const firm = item;
+                const itemTags = Array.isArray(firm.tags) ? firm.tags : [];
+
+                // Auto-expand if search matches a client name
+                const clientsArray = Array.isArray(firm.clients) ? firm.clients : [];
+                const clientMatch = search && clientsArray.some((c: any) => (c?.name || '').toLowerCase().includes(search.toLowerCase()));
+                const isExpanded = expandedRows.has(firm.originalIndex) || !!clientMatch;
+
+                return (
+                  <Fragment key={firm.originalIndex}>
+                    {/* FIRM ROW */}
+                    <tr
+                      key={`firm-${firm.originalIndex}`}
+                      className={cn(
+                        "border-t border-border transition hover:bg-accent/50",
+                        idx % 2 === 0 ? "bg-card/50" : "bg-muted/10"
+                      )}
+                    >
+                      <td className="py-3 px-6 font-medium">
+                        <Link href={`/crm/${encodeURIComponent(firm.name)}`} className="hover:underline">
+                          {firm.name}
+                        </Link>
+                      </td>
+                      <td className="py-3 px-6 text-muted-foreground">{firm.phone}</td>
+                      <td className="py-3 px-6 text-muted-foreground">{firm.email}</td>
+                      {/* Tags */}
+                      <td className="py-3 px-6">
+                        <div className="flex gap-2 flex-wrap">
+                          {itemTags.map((tag: string, i: number) => (
+                            <span
+                              key={i}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleTagFilter(tag);
+                              }}
+                              className={cn(
+                                `px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer transition`,
+                                tagColors[tag] || "bg-muted border-border",
+                                selectedTag === tag ? "ring-2 ring-ring scale-105" : ""
+                              )}
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+                      {/* Chevron (Toggle) */}
+                      <td className="py-3 px-6 text-right cursor-pointer" onClick={() => toggleRow(firm.originalIndex)}>
+                        <ChevronDown
+                          className={cn(
+                            "ml-auto h-4 w-4 text-muted-foreground transition-transform duration-200",
+                            isExpanded && "rotate-180"
+                          )}
+                        />
+                      </td>
+                    </tr>
+                    {/* EXPANDED CLIENT ROWS */}
+                    {isExpanded && clientsArray.map((client: any, i: number) => (
+                      <tr key={`client-${firm.originalIndex}-${i}`} className="bg-muted/30 border-t border-border/40 hover:bg-muted/50">
+                        <td className="py-4 px-6 pl-12 font-medium text-foreground/80">
+                          <div className="flex items-center gap-4">
+                            <span className="font-semibold w-48 truncate">{client?.name || "Unknown"}</span>
+                            <span className={cn(
+                              "text-xs uppercase tracking-wide px-2 py-0.5 rounded-full font-bold shrink-0",
+                              (client?.role && roleColors[client.role]) || "bg-muted text-muted-foreground"
+                            )}>
+                              {client?.role || "Member"}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-4 px-6 text-muted-foreground">
+                          {client?.phone || ""}
+                        </td>
+                        <td className="py-4 px-6 text-muted-foreground">
+                          {client?.email || ""}
+                        </td>
+                        <td className="py-4 px-6 text-muted-foreground">
+                          <span className="font-bold">{client?.loginId ? "Login ID" : "CRD"}</span>: {client?.loginId || client?.crd || "N/A"}
+                        </td>
+                        <td className="py-4 px-6 text-right text-muted-foreground">
+                          <span className="font-bold">PIN</span>: {client?.pin || "N/A"}
+                        </td>
+                      </tr>
+                    ))}
+                  </Fragment>
+                );
+              })
+            )}
+
+            {activeTab === 'advisors' && filtered.length === 0 && (
               <tr className="border-t border-border">
                 <td colSpan={5} className="text-center py-8 text-muted-foreground">
-                  No matching firms or clients found.
+                  No matching records found.
                 </td>
               </tr>
             )}

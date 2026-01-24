@@ -270,10 +270,10 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                     return (
                         <Card key={custodian} className="relative overflow-visible border-none bg-zinc-800/40 backdrop-blur-sm transition-all hover:bg-zinc-800/60 shadow-sm rounded-2xl w-full md:w-[calc(50%-20px)] lg:w-[calc(33.333%-24px)] min-w-[420px]">
 
-                            <CardContent className="space-y-1 min-h-[100px] p-6 pt-4">
+                            <CardContent className="p-0 min-h-[100px]">
                                 <AnimatePresence mode="popLayout">
                                     {!addingTo && (
-                                        <div key="table-header" className="flex items-center justify-between px-4 pb-2 border-b border-white/10 mb-3 -mx-6">
+                                        <div key="table-header" className="flex items-center justify-between px-6 py-3 border-b border-white/5">
                                             <div className="flex items-center gap-2">
                                                 <button
                                                     onClick={() => handleSort('code')}
@@ -344,13 +344,13 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                         </div>
                                     )}
 
-                                    <div className="space-y-1">
+                                    <div className="space-y-0 divide-y divide-white/5">
                                         {custodianCodes.length === 0 && !addingTo && (
                                             <motion.div
                                                 key="empty-state"
                                                 initial={{ opacity: 0 }}
                                                 animate={{ opacity: 1 }}
-                                                className="py-6 flex flex-col items-center justify-center text-center space-y-2"
+                                                className="py-8 flex flex-col items-center justify-center text-center space-y-2 bg-white/[0.02]"
                                             >
                                                 <div className="h-8 w-8 rounded-full bg-white/5 flex items-center justify-center">
                                                     <User className="h-4 w-4 text-white/20" />
@@ -360,69 +360,64 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                 </p>
                                             </motion.div>
                                         )}
-                                        {displayedCodes.map((code) => (
+                                        {displayedCodes.map((code, index) => (
                                             <motion.div
                                                 layout
-                                                initial={{ opacity: 0, y: 10 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                exit={{ opacity: 0, scale: 0.95 }}
+                                                initial={{ opacity: 0 }}
+                                                animate={{ opacity: 1 }}
+                                                exit={{ opacity: 0 }}
                                                 key={code.id}
-                                                className="group relative flex flex-col gap-1 py-2 transition-all"
+                                                className={cn(
+                                                    "group relative flex flex-col gap-1 py-3 px-6 transition-colors hover:bg-white/5",
+                                                    index % 2 === 0 ? "bg-transparent" : "bg-white/[0.02]"
+                                                )}
                                             >
-                                                <div className="flex items-center justify-between relative">
-                                                    <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-1 z-10">
-                                                        {editingCustodian === custodian ? (
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                className="h-6 w-6 p-0 hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
-                                                                onClick={() => handleDeleteCode(code.id)}
-                                                            >
-                                                                <Trash2 className="h-3.5 w-3.5" />
-                                                            </Button>
-                                                        ) : (
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                className="h-6 w-6 p-0 hover:text-emerald-500 opacity-0 group-hover:opacity-100 transition-all focus:opacity-100"
-                                                                onClick={() => copyToClipboard(code.id, code.code_value)}
-                                                            >
-                                                                {copiedId === code.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                                                            </Button>
-                                                        )}
-                                                    </div>
-                                                </div>
-
-                                                <div className="flex items-center justify-between gap-4 mt-1">
-                                                    <span className="text-lg font-mono font-bold tracking-tight text-white shrink-0">
+                                                <div className="flex items-center justify-between gap-4">
+                                                    <span className="text-sm font-medium tracking-tight text-white/90 shrink-0 font-sans">
                                                         {code.code_value}
                                                     </span>
-                                                    {code.assigned_to && (
-                                                        <div className="flex flex-wrap justify-end gap-1.5 min-w-0">
-                                                            {code.assigned_to.split(",").map((name) => {
-                                                                const cleanName = name.trim();
-                                                                if (!cleanName) return null;
-                                                                const colors = getTagColor(cleanName);
-                                                                return (
-                                                                    <button
-                                                                        key={cleanName}
-                                                                        onClick={(e) => {
-                                                                            e.stopPropagation();
-                                                                            setFilterBy(filterBy === cleanName ? null : cleanName);
-                                                                        }}
-                                                                        className={cn(
-                                                                            "flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wider shrink-0 transition-all hover:scale-105 active:scale-95 cursor-pointer",
-                                                                            colors.bg, colors.text, colors.border
-                                                                        )}
-                                                                    >
-                                                                        <span className="truncate max-w-[120px]">
-                                                                            {cleanName}
-                                                                        </span>
-                                                                    </button>
-                                                                );
-                                                            })}
-                                                        </div>
-                                                    )}
+
+                                                    <div className="flex items-center gap-4 min-w-0 flex-1 justify-end ml-auto">
+                                                        {code.assigned_to && (
+                                                            <div className="flex flex-wrap justify-end gap-1.5 min-w-0">
+                                                                {code.assigned_to.split(",").map((name) => {
+                                                                    const cleanName = name.trim();
+                                                                    if (!cleanName) return null;
+                                                                    const colors = getTagColor(cleanName);
+                                                                    return (
+                                                                        <button
+                                                                            key={cleanName}
+                                                                            onClick={(e) => {
+                                                                                e.stopPropagation();
+                                                                                setFilterBy(filterBy === cleanName ? null : cleanName);
+                                                                            }}
+                                                                            className={cn(
+                                                                                "flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider shrink-0 transition-opacity hover:opacity-80 cursor-pointer",
+                                                                                colors.bg, colors.text
+                                                                            )}
+                                                                        >
+                                                                            <span className="truncate max-w-[120px]">
+                                                                                {cleanName}
+                                                                            </span>
+                                                                        </button>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                        )}
+
+                                                        {editingCustodian === custodian && (
+                                                            <div className="flex items-center justify-end w-6">
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    className="h-6 w-6 p-0 hover:text-rose-500 hover:bg-rose-500/10"
+                                                                    onClick={() => handleDeleteCode(code.id)}
+                                                                >
+                                                                    <Trash2 className="h-3.5 w-3.5" />
+                                                                </Button>
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 </div>
                                             </motion.div>
                                         ))}
@@ -431,15 +426,14 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                             <motion.div
                                                 initial={{ opacity: 0 }}
                                                 animate={{ opacity: 1 }}
-                                                className="flex items-center justify-center py-2"
+                                                className="flex items-center justify-center py-3 bg-white/[0.02]"
                                             >
                                                 <button
                                                     onClick={() => toggleCollapse(custodian)}
                                                     className="text-[10px] font-bold uppercase tracking-widest text-white/30 hover:text-emerald-400 transition-colors flex items-center gap-3 w-full justify-center group"
                                                 >
-                                                    <span className="h-px w-12 bg-white/10 group-hover:bg-emerald-500/30 transition-colors" />
-                                                    {custodianCodes.length} Codes Hidden
-                                                    <span className="h-px w-12 bg-white/10 group-hover:bg-emerald-500/30 transition-colors" />
+                                                    View {custodianCodes.length} Codes
+                                                    <ChevronDown className="h-3 w-3 group-hover:translate-y-0.5 transition-transform" />
                                                 </button>
                                             </motion.div>
                                         )}

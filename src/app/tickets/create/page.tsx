@@ -8,20 +8,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle2, ArrowRight, PlusCircle } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { TeamSelector } from "@/components/tickets/TeamSelector";
 import { Team, Ticket } from "@/types/ticket";
 import { useTicket } from "@/contexts/ticket-context";
 import { UserSelector } from "@/components/tickets/UserSelector";
+import { useEffect } from "react";
 
 
 export default function CreateTicketPage() {
+    const searchParams = useSearchParams();
     const [title, setTitle] = useState("");
     const [accountNumber, setAccountNumber] = useState("");
-    const [clientName, setClientName] = useState("");
+    const [clientName, setClientName] = useState(searchParams.get("client") || "");
 
     const [team, setTeam] = useState<Team>("Unassigned");
-    const [assignedUser, setAssignedUser] = useState<string>("");
+    const [assignedUser, setAssignedUser] = useState<string>(searchParams.get("individual") || "");
 
     const [description, setDescription] = useState("");
     const [isSuccess, setIsSuccess] = useState(false);
@@ -29,6 +31,14 @@ export default function CreateTicketPage() {
     const { addTicket } = useTicket();
 
     const router = useRouter();
+
+    useEffect(() => {
+        const individual = searchParams.get("individual");
+        if (individual) {
+            setAssignedUser(individual);
+            setTeam("Unassigned");
+        }
+    }, [searchParams]);
 
     const handleCreate = () => {
         if (title.trim() && description.trim()) {
