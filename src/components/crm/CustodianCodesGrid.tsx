@@ -165,7 +165,8 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
         if (val.includes("@")) {
             const parts = val.split("@");
             const query = parts[parts.length - 1].toLowerCase();
-            const filtered = staff.filter(s => s.toLowerCase().includes(query));
+            const allOptions = ["Team", ...staff];
+            const filtered = allOptions.filter(s => s.toLowerCase().includes(query));
             setFilteredStaff(filtered);
             setShowSuggestions(filtered.length > 0);
         } else {
