@@ -25,7 +25,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import CustodianCodesGrid from "@/components/crm/CustodianCodesGrid";
-import { ChevronDown, Loader2, Download, FileText, MoreVertical, Pencil, Plus, Check, Trash2, Mail, Ticket, Phone } from "lucide-react";
+import { ChevronDown, Loader2, Download, FileText, MoreVertical, Pencil, Plus, Check, Trash2, Mail, Ticket, Phone, X } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -101,7 +101,7 @@ export default function FirmProfile() {
   const [editFirmModalOpen, setEditFirmModalOpen] = useState(false);
 
   const [editingStaff, setEditingStaff] = useState<any>(null);
-  const [isEditMode, setIsEditMode] = useState(false);
+  const [editingRowIndex, setEditingRowIndex] = useState<number | null>(null);
   const [editedMembers, setEditedMembers] = useState<any[]>([]);
   const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", role: "Financial Advisor", pin: "", crd: "" });
   const [editFirmForm, setEditFirmForm] = useState({ name: "", phone: "", email: "", crd: "", address: "" });
@@ -199,7 +199,7 @@ export default function FirmProfile() {
       toast.success("Changes saved");
       fetchFirmData(false); // Refresh data source
       setCustodianRefresh(prev => prev + 1); // Trigger custodian codes refetch
-      setIsEditMode(false); // Exit edit mode after save
+      setEditingRowIndex(null); // Exit edit mode after save
     } catch (e) {
       console.error(e);
       toast.error("Failed to save changes");
@@ -227,11 +227,7 @@ export default function FirmProfile() {
     return [...advisors, ...associates];
   }, [data]);
 
-  useEffect(() => {
-    if (isEditMode) {
-      setEditedMembers(JSON.parse(JSON.stringify(teamMembers)));
-    }
-  }, [isEditMode, teamMembers]);
+
 
   const fetchFirmData = useCallback(async (isInitial = false) => {
     if (staticData) {
@@ -444,161 +440,154 @@ export default function FirmProfile() {
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Phone</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Calls</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Tickets</TableHead>
-              <TableHead className="text-right pr-6">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 w-6 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white"
-                    >
-                      <MoreVertical className="h-3.5 w-3.5" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-32 bg-zinc-900 border-white/10 text-white rounded-xl">
-                    <DropdownMenuItem
-                      className="cursor-pointer hover:bg-white/5 focus:bg-white/5 gap-2"
-                      onClick={() => setIsEditMode(!isEditMode)}
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                      <span>{isEditMode ? 'Done' : 'Edit'}</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </TableHead>
+              <TableHead className="text-right pr-6"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {(isEditMode ? editedMembers : teamMembers).map((m: any, index: number) => (
-              <TableRow
-                key={m.id || m.email || m.name}
-                className={cn(
-                  "hover:bg-white/5 transition-colors border-border/10 border-b last:border-0 h-16 text-base",
-                  index % 2 === 0 ? "bg-transparent" : "bg-white/[0.02]"
-                )}
-              >
-                <TableCell className="font-bold text-left pl-6 w-[250px] truncate">
-                  {isEditMode ? (
-                    <input
-                      type="text"
-                      value={m.name}
-                      onChange={(e) => handleFieldChange(index, 'name', e.target.value)}
-                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
-                    />
-                  ) : m.name}
-                </TableCell>
-                <TableCell className="text-left w-[200px]">
-                  {isEditMode ? (
-                    <input
-                      type="text"
-                      value={m.role}
-                      onChange={(e) => handleFieldChange(index, 'role', e.target.value)}
-                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
-                    />
-                  ) : (
-                    <div className="flex items-center">
-                      <span className={cn("text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md border", m.isAdvisor ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" : "bg-blue-500/10 text-blue-500 border-blue-500/20")}>
-                        {m.role}
-                      </span>
-                    </div>
+            {teamMembers.map((m: any, index: number) => {
+              const isEditing = editingRowIndex === index;
+              const displayMember = isEditing && editedMembers[index] ? editedMembers[index] : m;
+              return (
+                <TableRow
+                  key={m.id || index}
+                  className={cn(
+                    "hover:bg-white/5 transition-colors border-border/10 border-b last:border-0 h-16 text-base",
+                    index % 2 === 0 ? "bg-transparent" : "bg-white/[0.02]"
                   )}
-                </TableCell>
-                <TableCell className="text-left font-bold font-mono text-white/60">
-                  {isEditMode ? (
-                    <input
-                      type="text"
-                      value={m.pin}
-                      onChange={(e) => handleFieldChange(index, 'pin', e.target.value)}
-                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left font-mono focus:border-emerald-500 focus:outline-none"
-                    />
-                  ) : m.pin}
-                </TableCell>
-                <TableCell className="text-left font-bold text-white/60">
-                  {isEditMode ? (
-                    <input
-                      type="text"
-                      value={m.crd}
-                      onChange={(e) => handleFieldChange(index, 'crd', e.target.value)}
-                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
-                    />
-                  ) : m.crd}
-                </TableCell>
-                <TableCell className="text-left font-bold text-white/80">
-                  {isEditMode ? (
-                    <input
-                      type="email"
-                      value={m.email}
-                      onChange={(e) => handleFieldChange(index, 'email', e.target.value)}
-                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
-                    />
-                  ) : m.email}
-                </TableCell>
-                <TableCell className="text-left font-bold text-white/80">
-                  {isEditMode ? (
-                    <input
-                      type="tel"
-                      value={m.phone || ''}
-                      onChange={(e) => handleFieldChange(index, 'phone', e.target.value)}
-                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
-                    />
-                  ) : (m.phone || "-")}
-                </TableCell>
-                <TableCell className="text-left font-bold text-white/60">{m.calls}</TableCell>
-                <TableCell className="text-left font-bold text-white/60">{m.tickets}</TableCell>
-                <TableCell className="text-center">
-                  {isEditMode ? (
-                    <div className="flex items-center justify-center gap-2">
-                      <button
-                        onClick={() => handleSaveRow(index)}
-                        className="h-8 w-8 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-500 flex items-center justify-center transition-colors"
-                      >
-                        <Check className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteRow(index)}
-                        className="h-8 w-8 rounded-full bg-red-500/20 hover:bg-red-500/30 text-red-500 flex items-center justify-center transition-colors"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex justify-end pr-2">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm" className="h-6 w-6 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white">
-                            <ChevronDown className="h-3.5 w-3.5" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-40 bg-zinc-900 border-white/10 text-white rounded-xl p-1">
-                          <DropdownMenuItem
-                            className="cursor-pointer hover:bg-emerald-500/20 focus:bg-emerald-500/20 gap-2 mb-1 rounded-lg"
-                            onClick={() => {
-                              if (m?.email) window.location.href = `mailto:${m.email}`;
-                            }}
-                          >
-                            <Mail className="h-3.5 w-3.5 text-emerald-500" />
-                            <span className="text-sm font-medium">Email</span>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem asChild>
-                            <Link
-                              href={`/tickets/create?individual=${encodeURIComponent(m?.name || '')}`}
-                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg py-1.5 px-2 text-sm font-medium hover:bg-blue-500/20 focus:bg-blue-500/20"
+                >
+                  <TableCell className="font-bold text-left pl-6 w-[250px] truncate">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={displayMember.name}
+                        onChange={(e) => handleFieldChange(index, 'name', e.target.value)}
+                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
+                      />
+                    ) : displayMember.name}
+                  </TableCell>
+                  <TableCell className="text-left w-[200px]">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={displayMember.role}
+                        onChange={(e) => handleFieldChange(index, 'role', e.target.value)}
+                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
+                      />
+                    ) : (
+                      <div className="flex items-center">
+                        <span className={cn("text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md border", displayMember.isAdvisor ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" : "bg-blue-500/10 text-blue-500 border-blue-500/20")}>
+                          {displayMember.role}
+                        </span>
+                      </div>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-left font-bold font-mono text-white/60">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={displayMember.pin}
+                        onChange={(e) => handleFieldChange(index, 'pin', e.target.value)}
+                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left font-mono focus:border-emerald-500 focus:outline-none"
+                      />
+                    ) : displayMember.pin}
+                  </TableCell>
+                  <TableCell className="text-left font-bold text-white/60">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={displayMember.crd}
+                        onChange={(e) => handleFieldChange(index, 'crd', e.target.value)}
+                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
+                      />
+                    ) : displayMember.crd}
+                  </TableCell>
+                  <TableCell className="text-left font-bold text-white/80">
+                    {isEditing ? (
+                      <input
+                        type="email"
+                        value={displayMember.email}
+                        onChange={(e) => handleFieldChange(index, 'email', e.target.value)}
+                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
+                      />
+                    ) : displayMember.email}
+                  </TableCell>
+                  <TableCell className="text-left font-bold text-white/80">
+                    {isEditing ? (
+                      <input
+                        type="tel"
+                        value={displayMember.phone || ''}
+                        onChange={(e) => handleFieldChange(index, 'phone', e.target.value)}
+                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
+                      />
+                    ) : (displayMember.phone || "-")}
+                  </TableCell>
+                  <TableCell className="text-left font-bold text-white/60">{displayMember.calls}</TableCell>
+                  <TableCell className="text-left font-bold text-white/60">{displayMember.tickets}</TableCell>
+                  <TableCell className="text-center">
+                    {isEditing ? (
+                      <div className="flex items-center justify-center gap-2">
+                        <button
+                          onClick={() => handleSaveRow(index)}
+                          className="h-8 w-8 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-500 flex items-center justify-center transition-colors"
+                        >
+                          <Check className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => setEditingRowIndex(null)}
+                          className="h-8 w-8 rounded-full bg-red-500/20 hover:bg-red-500/30 text-red-500 flex items-center justify-center transition-colors"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex justify-end pr-2">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-6 w-6 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white">
+                              <ChevronDown className="h-3.5 w-3.5" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-40 bg-zinc-900 border-white/10 text-white rounded-xl p-1">
+                            <DropdownMenuItem
+                              className="cursor-pointer hover:bg-emerald-500/20 focus:bg-emerald-500/20 gap-2 mb-1 rounded-lg"
+                              onClick={() => {
+                                if (m?.email) window.location.href = `mailto:${m.email}`;
+                              }}
                             >
-                              <Ticket className="h-3.5 w-3.5 text-blue-500" />
-                              <span>Ticket</span>
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem disabled className="cursor-not-allowed opacity-50 gap-2 rounded-lg">
-                            <Phone className="h-3.5 w-3.5" />
-                            <span className="text-sm font-medium">Call</span>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
+                              <Mail className="h-3.5 w-3.5 text-emerald-500" />
+                              <span className="text-sm font-medium">Email</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <Link
+                                href={`/tickets/create?individual=${encodeURIComponent(m?.name || '')}`}
+                                className="flex w-full cursor-pointer items-center gap-2 rounded-lg py-1.5 px-2 text-sm font-medium hover:bg-blue-500/20 focus:bg-blue-500/20"
+                              >
+                                <Ticket className="h-3.5 w-3.5 text-blue-500" />
+                                <span>Ticket</span>
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 mb-1 rounded-lg"
+                              onClick={() => {
+                                setEditedMembers([...teamMembers]);
+                                setEditingRowIndex(index);
+                              }}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              <span className="text-sm font-medium">Edit</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem disabled className="cursor-not-allowed opacity-50 gap-2 rounded-lg">
+                              <Phone className="h-3.5 w-3.5" />
+                              <span className="text-sm font-medium">Call</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    )}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </Card>
