@@ -262,8 +262,13 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                     {code.code_value}
                                                 </span>
                                                 {code.assigned_to && (
-                                                    <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/5 border border-white/5">
-                                                        <span className="text-[10px] font-bold text-white/50 truncate max-w-[80px]">
+                                                    <div className={cn(
+                                                        "flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wider",
+                                                        code.assigned_to === "Team"
+                                                            ? "bg-blue-600/20 text-blue-400 border-blue-500/30"
+                                                            : "bg-emerald-600/20 text-emerald-400 border-emerald-500/30"
+                                                    )}>
+                                                        <span className="truncate max-w-[80px]">
                                                             {code.assigned_to}
                                                         </span>
                                                     </div>
