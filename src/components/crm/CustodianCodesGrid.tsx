@@ -26,14 +26,14 @@ const CUSTODIAN_CONFIG: Record<string, { label: string; color: string; bg: strin
         iconColor: "text-amber-500"
     },
     Schwab: {
-        label: "Master Account",
+        label: "Masters",
         color: "text-blue-600 dark:text-blue-400",
         bg: "bg-blue-500/5",
         border: "border-blue-500/20",
         iconColor: "text-blue-500"
     },
     Fidelity: {
-        label: "G-Number",
+        label: "Gnumber",
         color: "text-emerald-600 dark:text-emerald-400",
         bg: "bg-emerald-500/5",
         border: "border-emerald-500/20",
@@ -47,7 +47,7 @@ const CUSTODIAN_CONFIG: Record<string, { label: string; color: string; bg: strin
         iconColor: "text-purple-500"
     },
     Goldman: {
-        label: "Alpha ID",
+        label: "IP Code",
         color: "text-rose-600 dark:text-rose-400",
         bg: "bg-rose-500/5",
         border: "border-rose-500/20",
@@ -243,6 +243,8 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                         iconColor: "text-muted-foreground"
                     };
 
+                    const displayName = custodian === 'PMAS' ? 'PAS' : custodian === 'Goldman' ? 'Goldman Sachs' : custodian;
+
                     const custodianCodes = codes.filter(c => {
                         const matchesCustodian = c.custodian === custodian;
                         if (!matchesCustodian) return false;
@@ -270,14 +272,24 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
 
                             <CardContent className="space-y-1 min-h-[100px] p-6 pt-4">
                                 <AnimatePresence mode="popLayout">
-                                    {custodianCodes.length > 0 && !addingTo && (
+                                    {!addingTo && (
                                         <div key="table-header" className="flex items-center justify-between px-4 pb-2 border-b border-white/10 mb-3 -mx-6">
-                                            <button
-                                                onClick={() => handleSort('code')}
-                                                className="text-sm font-bold uppercase tracking-widest text-muted-foreground hover:text-white transition-colors cursor-pointer"
-                                            >
-                                                {config.label} {sortBy.field === 'code' && (sortBy.direction === 'asc' ? '↑' : '↓')}
-                                            </button>
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    onClick={() => handleSort('code')}
+                                                    className="text-sm font-bold uppercase tracking-widest text-muted-foreground hover:text-white transition-colors cursor-pointer"
+                                                >
+                                                    {displayName} {sortBy.field === 'code' && (sortBy.direction === 'asc' ? '↑' : '↓')}
+                                                </button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="h-6 w-6 p-0 hover:bg-white/10 text-muted-foreground/50 hover:text-white transition-colors"
+                                                    onClick={() => toggleCollapse(custodian)}
+                                                >
+                                                    {isCollapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+                                                </Button>
+                                            </div>
                                             <div className="flex items-center gap-2">
                                                 <button
                                                     onClick={() => handleSort('access')}
@@ -326,13 +338,6 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                             <Copy className="h-3.5 w-3.5" />
                                                             <span>Copy All</span>
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuItem
-                                                            className="cursor-pointer hover:bg-white/5 focus:bg-white/5 gap-2"
-                                                            onClick={() => toggleCollapse(custodian)}
-                                                        >
-                                                            {isCollapsed ? <Maximize2 className="h-3.5 w-3.5" /> : <Minimize2 className="h-3.5 w-3.5" />}
-                                                            <span>{isCollapsed ? 'Expand' : 'Collapse'}</span>
-                                                        </DropdownMenuItem>
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
                                             </div>
@@ -351,10 +356,11 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                     <User className="h-4 w-4 text-white/20" />
                                                 </div>
                                                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/20 italic">
-                                                    {filterBy ? "No records for this profile" : `No ${config.label}s configured`}
+                                                    {filterBy ? "No records for this profile" : `No ${displayName} codes configured`}
                                                 </p>
                                             </motion.div>
-                                        )}\n\n                                        {displayedCodes.map((code) => (
+                                        )}
+                                        {displayedCodes.map((code) => (
                                             <motion.div
                                                 layout
                                                 initial={{ opacity: 0, y: 10 }}
@@ -451,7 +457,21 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                     <input
                                                         placeholder={`${config.label} Value`}
                                                         value={newCode.value}
-                                                        onChange={(e) => setNewCode({ ...newCode, value: e.target.value.toUpperCase() })}
+                                                        onChange={(e) => {
+                                                            let val = e.target.value.toUpperCase();
+                                                            if (custodian === 'Schwab') {
+                                                                const isDelete = val.length < newCode.value.length;
+                                                                const raw = val.replace(/[^0-9]/g, '');
+                                                                if (raw.length > 4) {
+                                                                    val = raw.slice(0, 4) + '-' + raw.slice(4, 8);
+                                                                } else if (raw.length === 4 && !isDelete) {
+                                                                    val = raw + '-';
+                                                                } else {
+                                                                    val = raw;
+                                                                }
+                                                            }
+                                                            setNewCode({ ...newCode, value: val });
+                                                        }}
                                                         className="h-9 text-sm rounded-lg bg-white/5 border-none focus-visible:ring-1 focus-visible:ring-white/20 text-white uppercase px-3"
                                                         autoFocus
                                                     />

@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { TeamSelector } from "@/components/tickets/TeamSelector";
 import { Team, Ticket } from "@/types/ticket";
 import { useTicket } from "@/contexts/ticket-context";
+import { UserSelector } from "@/components/tickets/UserSelector";
 
 
 export default function CreateTicketPage() {
@@ -20,6 +21,7 @@ export default function CreateTicketPage() {
     const [clientName, setClientName] = useState("");
 
     const [team, setTeam] = useState<Team>("Unassigned");
+    const [assignedUser, setAssignedUser] = useState<string>("");
 
     const [description, setDescription] = useState("");
     const [isSuccess, setIsSuccess] = useState(false);
@@ -39,7 +41,7 @@ export default function CreateTicketPage() {
                 status: "Action Required",
                 assignedTeam: team,
                 creator: "You",
-                owner: "N/A",
+                owner: assignedUser || "N/A",
                 createdAt: new Date().toISOString(),
                 description,
 
@@ -65,6 +67,7 @@ export default function CreateTicketPage() {
         setClientName("");
 
         setTeam("Unassigned");
+        setAssignedUser("");
 
         setDescription("");
         setIsSuccess(false);
@@ -81,7 +84,7 @@ export default function CreateTicketPage() {
                         <div className="space-y-2">
                             <h2 className="text-2xl font-bold">Ticket Submitted!</h2>
                             <p className="text-muted-foreground">
-                                Your request has been successfully created and sent to the <strong>{team}</strong> team.
+                                Your request has been successfully created and sent to <strong>{assignedUser ? assignedUser : `the ${team} team`}</strong>.
                             </p>
                         </div>
                         <div className="flex gap-4 w-full pt-4">
@@ -109,10 +112,26 @@ export default function CreateTicketPage() {
                     </div>
 
 
-                    <div className="grid grid-cols-1 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="grid gap-2">
-                            <Label>Assigned Team</Label>
-                            <TeamSelector value={team} onChange={setTeam} />
+                            <Label>Team</Label>
+                            <TeamSelector
+                                value={team}
+                                onChange={(val) => {
+                                    setTeam(val);
+                                    if (val !== "Unassigned") setAssignedUser("");
+                                }}
+                            />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label>Individual</Label>
+                            <UserSelector
+                                value={assignedUser}
+                                onChange={(val) => {
+                                    setAssignedUser(val);
+                                    if (val) setTeam("Unassigned");
+                                }}
+                            />
                         </div>
                     </div>
 
@@ -170,7 +189,7 @@ export default function CreateTicketPage() {
                     <div className="flex justify-end pt-4">
                         <Button
                             onClick={handleCreate}
-                            disabled={!title.trim() || !description.trim()}
+                            disabled={!title.trim() || !description.trim() || (team === "Unassigned" && !assignedUser)}
                             className="w-full sm:w-auto min-w-[150px]"
                         >
                             Create Ticket

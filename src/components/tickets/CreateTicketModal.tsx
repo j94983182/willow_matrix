@@ -6,6 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PlusCircle } from "lucide-react";
+import { TeamSelector } from "./TeamSelector";
+import { UserSelector } from "./UserSelector";
+import { Team } from "@/types/ticket";
 
 interface CreateTicketModalProps {
     isOpen: boolean;
@@ -18,6 +21,8 @@ export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketMod
     const [clientName, setClientName] = useState("");
     const [accountNumber, setAccountNumber] = useState("");
     const [household, setHousehold] = useState("");
+    const [team, setTeam] = useState<Team>("Unassigned");
+    const [assignedUser, setAssignedUser] = useState<string>("");
 
     const [description, setDescription] = useState("");
 
@@ -30,6 +35,8 @@ export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketMod
             setClientName("");
             setAccountNumber("");
             setHousehold("");
+            setTeam("Unassigned");
+            setAssignedUser("");
 
             setDescription("");
         }
@@ -56,6 +63,29 @@ export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketMod
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                         />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-2">
+                            <Label>Team</Label>
+                            <TeamSelector
+                                value={team}
+                                onChange={(val) => {
+                                    setTeam(val);
+                                    if (val !== "Unassigned") setAssignedUser("");
+                                }}
+                            />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label>Individual</Label>
+                            <UserSelector
+                                value={assignedUser}
+                                onChange={(val) => {
+                                    setAssignedUser(val);
+                                    if (val) setTeam("Unassigned");
+                                }}
+                            />
+                        </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="grid gap-2">
@@ -107,7 +137,7 @@ export function CreateTicketModal({ isOpen, onClose, onCreate }: CreateTicketMod
                 </div>
                 <DialogFooter>
                     <Button variant="outline" onClick={onClose}>Cancel</Button>
-                    <Button onClick={handleCreate} disabled={!title.trim() || !clientName.trim()}>
+                    <Button onClick={handleCreate} disabled={!title.trim() || !clientName.trim() || (team === "Unassigned" && !assignedUser)}>
                         Create Ticket
                     </Button>
                 </DialogFooter>

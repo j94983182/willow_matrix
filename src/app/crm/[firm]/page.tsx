@@ -344,7 +344,20 @@ export default function FirmProfile() {
           <div className="font-medium text-center">{data.firmInfo?.phone || "-"}</div>
           <div className="hidden md:block col-span-2 truncate font-medium text-center">{data.firmInfo?.address || "-"}</div>
           <div className="hidden md:block truncate font-medium text-center">{data.firmInfo?.email || "-"}</div>
-          <div className="hidden md:block"></div>
+          <div className="hidden md:block">
+            <div className="flex justify-end">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white">
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-32 bg-zinc-900 border-white/10 text-white rounded-xl">
+                  <DropdownMenuItem disabled>No actions</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
         </div>
       </Card>
 
@@ -453,8 +466,8 @@ export default function FirmProfile() {
                 </TableCell>
                 <TableCell className="text-center font-bold">{m.calls}</TableCell>
                 <TableCell className="text-center font-bold">{m.tickets}</TableCell>
-                {isEditMode && (
-                  <TableCell className="text-center">
+                <TableCell className="text-center">
+                  {isEditMode ? (
                     <div className="flex items-center justify-center gap-2">
                       <button
                         onClick={() => handleSaveRow(index)}
@@ -469,8 +482,21 @@ export default function FirmProfile() {
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
-                  </TableCell>
-                )}
+                  ) : (
+                    <div className="flex justify-end pr-2">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm" className="h-6 w-6 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white">
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-32 bg-zinc-900 border-white/10 text-white rounded-xl">
+                          <DropdownMenuItem disabled>No actions</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  )}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

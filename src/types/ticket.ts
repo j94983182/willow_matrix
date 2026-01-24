@@ -6,7 +6,8 @@ export type Team =
     | "Direct Business"
     | "Alternative Investments"
     | "Asset Movement"
-    | "Unassigned";
+    | "Unassigned"
+    | (string & {}); // Hack to allow string autocompletion while still suggesting known values
 
 export interface Ticket {
     id: string;

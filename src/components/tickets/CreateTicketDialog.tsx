@@ -4,6 +4,9 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { TeamSelector } from '@/components/tickets/TeamSelector';
+import { UserSelector } from '@/components/tickets/UserSelector';
+import { Team } from '@/types/ticket';
 import {
   Dialog,
   DialogContent,
@@ -41,6 +44,11 @@ const formSchema = z.object({
   status: z.enum(['Open', 'Awaiting Input', 'Action Required', 'Completed', 'Closed']),
   clientName: z.string().optional(),
   accountNumber: z.string().optional(),
+  team: z.string().optional(),
+  assignedUser: z.string().optional(),
+}).refine(data => data.team && data.team !== "Unassigned" || data.assignedUser, {
+  message: "Must confirm Team or Individual",
+  path: ["team"], // Attach error to team field for simplicity
 });
 
 export function CreateTicketDialog() {
@@ -55,6 +63,8 @@ export function CreateTicketDialog() {
       status: 'Open',
       clientName: '',
       accountNumber: '',
+      team: 'Unassigned',
+      assignedUser: '',
     },
   });
 
@@ -102,7 +112,51 @@ export function CreateTicketDialog() {
             />
 
             <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="team"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Team</FormLabel>
+                    <FormControl>
+                      <TeamSelector
+                        value={field.value as Team}
+                        onChange={(val) => {
+                          field.onChange(val);
+                          if (val !== "Unassigned") {
+                            form.setValue("assignedUser", "");
+                          }
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="assignedUser"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Individual</FormLabel>
+                    <FormControl>
+                      <UserSelector
+                        value={field.value}
+                        onChange={(val) => {
+                          field.onChange(val);
+                          if (val) {
+                            form.setValue("team", "Unassigned");
+                          }
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
+            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="status"
