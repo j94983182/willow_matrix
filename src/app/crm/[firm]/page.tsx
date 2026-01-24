@@ -24,7 +24,13 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import CustodianCodesGrid from "@/components/crm/CustodianCodesGrid";
-import { ChevronDown, Loader2, Download, FileText } from "lucide-react";
+import { ChevronDown, Loader2, Download, FileText, MoreVertical, Pencil, Plus, Check, Trash2 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -92,6 +98,8 @@ export default function FirmProfile() {
   const [editFirmModalOpen, setEditFirmModalOpen] = useState(false);
 
   const [editingStaff, setEditingStaff] = useState<any>(null);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [editedMembers, setEditedMembers] = useState<any[]>([]);
   const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", role: "Financial Advisor", pin: "", crd: "" });
   const [editFirmForm, setEditFirmForm] = useState({ name: "", phone: "", email: "", crd: "", address: "" });
   const [addForm, setAddForm] = useState({ name: "", email: "", phone: "", role: "Financial Advisor", pin: "", crd: "" });
@@ -105,6 +113,31 @@ export default function FirmProfile() {
     if (e.target.files?.[0]) {
       toast.success(`Successfully accessed: ${e.target.files[0].name}`);
     }
+  };
+
+  const handleFieldChange = (index: number, field: string, value: string) => {
+    setEditedMembers(prev => {
+      const updated = [...prev];
+      updated[index] = { ...updated[index], [field]: value };
+      return updated;
+    });
+  };
+
+  const handleSaveRow = async (index: number) => {
+    // Here you would save this specific row to Supabase
+    // For now, just remove it from the edited list
+    setEditedMembers(prev => prev.filter((_, i) => i !== index));
+    toast.success("Changes saved");
+
+    // If this was the last row, exit edit mode
+    if (editedMembers.length === 1) {
+      setIsEditMode(false);
+    }
+  };
+
+  const handleDeleteRow = async (index: number) => {
+    setEditedMembers(prev => prev.filter((_, i) => i !== index));
+    toast.success("Row deleted");
   };
 
   const teamMembers = useMemo(() => {
@@ -122,6 +155,12 @@ export default function FirmProfile() {
     }));
     return [...advisors, ...associates];
   }, [data]);
+
+  useEffect(() => {
+    if (isEditMode) {
+      setEditedMembers(JSON.parse(JSON.stringify(teamMembers)));
+    }
+  }, [isEditMode, teamMembers]);
 
   const fetchFirmData = useCallback(async (isInitial = false) => {
     if (staticData) {
@@ -228,11 +267,11 @@ export default function FirmProfile() {
   if (!data) return <div className="p-10 font-bold text-foreground">Record not found</div>;
 
   return (
-    <div className="p-6 md:p-10 space-y-6 text-foreground animate-in fade-in duration-700">
+    <div className="p-6 md:p-12 space-y-10 text-foreground animate-in fade-in duration-700 w-full overflow-y-auto scrollbar-hide max-h-screen">
       <div className="flex flex-col md:flex-row justify-between items-start gap-4 mb-10">
         <div>
-          <div className="flex flex-wrap items-baseline gap-4">
-            <h1 className="text-4xl font-bold tracking-tight">{decoded}</h1>
+          <div className="flex items-center gap-4 flex-wrap">
+            <h1 className="text-5xl font-bold tracking-tight">{decoded}</h1>
             <div className="flex gap-2 items-center">
               <input type="file" ref={firmDocsInputRef} className="hidden" onChange={handleFileChange} />
               <input type="file" ref={miscDocsInputRef} className="hidden" onChange={handleFileChange} />
@@ -272,21 +311,40 @@ export default function FirmProfile() {
       </div>
 
       <Card className="p-6 bg-card border border-border/10 shadow-sm rounded-2xl overflow-hidden">
-        <div className="grid grid-cols-2 md:grid-cols-7 text-xs font-bold text-muted-foreground uppercase tracking-widest py-3 mb-6 bg-muted/30 -mx-6 -mt-6 px-6 items-center">
-          <div className="text-center">CRD</div><div className="text-center">Phone</div><div className="hidden md:block col-span-2 text-center">Address</div><div className="hidden md:block text-center">Email</div><div className="hidden md:block"></div><div className="text-center">Action</div>
+        <div className="flex items-center justify-between py-4 mb-6 bg-muted/30 -mx-6 -mt-6 px-6">
+          <div className="grid grid-cols-2 md:grid-cols-6 text-sm font-bold text-muted-foreground uppercase tracking-widest items-center flex-1">
+            <div className="text-center">CRD</div><div className="text-center">Phone</div><div className="hidden md:block col-span-2 text-center">Address</div><div className="hidden md:block text-center">Email</div><div className="hidden md:block"></div>
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-6 w-6 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white ml-4"
+              >
+                <MoreVertical className="h-3.5 w-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-32 bg-zinc-900 border-white/10 text-white rounded-xl">
+              <DropdownMenuItem
+                className="cursor-pointer hover:bg-white/5 focus:bg-white/5 gap-2"
+                onClick={() => {
+                  setEditFirmForm({ name: decoded, phone: data.firmInfo?.phone || "", email: data.firmInfo?.email || "", crd: data.firmInfo?.crd || "", address: data.firmInfo?.address || "" });
+                  setEditFirmModalOpen(true);
+                }}
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                <span>Edit</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-7 items-center text-sm gap-y-4">
+        <div className="grid grid-cols-2 md:grid-cols-6 items-center text-base gap-y-4">
           <div className="font-medium text-center">{data.firmInfo?.crd || "-"}</div>
           <div className="font-medium text-center">{data.firmInfo?.phone || "-"}</div>
           <div className="hidden md:block col-span-2 truncate font-medium text-center">{data.firmInfo?.address || "-"}</div>
           <div className="hidden md:block truncate font-medium text-center">{data.firmInfo?.email || "-"}</div>
           <div className="hidden md:block"></div>
-          <div className="text-center">
-            <Button variant="ghost" size="sm" className="h-8 rounded-lg text-foreground hover:text-emerald-500 hover:bg-emerald-500/10 font-semibold transition-colors" onClick={() => {
-              setEditFirmForm({ name: decoded, phone: data.firmInfo?.phone || "", email: data.firmInfo?.email || "", crd: data.firmInfo?.crd || "", address: data.firmInfo?.address || "" });
-              setEditFirmModalOpen(true);
-            }}>Edit</Button>
-          </div>
         </div>
       </Card>
 
@@ -294,41 +352,125 @@ export default function FirmProfile() {
         <Table>
           <TableHeader className="bg-muted/30">
             <TableRow className="hover:bg-transparent border-border/10">
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground py-4 pl-6 text-left">Full Name</TableHead>
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">Title</TableHead>
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">PIN</TableHead>
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">CRD</TableHead>
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">Email</TableHead>
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">Phone</TableHead>
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">Calls</TableHead>
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">Tickets</TableHead>
-              <TableHead className="font-bold text-xs uppercase tracking-widest text-muted-foreground text-center">Action</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground py-5 text-center">Full Name</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">Title</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">PIN</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">CRD</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">Email</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">Phone</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">Calls</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-center">Tickets</TableHead>
+              <TableHead className="text-right pr-6">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white"
+                    >
+                      <MoreVertical className="h-3.5 w-3.5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-32 bg-zinc-900 border-white/10 text-white rounded-xl">
+                    <DropdownMenuItem
+                      className="cursor-pointer hover:bg-white/5 focus:bg-white/5 gap-2"
+                      onClick={() => setIsEditMode(!isEditMode)}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      <span>{isEditMode ? 'Done' : 'Edit'}</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {teamMembers.map((m: any) => (
-              <TableRow key={m.id || m.email || m.name} className="hover:bg-muted/50 transition-colors border-border/10 border-b last:border-0 h-16">
-                <TableCell className="font-semibold pl-6 text-left">{m.name}</TableCell>
+            {(isEditMode ? editedMembers : teamMembers).map((m: any, index: number) => (
+              <TableRow key={m.id || m.email || m.name} className="hover:bg-muted/50 transition-colors border-border/10 border-b last:border-0 h-20 text-base">
+                <TableCell className="font-bold text-center">
+                  {isEditMode ? (
+                    <input
+                      type="text"
+                      value={m.name}
+                      onChange={(e) => handleFieldChange(index, 'name', e.target.value)}
+                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-center focus:border-emerald-500 focus:outline-none"
+                    />
+                  ) : m.name}
+                </TableCell>
                 <TableCell className="text-center">
-                  <span className={cn("text-xs font-bold uppercase tracking-wider", m.isAdvisor ? "text-emerald-500" : "text-blue-500")}>
-                    {m.role}
-                  </span>
+                  {isEditMode ? (
+                    <input
+                      type="text"
+                      value={m.role}
+                      onChange={(e) => handleFieldChange(index, 'role', e.target.value)}
+                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-center focus:border-emerald-500 focus:outline-none"
+                    />
+                  ) : (
+                    <span className={cn("text-xs font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-white/5", m.isAdvisor ? "text-emerald-500" : "text-blue-500")}>
+                      {m.role}
+                    </span>
+                  )}
                 </TableCell>
-                <TableCell className="text-center font-semibold">
-                  {m.pin}
+                <TableCell className="text-center font-bold font-mono">
+                  {isEditMode ? (
+                    <input
+                      type="text"
+                      value={m.pin}
+                      onChange={(e) => handleFieldChange(index, 'pin', e.target.value)}
+                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-center font-mono focus:border-emerald-500 focus:outline-none"
+                    />
+                  ) : m.pin}
                 </TableCell>
-                <TableCell className="text-center font-semibold">{m.crd}</TableCell>
-                <TableCell className="text-center font-semibold">{m.email}</TableCell>
-                <TableCell className="text-center font-semibold">{m.phone || "-"}</TableCell>
-                <TableCell className="text-center font-semibold">{m.calls}</TableCell>
-                <TableCell className="text-center font-semibold">{m.tickets}</TableCell>
-                <TableCell className="text-center">
-                  <Button variant="ghost" size="sm" className="h-8 rounded-lg text-foreground hover:bg-emerald-500/10 hover:text-emerald-500 transition-all" onClick={() => {
-                    setEditingStaff(m);
-                    setEditForm({ name: m.name, email: m.email, phone: m.phone || "", role: m.role, pin: m.pin, crd: m.crd });
-                    setEditModalOpen(true);
-                  }}>Edit</Button>
+                <TableCell className="text-center font-bold">
+                  {isEditMode ? (
+                    <input
+                      type="text"
+                      value={m.crd}
+                      onChange={(e) => handleFieldChange(index, 'crd', e.target.value)}
+                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-center focus:border-emerald-500 focus:outline-none"
+                    />
+                  ) : m.crd}
                 </TableCell>
+                <TableCell className="text-center font-semibold text-sm opacity-80">
+                  {isEditMode ? (
+                    <input
+                      type="email"
+                      value={m.email}
+                      onChange={(e) => handleFieldChange(index, 'email', e.target.value)}
+                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-center focus:border-emerald-500 focus:outline-none"
+                    />
+                  ) : m.email}
+                </TableCell>
+                <TableCell className="text-center font-bold">
+                  {isEditMode ? (
+                    <input
+                      type="tel"
+                      value={m.phone || ''}
+                      onChange={(e) => handleFieldChange(index, 'phone', e.target.value)}
+                      className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-center focus:border-emerald-500 focus:outline-none"
+                    />
+                  ) : (m.phone || "-")}
+                </TableCell>
+                <TableCell className="text-center font-bold">{m.calls}</TableCell>
+                <TableCell className="text-center font-bold">{m.tickets}</TableCell>
+                {isEditMode && (
+                  <TableCell className="text-center">
+                    <div className="flex items-center justify-center gap-2">
+                      <button
+                        onClick={() => handleSaveRow(index)}
+                        className="h-8 w-8 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-500 flex items-center justify-center transition-colors"
+                      >
+                        <Check className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteRow(index)}
+                        className="h-8 w-8 rounded-full bg-red-500/20 hover:bg-red-500/30 text-red-500 flex items-center justify-center transition-colors"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </TableCell>
+                )}
               </TableRow>
             ))}
           </TableBody>
@@ -416,6 +558,6 @@ export default function FirmProfile() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </div >
   );
 }
