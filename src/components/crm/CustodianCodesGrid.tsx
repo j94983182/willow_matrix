@@ -83,7 +83,7 @@ const getTagColor = (name: string) => {
     return TAG_COLOR_SCHEMES[index];
 };
 
-export default function CustodianCodesGrid({ firmId, initialCustodians, staff = [] }: { firmId: string; initialCustodians: string[]; staff?: string[] }) {
+export default function CustodianCodesGrid({ firmId, initialCustodians, staff = [], refreshTrigger = 0 }: { firmId: string; initialCustodians: string[]; staff?: string[]; refreshTrigger?: number }) {
     const [codes, setCodes] = useState<CustodianCode[]>([]);
     const [loading, setLoading] = useState(true);
     const [addingTo, setAddingTo] = useState<string | null>(null);
@@ -100,7 +100,7 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
 
     useEffect(() => {
         if (firmId) fetchCodes();
-    }, [firmId]);
+    }, [firmId, refreshTrigger]);
 
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {

@@ -26,3 +26,16 @@ CREATE POLICY "Enable update for all users" ON sanctuary_staff
   FOR UPDATE USING (true);
 CREATE POLICY "Enable delete for all users" ON sanctuary_staff
   FOR DELETE USING (true);
+
+-- Add skills column for expertise tracking
+ALTER TABLE sanctuary_staff
+ADD COLUMN skills TEXT[] DEFAULT '{}';
+
+-- Create GIN index for efficient skill searching
+CREATE INDEX IF NOT EXISTS idx_sanctuary_staff_skills
+ON sanctuary_staff USING GIN (skills);
+
+-- Ensure existing records have empty array
+UPDATE sanctuary_staff
+SET skills = '{}'
+WHERE skills IS NULL;

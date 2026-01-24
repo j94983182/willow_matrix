@@ -94,6 +94,7 @@ export default function FirmProfile() {
 
   const [dbFirmData, setDbFirmData] = useState<any>(null);
   const [loading, setLoading] = useState(!staticData);
+  const [custodianRefresh, setCustodianRefresh] = useState(0);
 
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -127,6 +128,7 @@ export default function FirmProfile() {
 
   const handleSaveRow = async (index: number) => {
     const memberToUpdate = editedMembers[index];
+    const originalMember = teamMembers[index];
 
     // If it's dummy data (no ID), we can't save to DB yet (unless we handle insert, but assuming edit existing)
     if (!memberToUpdate.id) {
@@ -150,14 +152,54 @@ export default function FirmProfile() {
 
       if (error) throw error;
 
-      toast.success("Changes saved");
-      // Remove from edit mode only after successful save
-      setEditedMembers(prev => prev.filter((_, i) => i !== index));
-      fetchFirmData(false); // Refresh data source
+      // If name changed, update custodian codes assigned to this person
+      if (originalMember && originalMember.name !== memberToUpdate.name) {
+        const firmId = (data as any)?.id;
+        if (firmId) {
+          try {
+            // Fetch all custodian codes for this firm
+            const { data: custodianCodes, error: fetchError } = await supabase
+              .from('custodian_codes')
+              .select('*')
+              .eq('firm_id', firmId);
 
-      if (editedMembers.length === 1) {
-        setIsEditMode(false);
+            if (fetchError) throw fetchError;
+
+            // Update each code that has the old name in assigned_to
+            if (custodianCodes) {
+              for (const code of custodianCodes) {
+                if (code.assigned_to) {
+                  // assigned_to can have multiple names separated by commas
+                  const names = code.assigned_to.split(',').map((n: string) => n.trim());
+                  const updatedNames = names.map((n: string) =>
+                    n === originalMember.name ? memberToUpdate.name : n
+                  );
+
+                  // Only update if the name was actually in the list
+                  if (names.some((n: string) => n === originalMember.name)) {
+                    const { error: updateError } = await supabase
+                      .from('custodian_codes')
+                      .update({ assigned_to: updatedNames.join(', ') })
+                      .eq('id', code.id);
+
+                    if (updateError) {
+                      console.error('Failed to update custodian code:', updateError);
+                    }
+                  }
+                }
+              }
+            }
+          } catch (e) {
+            console.error('Error updating custodian codes:', e);
+            // Don't fail the whole operation, just log it
+          }
+        }
       }
+
+      toast.success("Changes saved");
+      fetchFirmData(false); // Refresh data source
+      setCustodianRefresh(prev => prev + 1); // Trigger custodian codes refetch
+      setIsEditMode(false); // Exit edit mode after save
     } catch (e) {
       console.error(e);
       toast.error("Failed to save changes");
@@ -566,6 +608,7 @@ export default function FirmProfile() {
         firmId={(data as any).id}
         initialCustodians={data.custodians || data.tags || []}
         staff={teamMembers.map(m => m.name)}
+        refreshTrigger={custodianRefresh}
       />
 
       {/* MODALS */}
