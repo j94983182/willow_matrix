@@ -13,6 +13,11 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/ui/card";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 import { Button } from "@/components/ui/button";
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
@@ -25,7 +30,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import CustodianCodesGrid from "@/components/crm/CustodianCodesGrid";
-import { ChevronDown, Loader2, Download, FileText, MoreVertical, Pencil, Plus, Check, Trash2, Mail, Ticket, Phone, X } from "lucide-react";
+import { ChevronDown, Loader2, Download, FileText, MoreVertical, Pencil, Plus, Check, Trash2, Mail, Ticket, Phone, X, BarChart2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -109,6 +114,7 @@ export default function FirmProfile() {
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editFirmModalOpen, setEditFirmModalOpen] = useState(false);
+  const [isEditingFirm, setIsEditingFirm] = useState(false);
 
   const [editingStaff, setEditingStaff] = useState<any>(null);
   const [editingRowIndex, setEditingRowIndex] = useState<number | null>(null);
@@ -117,7 +123,7 @@ export default function FirmProfile() {
   const [editFirmForm, setEditFirmForm] = useState({ name: "", phone: "", email: "", crd: "", address: "" });
   const [addForm, setAddForm] = useState({ name: "", email: "", phone: "", role: "Financial Advisor", pin: "", crd: "" });
 
-  const data = useMemo(() => staticData || dbFirmData, [staticData, dbFirmData]);
+  const data = useMemo(() => dbFirmData || staticData, [staticData, dbFirmData]);
 
   const firmDocsInputRef = useRef<HTMLInputElement>(null);
   const miscDocsInputRef = useRef<HTMLInputElement>(null);
@@ -392,59 +398,181 @@ export default function FirmProfile() {
       <Card className="bg-card border border-border/10 shadow-sm rounded-2xl overflow-hidden">
         {/* Row 1: Headers */}
         <div className="px-6 py-3 bg-muted/30 border-b border-white/5">
-          <div className="grid grid-cols-2 md:grid-cols-7 gap-4 w-full text-sm font-bold text-muted-foreground uppercase tracking-widest items-center">
-            <div className="text-left">CRD</div>
-            <div className="hidden md:block text-left">Email</div>
-            <div className="text-left">Phone</div>
-            <div className="hidden md:block col-span-2 text-left">Address</div>
-            <div className="hidden md:block text-left">Total Aum</div>
-            <div className="hidden md:block"></div>
+          <div className="flex w-full justify-between items-center gap-6 text-sm font-bold text-muted-foreground uppercase tracking-widest">
+            <div className="flex-1 hidden md:block text-left">Email</div>
+            <div className="flex-1 text-left">Phone</div>
+            <div className="flex-[2] hidden md:block text-left">Address</div>
+            <div className="flex-1 text-left">CRD</div>
+            <div className="flex-1 hidden md:block text-left">Total Aum</div>
+            <div className="flex-1 hidden md:block text-left">Total Accts</div>
+            <div className="w-[100px] hidden md:block text-right shrink-0 -mr-6">Efficiency</div>
+            <div className="w-[50px] hidden md:block shrink-0"></div>
           </div>
         </div>
 
         {/* Row 2: Data */}
         <div className="px-6 py-4">
-          <div className="grid grid-cols-2 md:grid-cols-7 gap-4 w-full items-center text-base font-medium text-foreground">
-            <div className="text-left">{data.firmInfo?.crd || "-"}</div>
-            <div className="hidden md:block text-left truncate">{data.firmInfo?.email || "-"}</div>
-            <div className="text-left">{data.firmInfo?.phone || "-"}</div>
-            <div className="hidden md:block col-span-2 text-left truncate">{data.firmInfo?.address || "-"}</div>
-            <div className="hidden md:block text-left font-semibold text-emerald-500">
+          <div className="flex w-full justify-between items-center gap-6 text-base font-medium text-foreground">
+            <div className="flex-1 hidden md:block text-left truncate">
+              {isEditingFirm ? (
+                <input
+                  type="email"
+                  value={editFirmForm.email}
+                  onChange={(e) => setEditFirmForm(prev => ({ ...prev, email: e.target.value }))}
+                  className="w-full bg-transparent border border-white/10 rounded px-2 py-1 focus:border-emerald-500 focus:outline-none text-sm"
+                />
+              ) : (data.firmInfo?.email || "-")}
+            </div>
+            <div className="flex-1 text-left">
+              {isEditingFirm ? (
+                <input
+                  type="tel"
+                  value={editFirmForm.phone}
+                  onChange={(e) => setEditFirmForm(prev => ({ ...prev, phone: e.target.value }))}
+                  className="w-full bg-transparent border border-white/10 rounded px-2 py-1 focus:border-emerald-500 focus:outline-none text-sm"
+                />
+              ) : (data.firmInfo?.phone || "-")}
+            </div>
+            <div className="flex-[2] hidden md:block text-left truncate" title={data.firmInfo?.address || ""}>
+              {isEditingFirm ? (
+                <input
+                  type="text"
+                  value={editFirmForm.address}
+                  onChange={(e) => setEditFirmForm(prev => ({ ...prev, address: e.target.value }))}
+                  className="w-full bg-transparent border border-white/10 rounded px-2 py-1 focus:border-emerald-500 focus:outline-none text-sm"
+                />
+              ) : (data.firmInfo?.address || "-")}
+            </div>
+            <div className="flex-1 text-left">
+              {isEditingFirm ? (
+                <input
+                  type="text"
+                  value={editFirmForm.crd}
+                  onChange={(e) => setEditFirmForm(prev => ({ ...prev, crd: e.target.value }))}
+                  className="w-full bg-transparent border border-white/10 rounded px-2 py-1 focus:border-emerald-500 focus:outline-none text-sm"
+                />
+              ) : (data.firmInfo?.crd || "-")}
+            </div>
+            <div className="flex-1 hidden md:block text-left font-semibold">
               ${(parseInt(data.firmInfo?.crd || "99") % 9) + 1}.{(parseInt(data.firmInfo?.crd || "88") % 9)}B
+            </div>
+            <div className="flex-1 hidden md:block text-left font-semibold">
+              {(parseInt(data.firmInfo?.crd || "99") % 1500) + 400}
+            </div>
+            <div className="w-[100px] hidden md:block text-left font-semibold shrink-0 -mr-6">
+              {(() => {
+                const calls = teamMembers.reduce((acc, m) => acc + (parseInt(m.calls || "0") || 0), 0);
+                const tickets = teamMembers.reduce((acc, m) => acc + (parseInt(m.tickets || "0") || 0), 0);
+                const interactions = calls + (tickets * 1.5);
+
+                const employees = teamMembers.length || 1;
+                const accts = (parseInt(data.firmInfo?.crd || "99") % 1500) + 400;
+                const staffDensity = employees / accts;
+
+                const aumBillions = ((parseInt(data.firmInfo?.crd || "99") % 9) + 1) + ((parseInt(data.firmInfo?.crd || "88") % 9) / 10);
+                const aumMillions = aumBillions * 1000;
+
+                // Formula: Efficiency = AUM / (Interaction Volume * Staff Density)
+                // Scalar: / 30 to normalize to 0-100 scale
+                const rawScore = aumMillions / (interactions * staffDensity || 0.001);
+                const finalScore = Math.min(100, rawScore / 30);
+
+                const color = finalScore > 75 ? "text-emerald-500" : finalScore > 40 ? "text-yellow-500" : "text-red-500";
+
+                return (
+                  <HoverCard>
+                    <HoverCardTrigger asChild>
+                      <span className={`${color} cursor-default border-b border-dashed border-white/20`}>{finalScore.toFixed(0)}</span>
+                    </HoverCardTrigger>
+                    <HoverCardContent className="w-80 bg-zinc-900 border-white/10 p-4 shadow-xl z-50">
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-semibold text-white">Efficiency Score</h4>
+                        <div className="text-xs text-zinc-400 space-y-1">
+                          <p>Score reflects AUM value vs. operational drag.</p>
+                          <div className="pt-2 grid grid-cols-2 gap-1 text-zinc-300">
+                            <span>AUM Value:</span> <span className="text-right font-mono">${aumBillions.toFixed(2)}B</span>
+                            <span>Total Accounts:</span> <span className="text-right font-mono">{accts}</span>
+                            <span>Interactions:</span> <span className="text-right font-mono">{interactions.toFixed(1)}</span>
+                            <span>Staff Density:</span> <span className="text-right font-mono">{staffDensity.toFixed(4)}</span>
+                          </div>
+                          <div className="pt-2 border-t border-white/10 mt-2 flex justify-between items-center font-bold">
+                            <span className="text-zinc-300">Final Score:</span>
+                            <span className={color}>{finalScore.toFixed(0)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </HoverCardContent>
+                  </HoverCard>
+                );
+              })()}
             </div>
 
             {/* Action Button in the last column */}
-            <div className="hidden md:flex justify-end">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white">
-                    <MoreVertical className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-40 bg-zinc-900 border-white/10 text-white rounded-xl p-1">
-                  <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 mb-1 rounded-lg" onClick={() => { if (data.firmInfo?.email) window.location.href = `mailto:${data.firmInfo.email}`; }}>
-                    <Mail className="h-3.5 w-3.5 text-blue-500" />
-                    <span className="text-sm font-medium">Email</span>
-                  </DropdownMenuItem>
+            <div className="w-[50px] hidden md:flex justify-end shrink-0">
+              {isEditingFirm ? (
+                <div className="flex items-center gap-1">
+                  <button onClick={async () => {
+                    const currentData = dbFirmData || staticData;
+                    const updated = {
+                      ...currentData,
+                      firmInfo: {
+                        ...currentData.firmInfo,
+                        email: editFirmForm.email,
+                        phone: editFirmForm.phone,
+                        address: editFirmForm.address,
+                        crd: editFirmForm.crd
+                      }
+                    };
+                    setDbFirmData(updated);
 
-                  <DropdownMenuItem asChild>
-                    <Link href={`/tickets/create?firm=${encodeURIComponent(decoded || '')}`} className="flex w-full cursor-pointer items-center gap-2 rounded-lg py-1.5 px-2 text-sm font-medium hover:bg-red-500/20 focus:bg-red-500/20">
-                      <Ticket className="h-3.5 w-3.5 text-red-500" />
-                      <span>Ticket</span>
-                    </Link>
-                  </DropdownMenuItem>
+                    if (currentData.id) {
+                      await supabase.from('partner_firms').update({
+                        email: editFirmForm.email,
+                        phone: editFirmForm.phone
+                      }).eq('id', currentData.id);
+                    }
 
-                  <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 mb-1 rounded-lg" onClick={() => { setEditFirmForm({ name: decoded, phone: data.firmInfo?.phone || "", email: data.firmInfo?.email || "", crd: data.firmInfo?.crd || "", address: data.firmInfo?.address || "" }); setEditFirmModalOpen(true); }}>
-                    <Pencil className="h-3.5 w-3.5 text-yellow-500" />
-                    <span>Edit</span>
-                  </DropdownMenuItem>
+                    setIsEditingFirm(false);
+                    toast.success("Firm details updated");
+                  }} className="h-8 w-8 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-500 flex items-center justify-center transition-colors"><Check className="h-4 w-4" /></button>
+                  <button onClick={() => setIsEditingFirm(false)} className="h-8 w-8 rounded-full bg-red-500/20 hover:bg-red-500/30 text-red-500 flex items-center justify-center transition-colors"><X className="h-4 w-4" /></button>
+                </div>
+              ) : (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white">
+                      <MoreVertical className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-40 bg-zinc-900 border-white/10 text-white rounded-xl p-1">
+                    <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 mb-1 rounded-lg" onClick={() => { if (data.firmInfo?.email) window.location.href = `mailto:${data.firmInfo.email}`; }}>
+                      <Mail className="h-3.5 w-3.5 text-blue-500" />
+                      <span className="text-sm font-medium">Email</span>
+                    </DropdownMenuItem>
 
-                  <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 rounded-lg">
-                    <Phone className="h-3.5 w-3.5 text-emerald-500" />
-                    <span className="text-sm font-medium">Call</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    <DropdownMenuItem asChild>
+                      <Link href={`/tickets/create?firm=${encodeURIComponent(decoded || '')}`} className="flex w-full cursor-pointer items-center gap-2 rounded-lg py-1.5 px-2 text-sm font-medium hover:bg-red-500/20 focus:bg-red-500/20">
+                        <Ticket className="h-3.5 w-3.5 text-red-500" />
+                        <span>Ticket</span>
+                      </Link>
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 mb-1 rounded-lg" onClick={() => { setEditFirmForm({ name: decoded, phone: data.firmInfo?.phone || "", email: data.firmInfo?.email || "", crd: data.firmInfo?.crd || "", address: data.firmInfo?.address || "" }); setIsEditingFirm(true); }}>
+                      <Pencil className="h-3.5 w-3.5 text-yellow-500" />
+                      <span>Edit</span>
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 mb-1 rounded-lg">
+                      <Phone className="h-3.5 w-3.5 text-emerald-500" />
+                      <span className="text-sm font-medium">Call</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 rounded-lg">
+                      <BarChart2 className="h-3.5 w-3.5 text-purple-500" />
+                      <span className="text-sm font-medium">Metrics</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
             </div>
           </div>
         </div>
@@ -458,12 +586,12 @@ export default function FirmProfile() {
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left w-[200px]">Title</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Login ID</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">PIN</TableHead>
-              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">CRD</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Email</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Phone</TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">CRD</TableHead>
               <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Calls</TableHead>
-              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-left">Tickets</TableHead>
-              <TableHead className="text-right pr-6"></TableHead>
+              <TableHead className="font-bold text-sm uppercase tracking-widest text-muted-foreground text-right w-[100px]">Tickets</TableHead>
+              <TableHead className="text-right pr-6 w-[50px]"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -504,35 +632,25 @@ export default function FirmProfile() {
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="text-left text-sm font-medium font-mono text-white/60">
+                  <TableCell className="text-left font-bold text-white">
                     {isEditing ? (
                       <input
                         type="text"
                         value={displayMember.loginId || ''}
                         onChange={(e) => handleFieldChange(index, 'loginId', e.target.value)}
-                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left text-sm font-mono focus:border-emerald-500 focus:outline-none"
+                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
                       />
                     ) : displayMember.loginId}
                   </TableCell>
-                  <TableCell className="text-left text-sm font-medium font-mono text-white/60">
+                  <TableCell className="text-left font-bold text-white">
                     {isEditing ? (
                       <input
                         type="text"
                         value={displayMember.pin}
                         onChange={(e) => handleFieldChange(index, 'pin', e.target.value)}
-                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left text-sm font-mono focus:border-emerald-500 focus:outline-none"
-                      />
-                    ) : displayMember.pin}
-                  </TableCell>
-                  <TableCell className="text-left font-bold text-white/60">
-                    {isEditing ? (
-                      <input
-                        type="text"
-                        value={displayMember.crd}
-                        onChange={(e) => handleFieldChange(index, 'crd', e.target.value)}
                         className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
                       />
-                    ) : displayMember.crd}
+                    ) : displayMember.pin}
                   </TableCell>
                   <TableCell className="text-left font-bold text-white/80">
                     {isEditing ? (
@@ -554,9 +672,19 @@ export default function FirmProfile() {
                       />
                     ) : (displayMember.phone || "-")}
                   </TableCell>
-                  <TableCell className="text-left font-bold text-white/60">{displayMember.calls}</TableCell>
-                  <TableCell className="text-left font-bold text-white/60">{displayMember.tickets}</TableCell>
-                  <TableCell className="text-center">
+                  <TableCell className="text-left font-bold text-white">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={displayMember.crd}
+                        onChange={(e) => handleFieldChange(index, 'crd', e.target.value)}
+                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
+                      />
+                    ) : displayMember.crd}
+                  </TableCell>
+                  <TableCell className="text-left font-bold text-white">{displayMember.calls}</TableCell>
+                  <TableCell className="text-left font-bold text-white w-[100px]">{displayMember.tickets}</TableCell>
+                  <TableCell className="text-center w-[50px]">
                     {isEditing ? (
                       <div className="flex items-center justify-center gap-2">
                         <button
@@ -609,9 +737,13 @@ export default function FirmProfile() {
                               <Pencil className="h-3.5 w-3.5 text-yellow-500" />
                               <span className="text-sm font-medium">Edit</span>
                             </DropdownMenuItem>
-                            <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 rounded-lg">
+                            <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 mb-1 rounded-lg">
                               <Phone className="h-3.5 w-3.5 text-emerald-500" />
                               <span className="text-sm font-medium">Call</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 rounded-lg">
+                              <BarChart2 className="h-3.5 w-3.5 text-purple-500" />
+                              <span className="text-sm font-medium">Metrics</span>
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
