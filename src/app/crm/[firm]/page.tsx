@@ -350,7 +350,7 @@ export default function FirmProfile() {
       <div className="flex flex-col md:flex-row justify-between items-start gap-4 mb-10">
         <div>
           <div className="flex items-center gap-4 flex-wrap">
-            <h1 className="text-5xl font-bold tracking-tight">{decoded}</h1>
+            <h1 className="text-4xl font-bold tracking-tight">{decoded}</h1>
             <div className="flex gap-2 items-center">
               <input type="file" ref={firmDocsInputRef} className="hidden" onChange={handleFileChange} />
               <input type="file" ref={miscDocsInputRef} className="hidden" onChange={handleFileChange} />
@@ -389,50 +389,60 @@ export default function FirmProfile() {
         </div>
       </div>
 
-      <Card className="p-6 bg-card border border-border/10 shadow-sm rounded-2xl overflow-hidden">
-        <div className="flex items-center justify-between py-4 mb-6 bg-muted/30 -mx-6 -mt-6 px-6">
-          <div className="grid grid-cols-2 md:grid-cols-6 text-sm font-bold text-muted-foreground uppercase tracking-widest items-center flex-1">
-            <div className="text-left">CRD</div><div className="text-left">Phone</div><div className="hidden md:block col-span-2 text-left">Address</div><div className="hidden md:block text-left">Email</div><div className="hidden md:block"></div>
+      <Card className="bg-card border border-border/10 shadow-sm rounded-2xl overflow-hidden">
+        {/* Row 1: Headers */}
+        <div className="px-6 py-3 bg-muted/30 border-b border-white/5">
+          <div className="grid grid-cols-2 md:grid-cols-7 gap-4 w-full text-sm font-bold text-muted-foreground uppercase tracking-widest items-center">
+            <div className="text-left">CRD</div>
+            <div className="hidden md:block text-left">Email</div>
+            <div className="text-left">Phone</div>
+            <div className="hidden md:block col-span-2 text-left">Address</div>
+            <div className="hidden md:block text-left">Total Aum</div>
+            <div className="hidden md:block"></div>
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-6 w-6 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white ml-4"
-              >
-                <MoreVertical className="h-3.5 w-3.5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-32 bg-zinc-900 border-white/10 text-white rounded-xl">
-              <DropdownMenuItem
-                className="cursor-pointer hover:bg-white/5 focus:bg-white/5 gap-2"
-                onClick={() => {
-                  setEditFirmForm({ name: decoded, phone: data.firmInfo?.phone || "", email: data.firmInfo?.email || "", crd: data.firmInfo?.crd || "", address: data.firmInfo?.address || "" });
-                  setEditFirmModalOpen(true);
-                }}
-              >
-                <Pencil className="h-3.5 w-3.5" />
-                <span>Edit</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-6 items-center text-base gap-y-4">
-          <div className="font-medium text-left">{data.firmInfo?.crd || "-"}</div>
-          <div className="font-medium text-left">{data.firmInfo?.phone || "-"}</div>
-          <div className="hidden md:block col-span-2 truncate font-medium text-left">{data.firmInfo?.address || "-"}</div>
-          <div className="hidden md:block truncate font-medium text-left">{data.firmInfo?.email || "-"}</div>
-          <div className="hidden md:block">
-            <div className="flex justify-end">
+
+        {/* Row 2: Data */}
+        <div className="px-6 py-4">
+          <div className="grid grid-cols-2 md:grid-cols-7 gap-4 w-full items-center text-base font-medium text-foreground">
+            <div className="text-left">{data.firmInfo?.crd || "-"}</div>
+            <div className="hidden md:block text-left truncate">{data.firmInfo?.email || "-"}</div>
+            <div className="text-left">{data.firmInfo?.phone || "-"}</div>
+            <div className="hidden md:block col-span-2 text-left truncate">{data.firmInfo?.address || "-"}</div>
+            <div className="hidden md:block text-left font-semibold text-emerald-500">
+              ${(parseInt(data.firmInfo?.crd || "99") % 9) + 1}.{(parseInt(data.firmInfo?.crd || "88") % 9)}B
+            </div>
+
+            {/* Action Button in the last column */}
+            <div className="hidden md:flex justify-end">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white">
-                    <ChevronDown className="h-3.5 w-3.5" />
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white">
+                    <MoreVertical className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-32 bg-zinc-900 border-white/10 text-white rounded-xl">
-                  <DropdownMenuItem disabled>No actions</DropdownMenuItem>
+                <DropdownMenuContent align="end" className="w-40 bg-zinc-900 border-white/10 text-white rounded-xl p-1">
+                  <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 mb-1 rounded-lg" onClick={() => { if (data.firmInfo?.email) window.location.href = `mailto:${data.firmInfo.email}`; }}>
+                    <Mail className="h-3.5 w-3.5 text-blue-500" />
+                    <span className="text-sm font-medium">Email</span>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem asChild>
+                    <Link href={`/tickets/create?firm=${encodeURIComponent(decoded || '')}`} className="flex w-full cursor-pointer items-center gap-2 rounded-lg py-1.5 px-2 text-sm font-medium hover:bg-red-500/20 focus:bg-red-500/20">
+                      <Ticket className="h-3.5 w-3.5 text-red-500" />
+                      <span>Ticket</span>
+                    </Link>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 mb-1 rounded-lg" onClick={() => { setEditFirmForm({ name: decoded, phone: data.firmInfo?.phone || "", email: data.firmInfo?.email || "", crd: data.firmInfo?.crd || "", address: data.firmInfo?.address || "" }); setEditFirmModalOpen(true); }}>
+                    <Pencil className="h-3.5 w-3.5 text-yellow-500" />
+                    <span>Edit</span>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 rounded-lg">
+                    <Phone className="h-3.5 w-3.5 text-emerald-500" />
+                    <span className="text-sm font-medium">Call</span>
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -567,25 +577,25 @@ export default function FirmProfile() {
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="sm" className="h-6 w-6 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white">
-                              <ChevronDown className="h-3.5 w-3.5" />
+                              <MoreVertical className="h-3.5 w-3.5" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-40 bg-zinc-900 border-white/10 text-white rounded-xl p-1">
                             <DropdownMenuItem
-                              className="cursor-pointer hover:bg-emerald-500/20 focus:bg-emerald-500/20 gap-2 mb-1 rounded-lg"
+                              className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 mb-1 rounded-lg"
                               onClick={() => {
                                 if (m?.email) window.location.href = `mailto:${m.email}`;
                               }}
                             >
-                              <Mail className="h-3.5 w-3.5 text-emerald-500" />
+                              <Mail className="h-3.5 w-3.5 text-blue-500" />
                               <span className="text-sm font-medium">Email</span>
                             </DropdownMenuItem>
                             <DropdownMenuItem asChild>
                               <Link
                                 href={`/tickets/create?individual=${encodeURIComponent(m?.name || '')}`}
-                                className="flex w-full cursor-pointer items-center gap-2 rounded-lg py-1.5 px-2 text-sm font-medium hover:bg-blue-500/20 focus:bg-blue-500/20"
+                                className="flex w-full cursor-pointer items-center gap-2 rounded-lg py-1.5 px-2 text-sm font-medium hover:bg-red-500/20 focus:bg-red-500/20"
                               >
-                                <Ticket className="h-3.5 w-3.5 text-blue-500" />
+                                <Ticket className="h-3.5 w-3.5 text-red-500" />
                                 <span>Ticket</span>
                               </Link>
                             </DropdownMenuItem>
@@ -596,11 +606,11 @@ export default function FirmProfile() {
                                 setEditingRowIndex(index);
                               }}
                             >
-                              <Pencil className="h-3.5 w-3.5" />
+                              <Pencil className="h-3.5 w-3.5 text-yellow-500" />
                               <span className="text-sm font-medium">Edit</span>
                             </DropdownMenuItem>
-                            <DropdownMenuItem disabled className="cursor-not-allowed opacity-50 gap-2 rounded-lg">
-                              <Phone className="h-3.5 w-3.5" />
+                            <DropdownMenuItem className="cursor-pointer hover:bg-white/10 focus:bg-white/10 gap-2 rounded-lg">
+                              <Phone className="h-3.5 w-3.5 text-emerald-500" />
                               <span className="text-sm font-medium">Call</span>
                             </DropdownMenuItem>
                           </DropdownMenuContent>

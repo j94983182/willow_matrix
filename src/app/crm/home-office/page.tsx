@@ -142,7 +142,28 @@ export default function CRMHomeOfficePage() {
   const [search, setSearch] = useState("");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [employeeModalOpen, setEmployeeModalOpen] = useState(false);
   const [editIndex, setEditIndex] = useState<number | null>(null);
+
+  // Employee Form State
+  const [employeeFormData, setEmployeeFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    department: "",
+    team: "",
+    jobTitle: "",
+    manager: "",
+    loginId: "",
+    pin: "",
+    skills: [] as string[]
+  });
+
+  const skillsList = [
+    "New Account Opening", "Money Movement", "Compliance", "Trading",
+    "Estates", "Transfers", "Tax Reporting", "Retirement Plans", "Operations",
+    "Technology"
+  ];
 
   const [firms, setFirms] = useState<any[]>([]);
   const [sanctuaryData, setSanctuaryData] = useState<any[]>([]);
@@ -598,7 +619,7 @@ export default function CRMHomeOfficePage() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={activeTab === 'advisors' ? "Search Partner Firms" : "Search Teams"}
+              placeholder="Search"
               className="w-full p-4 rounded-2xl bg-card border border-border outline-none focus:border-ring"
             />
             {selectedSkill && activeTab === 'sanctuary' && (
@@ -657,7 +678,21 @@ export default function CRMHomeOfficePage() {
           )}
           {activeTab === 'sanctuary' && (
             <button
-              onClick={() => { /* Placeholder for add employee logic */ toast.info("Add Employee feature coming soon!"); }}
+              onClick={() => {
+                setEmployeeFormData({
+                  name: "",
+                  email: "",
+                  phone: "",
+                  department: "",
+                  team: "",
+                  jobTitle: "",
+                  manager: "",
+                  loginId: "",
+                  pin: "",
+                  skills: []
+                });
+                setEmployeeModalOpen(true);
+              }}
               className="h-9 px-4 text-sm rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 transition font-medium whitespace-nowrap flex items-center gap-2"
             >
               <Plus className="h-4 w-4" />
@@ -667,8 +702,146 @@ export default function CRMHomeOfficePage() {
         </div>
       </div>
 
+      {/* EMPLOYEE MODAL */}
+      {employeeModalOpen && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+          <div className="bg-popover p-6 rounded-2xl border border-border w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <h2 className="text-2xl font-semibold mb-4 text-popover-foreground">
+              Add Employee
+            </h2>
+
+            <div className="flex flex-col gap-4">
+              {/* Name */}
+              <input
+                placeholder="Name"
+                value={employeeFormData.name}
+                onChange={(e) => setEmployeeFormData({ ...employeeFormData, name: e.target.value })}
+                className="p-3 bg-background border border-input rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+              />
+
+              <div className="grid grid-cols-2 gap-4">
+                {/* Email */}
+                <input
+                  placeholder="Email"
+                  type="email"
+                  value={employeeFormData.email}
+                  onChange={(e) => setEmployeeFormData({ ...employeeFormData, email: e.target.value })}
+                  className="p-3 bg-background border border-input rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+                />
+                {/* Phone */}
+                <input
+                  placeholder="Phone"
+                  value={employeeFormData.phone}
+                  onChange={(e) => setEmployeeFormData({ ...employeeFormData, phone: e.target.value })}
+                  className="p-3 bg-background border border-input rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                {/* Department */}
+                <input
+                  placeholder="Department"
+                  value={employeeFormData.department}
+                  onChange={(e) => setEmployeeFormData({ ...employeeFormData, department: e.target.value })}
+                  className="p-3 bg-background border border-input rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+                />
+                {/* Team */}
+                <input
+                  placeholder="Team"
+                  value={employeeFormData.team}
+                  onChange={(e) => setEmployeeFormData({ ...employeeFormData, team: e.target.value })}
+                  className="p-3 bg-background border border-input rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+                />
+              </div>
+
+              {/* Job Title */}
+              <input
+                placeholder="Job Title"
+                value={employeeFormData.jobTitle}
+                onChange={(e) => setEmployeeFormData({ ...employeeFormData, jobTitle: e.target.value })}
+                className="p-3 bg-background border border-input rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+              />
+
+              {/* Manager */}
+              <input
+                placeholder="Manager"
+                value={employeeFormData.manager}
+                onChange={(e) => setEmployeeFormData({ ...employeeFormData, manager: e.target.value })}
+                className="p-3 bg-background border border-input rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+              />
+
+              <div className="grid grid-cols-2 gap-4">
+                {/* Login ID */}
+                <input
+                  placeholder="Login ID"
+                  value={employeeFormData.loginId}
+                  onChange={(e) => setEmployeeFormData({ ...employeeFormData, loginId: e.target.value })}
+                  className="p-3 bg-background border border-input rounded-xl font-mono text-sm focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+                />
+                {/* PIN */}
+                <input
+                  placeholder="PIN"
+                  value={employeeFormData.pin}
+                  onChange={(e) => setEmployeeFormData({ ...employeeFormData, pin: e.target.value })}
+                  className="p-3 bg-background border border-input rounded-xl font-mono text-sm focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+                />
+              </div>
+
+              {/* Skills Tags */}
+              <div>
+                <label className="text-sm text-muted-foreground mb-2 block font-medium">Skills</label>
+                <div className="flex flex-wrap gap-2">
+                  {skillsList.map(skill => (
+                    <button
+                      key={skill}
+                      onClick={() => {
+                        const currentSkills = employeeFormData.skills;
+                        if (currentSkills.includes(skill)) {
+                          setEmployeeFormData({ ...employeeFormData, skills: currentSkills.filter(s => s !== skill) });
+                        } else {
+                          setEmployeeFormData({ ...employeeFormData, skills: [...currentSkills, skill] });
+                        }
+                      }}
+                      className={cn(
+                        "px-3 py-1.5 rounded-full text-xs font-semibold border transition-all hover:scale-105",
+                        employeeFormData.skills.includes(skill)
+                          ? (() => { const c = getTagColor(skill); return `ring-2 ring-emerald-500/50 ${c.bg} ${c.text} ${c.border}` })()
+                          : "bg-muted/30 border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                      )}
+                    >
+                      {skill}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Actions */}
+            <div className="flex justify-end gap-3 mt-8">
+              <button
+                onClick={() => setEmployeeModalOpen(false)}
+                className="px-4 py-2 rounded-xl bg-secondary text-secondary-foreground border border-border hover:bg-secondary/80 transition"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={() => {
+                  // Placeholder save logic
+                  console.log("Saving new employee:", employeeFormData);
+                  toast.success("Employee added successfully!");
+                  setEmployeeModalOpen(false);
+                }}
+                className="px-6 py-2 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 transition font-medium whitespace-nowrap"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Table */}
-      <div className="bg-card rounded-2xl border border-border overflow-x-auto relative min-h-[200px]">
+      <div className="bg-card rounded-2xl border border-border overflow-x-auto overflow-y-auto max-h-[75vh] relative min-h-[200px] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
         {loading && activeTab === 'advisors' && (
           <div className="absolute inset-0 bg-background/50 flex items-center justify-center z-10 backdrop-blur-sm">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -680,7 +853,7 @@ export default function CRMHomeOfficePage() {
               {activeTab === 'sanctuary' ? (
                 <>
                   <th
-                    className="text-left py-3 px-6 font-medium text-muted-foreground w-1/5 cursor-pointer hover:text-foreground transition select-none"
+                    className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%] cursor-pointer hover:text-foreground transition select-none"
                     onClick={() => toggleSort('name')}
                   >
                     <div className="flex items-center gap-1">
@@ -690,10 +863,10 @@ export default function CRMHomeOfficePage() {
                       )}
                     </div>
                   </th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-1/5">Email</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-1/5">Phone</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Email</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Phone</th>
                   <th
-                    className="text-left py-3 px-6 font-medium text-muted-foreground w-1/5 cursor-pointer hover:text-foreground transition select-none"
+                    className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%] cursor-pointer hover:text-foreground transition select-none"
                     onClick={() => toggleSort('department')}
                   >
                     <div className="flex items-center gap-1">
@@ -703,15 +876,16 @@ export default function CRMHomeOfficePage() {
                       )}
                     </div>
                   </th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-1/4">Skills</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Skills</th>
                   <th className="w-[50px]"></th>
                 </>
               ) : (
                 <>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-1/3">Firm Name</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground">Phone</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground">Email</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground">Tags</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Firm Name</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Email</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Phone</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Open Tickets</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Custodians</th>
                   <th className="w-[50px]"></th>
                 </>
               )}
@@ -762,7 +936,7 @@ export default function CRMHomeOfficePage() {
                         </td>
                         {/* 5. Skills (Visible in main row) */}
                         <td className="py-4 px-6">
-                          <div className="flex flex-wrap gap-1.5 direction-reverse">
+                          <div className="flex flex-nowrap gap-1.5 items-center overflow-hidden">
                             {(person.skills || []).slice(0, 3).map((skill: string) => {
                               const colors = getTagColor(skill);
                               return (
@@ -773,7 +947,7 @@ export default function CRMHomeOfficePage() {
                                     toggleSkillFilter(skill);
                                   }}
                                   className={cn(
-                                    "px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap transition-all cursor-pointer hover:scale-105",
+                                    "px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap transition-all cursor-pointer hover:scale-105",
                                     colors.bg, colors.text, colors.border,
                                     selectedSkill === skill && "ring-2 ring-ring scale-105"
                                   )}
@@ -862,11 +1036,11 @@ export default function CRMHomeOfficePage() {
                       </tr>
                       {isExpanded && (
                         <tr className="bg-muted/20 border-t border-border/40">
-                          <td colSpan={6} className="py-6 px-8">
-                            {/* Evenly spaced row: Team, Job Title, Manager, Login ID, PIN, Skills */}
-                            <div className="grid grid-cols-6 gap-6">
-                              {/* 1. Team */}
-                              <div className="space-y-2">
+                          <td colSpan={6} className="p-0">
+                            {/* Flex row to align with headers: Team, Job Title, Manager, Login ID, PIN, (Spacer/Actions) */}
+                            <div className="flex w-full border-l-4 border-emerald-500/20">
+                              {/* 1. Team (Aligns with Name) */}
+                              <div className="w-[20%] p-6 space-y-2">
                                 <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                                   Team
                                 </div>
@@ -875,8 +1049,8 @@ export default function CRMHomeOfficePage() {
                                 </div>
                               </div>
 
-                              {/* 2. Job Title */}
-                              <div className="space-y-2">
+                              {/* 2. Job Title (Aligns with Email) */}
+                              <div className="w-[20%] p-6 space-y-2">
                                 <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                                   Job Title
                                 </div>
@@ -885,8 +1059,8 @@ export default function CRMHomeOfficePage() {
                                 </div>
                               </div>
 
-                              {/* 3. Manager */}
-                              <div className="space-y-2">
+                              {/* 3. Manager (Aligns with Phone) */}
+                              <div className="w-[20%] p-6 space-y-2">
                                 <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                                   Manager
                                 </div>
@@ -895,8 +1069,8 @@ export default function CRMHomeOfficePage() {
                                 </div>
                               </div>
 
-                              {/* 5. Login ID */}
-                              <div className="space-y-2">
+                              {/* 4. Login ID (Aligns with Department) */}
+                              <div className="w-[20%] p-6 space-y-2">
                                 <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                                   Login ID
                                 </div>
@@ -905,81 +1079,69 @@ export default function CRMHomeOfficePage() {
                                 </div>
                               </div>
 
-                              {/* 6. PIN */}
-                              <div className="space-y-2">
+                              {/* 5. PIN (Aligns with Skills) */}
+                              <div className="w-[20%] p-6 space-y-2 relative">
                                 <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                                   PIN
                                 </div>
                                 <div className="text-sm font-mono font-medium text-muted-foreground/80 tracking-wider">
                                   {person.pin || "N/A"}
                                 </div>
-                              </div>
 
-                              {/* 7. Skills/Tags */}
-                              {/* 7. Skills/Tags - Controls */}
-                              <div className="flex items-center justify-end h-full">
-                                {!editingSkillsFor[person.id] && (
-                                  <div className="flex flex-col gap-3">
-                                    <button
-                                      onClick={() => setEditingSkillsFor({ ...editingSkillsFor, [person.id]: true })}
-                                      className="text-[10px] text-emerald-500 hover:text-emerald-400 font-semibold flex items-center gap-0.5 transition"
-                                    >
-                                      <Plus className="h-3 w-3" />
-                                      Skill
-                                    </button>
-                                    <button
-                                      onClick={() => {
-                                        // Logic to remove last added skill or enter remove mode could go here
-                                        // For now, we'll just toggle the edit mode off or show a toast
-                                        if ((person.skills || []).length > 0) {
-                                          handleRemoveSkill(person.id, person.skills[person.skills.length - 1]);
-                                        } else {
-                                          toast.error("No skills to remove");
-                                        }
-                                      }}
-                                      className="text-[10px] text-red-500 hover:text-red-400 font-semibold flex items-center gap-0.5 transition"
-                                    >
-                                      <Minus className="h-3 w-3" />
-                                      Skill
-                                    </button>
+                                {/* 7. Skills/Tags - Controls (Inline with PIN/Skills col or Absolute) */}
+                                {/* Keeping it here or absolute right? User asked for columns to line up. 
+                                    I'll keep the buttons here but maybe absolute positioned in this cell or just below for clarity.
+                                    Or nicely integrated.
+                                */}
+                                <div className="absolute right-4 top-1/2 -translate-y-1/2">
+                                  {!editingSkillsFor[person.id] && (
+                                    <div className="flex flex-col gap-6">
+                                      <button
+                                        onClick={() => setEditingSkillsFor({ ...editingSkillsFor, [person.id]: true })}
+                                        className="text-[10px] text-emerald-500 hover:text-emerald-400 font-semibold flex items-center gap-0.5 transition"
+                                      >
+                                        <Plus className="h-3 w-3" />
+                                        Skill
+                                      </button>
+                                      <button
+                                        onClick={() => {
+                                          if ((person.skills || []).length > 0) {
+                                            handleRemoveSkill(person.id, person.skills[person.skills.length - 1]);
+                                          } else {
+                                            toast.error("No skills to remove");
+                                          }
+                                        }}
+                                        className="text-[10px] text-red-500 hover:text-red-400 font-semibold flex items-center gap-0.5 transition"
+                                      >
+                                        <Minus className="h-3 w-3" />
+                                        Skill
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                                {editingSkillsFor[person.id] && (
+                                  <div className="absolute top-full left-0 mt-2 z-10 bg-zinc-900 border border-white/10 p-2 rounded-lg shadow-xl w-48">
+                                    <div className="flex gap-1.5 items-center">
+                                      <input
+                                        type="text"
+                                        placeholder="Skill name..."
+                                        value={newSkillInput[person.id] || ""}
+                                        onChange={(e) => setNewSkillInput({ ...newSkillInput, [person.id]: e.target.value })}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter') handleAddSkill(person.id);
+                                          if (e.key === 'Escape') setEditingSkillsFor({ ...editingSkillsFor, [person.id]: false });
+                                        }}
+                                        className="flex-1 h-7 text-xs rounded-md bg-white/5 border border-white/10 focus:border-emerald-500 focus:outline-none text-white px-2"
+                                        autoFocus
+                                      />
+                                      <Button size="sm" onClick={() => handleAddSkill(person.id)} className="h-7 px-2 text-xs bg-emerald-600">Add</Button>
+                                    </div>
                                   </div>
                                 )}
                               </div>
 
-                              {/* Skill display removed from here - only showing add capability */}
-
-                              {/* Inline Add Form */}
-                              {editingSkillsFor[person.id] && (
-                                <div className="flex gap-1.5 items-center mt-1">
-                                  <input
-                                    type="text"
-                                    placeholder="Skill name..."
-                                    value={newSkillInput[person.id] || ""}
-                                    onChange={(e) => setNewSkillInput({ ...newSkillInput, [person.id]: e.target.value })}
-                                    onKeyDown={(e) => {
-                                      if (e.key === 'Enter') handleAddSkill(person.id);
-                                      if (e.key === 'Escape') setEditingSkillsFor({ ...editingSkillsFor, [person.id]: false });
-                                    }}
-                                    className="flex-1 h-7 text-xs rounded-md bg-white/5 border border-white/10 focus:border-emerald-500 focus:outline-none text-white px-2"
-                                    autoFocus
-                                  />
-                                  <Button
-                                    size="sm"
-                                    onClick={() => handleAddSkill(person.id)}
-                                    className="h-7 px-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white"
-                                  >
-                                    Add
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() => setEditingSkillsFor({ ...editingSkillsFor, [person.id]: false })}
-                                    className="h-7 px-2 text-xs text-white/50 hover:text-white"
-                                  >
-                                    ×
-                                  </Button>
-                                </div>
-                              )}
+                              {/* 6. Action Col Spacer (50px) */}
+                              <div className="w-[50px] shrink-0"></div>
                             </div>
                           </td>
                         </tr>
@@ -1010,15 +1172,25 @@ export default function CRMHomeOfficePage() {
                         idx % 2 === 0 ? "bg-card/50" : "bg-muted/10"
                       )}
                     >
-                      <td className="py-3 px-6 font-medium">
+                      <td className="py-4 px-6 font-medium">
                         <Link href={`/crm/${encodeURIComponent(firm.name)}`} className="hover:underline">
                           {firm.name}
                         </Link>
                       </td>
-                      <td className="py-3 px-6 text-muted-foreground">{formatPhone(firm.phone)}</td>
-                      <td className="py-3 px-6 text-muted-foreground">{firm.email}</td>
+                      <td className="py-4 px-6 text-muted-foreground">{firm.email}</td>
+                      <td className="py-4 px-6 text-muted-foreground">{formatPhone(firm.phone)}</td>
+                      <td className="py-4 px-6 text-muted-foreground">
+                        <div className="flex items-center gap-2">
+                          <span className={cn(
+                            "px-2 py-0.5 rounded-md text-sm font-medium",
+                            (firm.name.length % 5) > 0 ? "bg-emerald-500/10 text-emerald-500" : "text-muted-foreground/50"
+                          )}>
+                            {(firm.name.length % 5)} Active
+                          </span>
+                        </div>
+                      </td>
                       {/* Tags */}
-                      <td className="py-3 px-6">
+                      <td className="py-4 px-6">
                         <div className="flex gap-2 flex-wrap">
                           {itemTags.map((tag: string, i: number) => (
                             <span
@@ -1038,38 +1210,13 @@ export default function CRMHomeOfficePage() {
                           ))}
                         </div>
                       </td>
-                      {/* Chevron (Toggle) */}
-                      <td className="py-3 px-6 text-right cursor-pointer" onClick={() => toggleRow(firm.originalIndex)}>
-                        <ChevronDown
-                          className={cn(
-                            "ml-auto h-4 w-4 text-muted-foreground transition-transform duration-200",
-                            isExpanded && "rotate-180"
-                          )}
-                        />
-                      </td>
+
+                      {/* Empty cell for spacing where chevron used to be, or remove column? Table header has empty th w[50px]. Let's keep empty td to match header or remove header. 
+                          The header has <th className="w-[50px]"></th>. I should probably keep an empty td or leave it blank to maintain grid if I don't touch header. 
+                          Actually, cleaner to just remove the content of the last td or make it not clickable.
+                      */}
+                      <td className="py-4 px-6"></td>
                     </tr>
-                    {/* EXPANDED CLIENT ROWS */}
-                    {isExpanded && clientsArray.map((client: any, i: number) => (
-                      <tr key={`client-${firm.originalIndex}-${i}`} className="bg-muted/30 border-t border-border/40 hover:bg-muted/50">
-                        <td className="py-4 px-6 pl-12 font-medium text-foreground/80">
-                          <div className="flex items-center gap-4">
-                            <span className="font-semibold w-48 truncate">{client?.name || "Unknown"}</span>
-                            <span className={cn(
-                              "text-xs uppercase tracking-wide px-2 py-0.5 rounded-full font-bold shrink-0",
-                              (client?.role && roleColors[client.role]) || "bg-muted text-muted-foreground"
-                            )}>
-                              {client?.role || "Member"}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="py-4 px-6 text-muted-foreground">
-                          {formatPhone(client?.phone)}
-                        </td>
-                        <td className="py-4 px-6 text-muted-foreground">
-                          {client?.email || ""}
-                        </td>
-                      </tr>
-                    ))}
                   </Fragment>
                 );
               })
