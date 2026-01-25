@@ -198,6 +198,7 @@ export default function CRMHomeOfficePage() {
   const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
   const [externalModalOpen, setExternalModalOpen] = useState(false);
   const [editingExternalId, setEditingExternalId] = useState<string | null>(null);
+  const [deleteConfirmContact, setDeleteConfirmContact] = useState<any>(null);
   const [externalFormData, setExternalFormData] = useState({
     name: "",
     email: "",
@@ -398,11 +399,19 @@ export default function CRMHomeOfficePage() {
     phone: string;
     email: string;
     tags: string[];
+    address: string;
+    crd: string;
+    ip: string;
+    open_tickets: number;
   }>({
     name: "",
     phone: "",
     email: "",
     tags: [],
+    address: "",
+    crd: "",
+    ip: "",
+    open_tickets: 0,
   });
 
   // Tag colors
@@ -441,7 +450,7 @@ export default function CRMHomeOfficePage() {
   // ➕ Open modal for adding
   const openAddModal = () => {
     setEditIndex(null);
-    setFormData({ name: "", phone: "", email: "", tags: [] });
+    setFormData({ name: "", phone: "", email: "", tags: [], address: "", crd: "", ip: "", open_tickets: 0 });
     setModalOpen(true);
   };
 
@@ -457,6 +466,10 @@ export default function CRMHomeOfficePage() {
       phone: firm.phone,
       email: firm.email,
       tags: firm.tags,
+      address: firm.address || "",
+      crd: firm.crd || "",
+      ip: firm.ip || "",
+      open_tickets: firm.open_tickets || 0
     });
     setModalOpen(true);
   };
@@ -467,7 +480,11 @@ export default function CRMHomeOfficePage() {
       name: formData.name,
       phone: formData.phone,
       email: formData.email,
-      tags: formData.tags
+      tags: formData.tags,
+      address: formData.address,
+      crd: formData.crd,
+      ip: formData.ip,
+      open_tickets: formData.open_tickets
     };
 
     try {
@@ -665,14 +682,11 @@ export default function CRMHomeOfficePage() {
       if (activeTab === 'advisors') {
         // ADVISORS: Partner Firms data
         exportData = dataToExport.map(f => ({
-          name: f.name,
-          phone: (f as any).phone,
-          email: (f as any).email,
-          address: (f as any).address || "N/A",
-          crd: (f as any).crd || "N/A",
-          ip: (f as any).ip || "N/A",
-          tags: Array.isArray(f.tags) ? f.tags.join(", ") : f.tags || "",
-          category: f.category || "Firm"
+          "Firm Name": f.name,
+          "Email": (f as any).email || "N/A",
+          "Phone": (f as any).phone || "N/A",
+          "Open Tickets": (f as any).open_tickets || (f.name.length % 5),
+          "Custodians": Array.isArray(f.tags) ? f.tags.join(", ") : f.tags || ""
         }));
         sheetName = "Partner Firms";
       } else if (activeTab === 'external') {
@@ -683,8 +697,7 @@ export default function CRMHomeOfficePage() {
           title: contact.title || "N/A",
           email: contact.email || "N/A",
           phone: contact.phone || "N/A",
-          department: contact.department || "N/A",
-          notes: contact.notes || ""
+          department: contact.department || "N/A"
         }));
         sheetName = "External Contacts";
       } else {
@@ -721,17 +734,17 @@ export default function CRMHomeOfficePage() {
     <div className="text-foreground p-6 md:p-10">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
         {/* Search Bar */}
-        <div className="flex-1 max-w-md relative w-full md:w-auto flex items-center gap-3">
+        <div className="flex-1 max-w-2xl relative w-full md:w-auto flex items-center gap-3">
           <div className="flex-1 relative">
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search"
-              className="w-full p-4 rounded-2xl bg-card border border-border outline-none focus:border-ring"
+              className="w-full py-2.5 px-4 rounded-xl bg-card border border-border outline-none focus:border-ring"
             />
             {selectedSkill && activeTab === 'sanctuary' && (
               <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2 bg-emerald-600/20 px-2 py-1 rounded-lg border border-emerald-500/30">
-                <span className="text-xs font-semibold text-emerald-400">
+                <span className="text-[14px] font-bold uppercase tracking-widest text-emerald-400">
                   {selectedSkill}
                 </span>
                 <button
@@ -744,7 +757,7 @@ export default function CRMHomeOfficePage() {
             )}
             {selectedCompany && activeTab === 'external' && (
               <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2 bg-blue-600/20 px-2 py-1 rounded-lg border border-blue-500/30">
-                <span className="text-xs font-semibold text-blue-400">
+                <span className="text-[14px] font-bold uppercase tracking-widest text-blue-400">
                   {selectedCompany}
                 </span>
                 <button
@@ -760,7 +773,7 @@ export default function CRMHomeOfficePage() {
             <button
               onClick={() => setActiveTab('advisors')}
               className={cn(
-                "text-sm font-bold transition-colors cursor-pointer",
+                "text-[14px] font-bold uppercase tracking-widest transition-colors cursor-pointer",
                 activeTab === 'advisors' ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"
               )}
             >
@@ -769,7 +782,7 @@ export default function CRMHomeOfficePage() {
             <button
               onClick={() => setActiveTab('sanctuary')}
               className={cn(
-                "text-sm font-bold transition-colors cursor-pointer",
+                "text-[14px] font-bold uppercase tracking-widest transition-colors cursor-pointer",
                 activeTab === 'sanctuary' ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"
               )}
             >
@@ -778,7 +791,7 @@ export default function CRMHomeOfficePage() {
             <button
               onClick={() => setActiveTab('external')}
               className={cn(
-                "text-sm font-bold transition-colors cursor-pointer",
+                "text-[14px] font-bold uppercase tracking-widest transition-colors cursor-pointer",
                 activeTab === 'external' ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"
               )}
             >
@@ -791,15 +804,15 @@ export default function CRMHomeOfficePage() {
         <div className="flex gap-2">
           <button
             onClick={handleExportFirms}
-            className="group h-9 w-9 flex items-center justify-center rounded-lg bg-card border border-border hover:border-emerald-500/50 hover:bg-emerald-500/10 transition-all duration-300"
+            className="group h-9 w-9 flex items-center justify-center rounded-lg bg-muted/50 border border-border hover:border-emerald-500/50 hover:bg-muted transition-all duration-300"
             title="Export to CSV"
           >
-            <Download className="h-4 w-4 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
+            <Download className="h-4 w-4 text-muted-foreground group-hover:text-emerald-500 transition-colors" />
           </button>
           {activeTab === 'advisors' && (
             <button
               onClick={openAddModal}
-              className="h-9 px-4 text-sm rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 transition font-medium whitespace-nowrap flex items-center gap-2"
+              className="h-9 px-4 text-[14px] rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 transition  whitespace-nowrap flex items-center gap-2"
             >
               <Plus className="h-4 w-4" />
               Firm
@@ -822,7 +835,7 @@ export default function CRMHomeOfficePage() {
                 });
                 setEmployeeModalOpen(true);
               }}
-              className="h-9 px-4 text-sm rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 transition font-medium whitespace-nowrap flex items-center gap-2"
+              className="h-9 px-4 text-[14px] rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 transition  whitespace-nowrap flex items-center gap-2"
             >
               <Plus className="h-4 w-4" />
               Employee
@@ -843,7 +856,7 @@ export default function CRMHomeOfficePage() {
                 });
                 setExternalModalOpen(true);
               }}
-              className="h-9 px-4 text-sm rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30 hover:bg-blue-600/30 transition font-medium whitespace-nowrap flex items-center gap-2"
+              className="h-9 px-4 text-[14px] rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 transition  whitespace-nowrap flex items-center gap-2"
             >
               <Plus className="h-4 w-4" />
               Contact
@@ -856,7 +869,7 @@ export default function CRMHomeOfficePage() {
       {employeeModalOpen && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
           <div className="bg-popover p-6 rounded-2xl border border-border w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <h2 className="text-2xl font-semibold mb-4 text-popover-foreground">
+            <h2 className="text-2xl  mb-4 text-popover-foreground">
               Add Employee
             </h2>
 
@@ -926,20 +939,20 @@ export default function CRMHomeOfficePage() {
                   placeholder="Login ID"
                   value={employeeFormData.loginId}
                   onChange={(e) => setEmployeeFormData({ ...employeeFormData, loginId: e.target.value })}
-                  className="p-3 bg-background border border-input rounded-xl font-mono text-sm focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+                  className="p-3 bg-background border border-input rounded-xl font-mono text-[14px] focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
                 />
                 {/* PIN */}
                 <input
                   placeholder="PIN"
                   value={employeeFormData.pin}
                   onChange={(e) => setEmployeeFormData({ ...employeeFormData, pin: e.target.value })}
-                  className="p-3 bg-background border border-input rounded-xl font-mono text-sm focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+                  className="p-3 bg-background border border-input rounded-xl font-mono text-[14px] focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
                 />
               </div>
 
               {/* Skills Tags */}
               <div>
-                <label className="text-sm text-muted-foreground mb-2 block font-medium">Skills</label>
+                <label className="text-[14px] text-muted-foreground mb-2 block ">Skills</label>
                 <div className="flex flex-wrap gap-2">
                   {skillsList.map(skill => (
                     <button
@@ -953,7 +966,7 @@ export default function CRMHomeOfficePage() {
                         }
                       }}
                       className={cn(
-                        "px-3 py-1.5 rounded-full text-xs font-semibold border transition-all hover:scale-105",
+                        "px-3 py-1.5 rounded-full text-[14px] font-bold uppercase tracking-widest border transition-all hover:scale-105",
                         employeeFormData.skills.includes(skill)
                           ? (() => { const c = getTagColor(skill); return `ring-2 ring-emerald-500/50 ${c.bg} ${c.text} ${c.border}` })()
                           : "bg-muted/30 border-border text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -982,7 +995,7 @@ export default function CRMHomeOfficePage() {
                   toast.success("Employee added successfully!");
                   setEmployeeModalOpen(false);
                 }}
-                className="px-6 py-2 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 transition font-medium whitespace-nowrap"
+                className="px-6 py-2 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 transition  whitespace-nowrap"
               >
                 Save
               </button>
@@ -998,53 +1011,53 @@ export default function CRMHomeOfficePage() {
           </div>
         )}
         <table className="w-full text-left min-w-[640px]">
-          <thead className="sticky top-0 bg-muted/50 backdrop-blur z-10 border-b border-border">
+          <thead className="sticky top-0 bg-muted backdrop-blur z-10 border-b border-border">
             <tr>
               {activeTab === 'sanctuary' ? (
                 <>
                   <th
-                    className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%] cursor-pointer hover:text-foreground transition select-none"
+                    className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%] cursor-pointer hover:text-white/80 transition select-none"
                     onClick={() => toggleSort('name')}
                   >
                     <div className="flex items-center gap-1">
                       Name
                       {sortColumn === 'name' && (
-                        <span className="text-xs">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                        <span className="text-[14px]">{sortDirection === 'asc' ? '↑' : '↓'}</span>
                       )}
                     </div>
                   </th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Email</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Phone</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Email</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Phone</th>
                   <th
-                    className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%] cursor-pointer hover:text-foreground transition select-none"
+                    className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%] cursor-pointer hover:text-white/80 transition select-none"
                     onClick={() => toggleSort('department')}
                   >
                     <div className="flex items-center gap-1">
                       Department
                       {sortColumn === 'department' && (
-                        <span className="text-xs">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                        <span className="text-[14px]">{sortDirection === 'asc' ? '↑' : '↓'}</span>
                       )}
                     </div>
                   </th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Skills</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Skills</th>
                   <th className="w-[50px]"></th>
                 </>
               ) : activeTab === 'external' ? (
                 <>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[18%]">Name</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[22%]">Email</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[12%]">Phone</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[30%]">Title</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[12%]">Company</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[18%]">Name</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[22%]">Email</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[12%]">Phone</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[30%]">Title</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[12%]">Company</th>
                   <th className="w-[50px]"></th>
                 </>
               ) : (
                 <>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Firm Name</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Email</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Phone</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Open Tickets</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Custodians</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Firm Name</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Email</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Phone</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Open Tickets</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Custodians</th>
                   <th className="w-[50px]"></th>
                 </>
               )}
@@ -1086,18 +1099,18 @@ export default function CRMHomeOfficePage() {
                     <tr
                       key={contact.id || idx}
                       className={cn(
-                        "border-t border-border transition hover:bg-accent/50",
+                        "border-t border-border transition hover:bg-accent/50 text-[14px] font-bold uppercase tracking-widest text-muted-foreground",
                         idx % 2 === 0 ? "bg-card/50" : "bg-muted/10",
-                        isEditing && "bg-blue-500/5"
+                        isEditing && "bg-emerald-500/5"
                       )}
                     >
                       {/* 1. Name */}
-                      <td className="py-4 px-6 font-medium w-[18%]">
+                      <td className="py-4 px-6  w-[18%]">
                         {isEditing ? (
                           <input
                             value={externalFormData.name}
                             onChange={(e) => setExternalFormData({ ...externalFormData, name: e.target.value })}
-                            className="w-full px-2 py-1 bg-background border border-blue-500/50 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/50"
+                            className="w-full px-2 py-1 bg-background border border-emerald-500/50 rounded text-[14px] focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
                             autoFocus
                           />
                         ) : (
@@ -1107,16 +1120,16 @@ export default function CRMHomeOfficePage() {
                         )}
                       </td>
                       {/* 2. Email */}
-                      <td className="py-4 px-6 text-muted-foreground w-[22%]">
+                      <td className="py-4 px-6 w-[22%]">
                         {isEditing ? (
                           <input
                             value={externalFormData.email}
                             onChange={(e) => setExternalFormData({ ...externalFormData, email: e.target.value })}
-                            className="w-full px-2 py-1 bg-background border border-blue-500/50 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/50"
+                            className="w-full px-2 py-1 bg-background border border-emerald-500/50 rounded text-[14px] focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
                           />
                         ) : (
                           <span
-                            className="block truncate cursor-pointer hover:text-blue-500 transition-colors"
+                            className="block truncate cursor-pointer hover:text-emerald-500 transition-colors"
                             title={contact.email}
                             onClick={() => {
                               if (contact.email) {
@@ -1130,24 +1143,24 @@ export default function CRMHomeOfficePage() {
                         )}
                       </td>
                       {/* 3. Phone */}
-                      <td className="py-4 px-6 text-muted-foreground w-[12%] whitespace-nowrap">
+                      <td className="py-4 px-6 w-[12%] whitespace-nowrap">
                         {isEditing ? (
                           <input
                             value={externalFormData.phone}
                             onChange={(e) => setExternalFormData({ ...externalFormData, phone: e.target.value })}
-                            className="w-full px-2 py-1 bg-background border border-blue-500/50 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/50"
+                            className="w-full px-2 py-1 bg-background border border-emerald-500/50 rounded text-[14px] focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
                           />
                         ) : (
                           formatPhone(contact.phone)
                         )}
                       </td>
                       {/* 4. Title */}
-                      <td className="py-4 px-6 text-muted-foreground w-[30%]">
+                      <td className="py-4 px-6 w-[30%]">
                         {isEditing ? (
                           <input
                             value={externalFormData.title}
                             onChange={(e) => setExternalFormData({ ...externalFormData, title: e.target.value })}
-                            className="w-full px-2 py-1 bg-background border border-blue-500/50 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/50"
+                            className="w-full px-2 py-1 bg-background border border-emerald-500/50 rounded text-[14px] focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
                           />
                         ) : (
                           <span className="block truncate" title={contact.title}>
@@ -1163,7 +1176,7 @@ export default function CRMHomeOfficePage() {
                             if (!isEditing) toggleCompanyFilter(contact.company);
                           }}
                           className={cn(
-                            "px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap transition-all cursor-pointer hover:scale-105",
+                            "px-3 py-1 rounded-full text-[14px] font-bold uppercase tracking-widest border whitespace-nowrap transition-all cursor-pointer hover:scale-105",
                             companyColors.bg, companyColors.text, companyColors.border,
                             selectedCompany === contact.company && "ring-2 ring-ring scale-105"
                           )}
@@ -1207,7 +1220,7 @@ export default function CRMHomeOfficePage() {
                                   toast.error("Failed to save");
                                 }
                               }}
-                              className="p-1 text-emerald-500 hover:bg-emerald-500/10 rounded transition-colors"
+                              className="h-8 w-8 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-500 flex items-center justify-center transition-colors"
                               title="Save"
                             >
                               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
@@ -1217,7 +1230,7 @@ export default function CRMHomeOfficePage() {
                                 e.stopPropagation();
                                 setEditingExternalId(null);
                               }}
-                              className="p-1 text-red-400 hover:bg-red-500/10 rounded transition-colors"
+                              className="h-8 w-8 rounded-full bg-red-500/20 hover:bg-red-500/30 text-red-500 flex items-center justify-center transition-colors"
                               title="Cancel"
                             >
                               <X className="h-4 w-4" />
@@ -1251,36 +1264,21 @@ export default function CRMHomeOfficePage() {
                                     });
                                     setOpenActionMenu(null);
                                   }}
-                                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2 transition-colors"
+                                  className="w-full px-3 py-2 text-left text-[14px] hover:bg-muted flex items-center gap-2 transition-colors"
                                 >
-                                  <Pencil className="h-3.5 w-3.5" />
-                                  Edit
+                                  <Pencil className="h-3.5 w-3.5 text-yellow-400" />
+                                  <span className="text-white">Edit</span>
                                 </button>
                                 <button
-                                  onClick={async (e) => {
+                                  onClick={(e) => {
                                     e.stopPropagation();
-                                    if (!confirm("Delete this contact?")) {
-                                      setOpenActionMenu(null);
-                                      return;
-                                    }
-                                    try {
-                                      const { error } = await supabase
-                                        .from('external_contacts')
-                                        .delete()
-                                        .eq('id', contact.id);
-                                      if (error) throw error;
-                                      setExternalContacts(prev => prev.filter(c => c.id !== contact.id));
-                                      toast.success("Contact deleted");
-                                    } catch (error) {
-                                      console.error('Error deleting contact:', error);
-                                      toast.error("Failed to delete contact");
-                                    }
+                                    setDeleteConfirmContact(contact);
                                     setOpenActionMenu(null);
                                   }}
-                                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2 text-red-400 transition-colors"
+                                  className="w-full px-3 py-2 text-left text-[14px] hover:bg-muted flex items-center gap-2 transition-colors"
                                 >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                  Delete
+                                  <Trash2 className="h-3.5 w-3.5 text-red-400" />
+                                  <span className="text-white">Delete</span>
                                 </button>
                                 <div className="border-t border-border my-1" />
                                 <button
@@ -1293,10 +1291,10 @@ export default function CRMHomeOfficePage() {
                                     }
                                     setOpenActionMenu(null);
                                   }}
-                                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2 transition-colors"
+                                  className="w-full px-3 py-2 text-left text-[14px] hover:bg-muted flex items-center gap-2 transition-colors"
                                 >
-                                  <Mail className="h-3.5 w-3.5" />
-                                  Email
+                                  <Mail className="h-3.5 w-3.5 text-blue-400" />
+                                  <span className="text-white">Email</span>
                                 </button>
                                 <button
                                   onClick={(e) => {
@@ -1308,10 +1306,10 @@ export default function CRMHomeOfficePage() {
                                     }
                                     setOpenActionMenu(null);
                                   }}
-                                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2 transition-colors"
+                                  className="w-full px-3 py-2 text-left text-[14px] hover:bg-muted flex items-center gap-2 transition-colors"
                                 >
-                                  <Phone className="h-3.5 w-3.5" />
-                                  Call
+                                  <Phone className="h-3.5 w-3.5 text-emerald-400" />
+                                  <span className="text-white">Call</span>
                                 </button>
                               </div>
                             )}
@@ -1342,17 +1340,17 @@ export default function CRMHomeOfficePage() {
                     <Fragment key={`${person.teamName}-${person.name}-${idx}`}>
                       <tr
                         className={cn(
-                          "border-t border-border transition hover:bg-accent/50",
+                          "border-t border-border transition hover:bg-accent/50 text-[14px] font-bold uppercase tracking-widest text-muted-foreground",
                           idx % 2 === 0 ? "bg-card/50" : "bg-muted/10",
                           isExpanded && "bg-accent/10"
                         )}
                       >
                         {/* 1. Name */}
-                        <td className="py-4 px-6 font-medium">
+                        <td className="py-4 px-6 ">
                           {person.name || "Unknown"}
                         </td>
                         {/* 2. Email */}
-                        <td className="py-4 px-6 text-muted-foreground">
+                        <td className="py-4 px-6">
                           <span
                             className="cursor-pointer hover:text-emerald-500 transition-colors"
                             title={person.email}
@@ -1367,11 +1365,11 @@ export default function CRMHomeOfficePage() {
                           </span>
                         </td>
                         {/* 3. Phone */}
-                        <td className="py-4 px-6 text-muted-foreground">
+                        <td className="py-4 px-6">
                           {formatPhone(person.phone)}
                         </td>
                         {/* 4. Department */}
-                        <td className="py-4 px-6 text-muted-foreground font-medium text-foreground/80">
+                        <td className="py-4 px-6 ">
                           {person.role || "Staff"}
                         </td>
                         {/* 5. Skills (Visible in main row) */}
@@ -1387,7 +1385,7 @@ export default function CRMHomeOfficePage() {
                                     toggleSkillFilter(skill);
                                   }}
                                   className={cn(
-                                    "px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap transition-all cursor-pointer hover:scale-105",
+                                    "px-3 py-1 rounded-full text-[14px] font-bold uppercase tracking-widest border whitespace-nowrap transition-all cursor-pointer hover:scale-105",
                                     colors.bg, colors.text, colors.border,
                                     selectedSkill === skill && "ring-2 ring-ring scale-105"
                                   )}
@@ -1403,7 +1401,7 @@ export default function CRMHomeOfficePage() {
                                     e.stopPropagation();
                                     setSkillsPopupFor(skillsPopupFor === person.id ? null : person.id);
                                   }}
-                                  className="text-[10px] text-muted-foreground font-medium self-center hover:text-white transition-colors cursor-pointer"
+                                  className="text-[14px] text-muted-foreground  self-center hover:text-white transition-colors cursor-pointer"
                                 >
                                   +{person.skills.length - 3}
                                 </button>
@@ -1430,7 +1428,7 @@ export default function CRMHomeOfficePage() {
                                               setSkillsPopupFor(null);
                                             }}
                                             className={cn(
-                                              "px-2 py-0.5 rounded-full text-[10px] font-semibold border cursor-pointer transition-all",
+                                              "px-2 py-0.5 rounded-full text-[14px]  border cursor-pointer transition-all",
                                               colors.bg, colors.text, colors.border,
                                               selectedSkill === skill && "ring-2 ring-ring scale-105"
                                             )}
@@ -1476,114 +1474,115 @@ export default function CRMHomeOfficePage() {
                       </tr>
                       {isExpanded && (
                         <tr className="bg-muted/20 border-t border-border/40">
-                          <td colSpan={6} className="p-0">
-                            {/* Flex row to align with headers: Team, Job Title, Manager, Login ID, PIN, (Spacer/Actions) */}
-                            <div className="flex w-full border-l-4 border-emerald-500/20">
-                              {/* 1. Team (Aligns with Name) */}
-                              <div className="w-[20%] p-6 space-y-2">
-                                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                                  Team
-                                </div>
-                                <div className="text-sm font-medium text-muted-foreground/80">
-                                  {person.teamName || "N/A"}
-                                </div>
+                          {/* 1. Team (Aligns with Name) */}
+                          <td className="py-4 px-6">
+                            <div className="space-y-2">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-white">
+                                Team
                               </div>
-
-                              {/* 2. Job Title (Aligns with Email) */}
-                              <div className="w-[20%] p-6 space-y-2">
-                                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                                  Job Title
-                                </div>
-                                <div className="text-sm font-medium text-muted-foreground/80">
-                                  {person.jobTitle || "N/A"}
-                                </div>
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                                {person.teamName || "N/A"}
                               </div>
-
-                              {/* 3. Manager (Aligns with Phone) */}
-                              <div className="w-[20%] p-6 space-y-2">
-                                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                                  Manager
-                                </div>
-                                <div className="text-sm font-medium text-muted-foreground/80">
-                                  {person.manager || "N/A"}
-                                </div>
-                              </div>
-
-                              {/* 4. Login ID (Aligns with Department) */}
-                              <div className="w-[20%] p-6 space-y-2">
-                                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                                  Login ID
-                                </div>
-                                <div className="text-sm font-mono font-medium text-muted-foreground/80 tracking-wider">
-                                  {generateLoginId(person.name)}
-                                </div>
-                              </div>
-
-                              {/* 5. PIN (Aligns with Skills) */}
-                              <div className="w-[20%] p-6 space-y-2 relative">
-                                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                                  PIN
-                                </div>
-                                <div className="text-sm font-mono font-medium text-muted-foreground/80 tracking-wider">
-                                  {person.pin || "N/A"}
-                                </div>
-
-                                {/* 7. Skills/Tags - Controls (Inline with PIN/Skills col or Absolute) */}
-                                {/* Keeping it here or absolute right? User asked for columns to line up. 
-                                    I'll keep the buttons here but maybe absolute positioned in this cell or just below for clarity.
-                                    Or nicely integrated.
-                                */}
-                                <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                                  {!editingSkillsFor[person.id] && (
-                                    <div className="flex flex-col gap-6">
-                                      <button
-                                        onClick={() => setEditingSkillsFor({ ...editingSkillsFor, [person.id]: true })}
-                                        className="text-[10px] text-emerald-500 hover:text-emerald-400 font-semibold flex items-center gap-0.5 transition"
-                                      >
-                                        <Plus className="h-3 w-3" />
-                                        Skill
-                                      </button>
-                                      <button
-                                        onClick={() => {
-                                          if ((person.skills || []).length > 0) {
-                                            handleRemoveSkill(person.id, person.skills[person.skills.length - 1]);
-                                          } else {
-                                            toast.error("No skills to remove");
-                                          }
-                                        }}
-                                        className="text-[10px] text-red-500 hover:text-red-400 font-semibold flex items-center gap-0.5 transition"
-                                      >
-                                        <Minus className="h-3 w-3" />
-                                        Skill
-                                      </button>
-                                    </div>
-                                  )}
-                                </div>
-                                {editingSkillsFor[person.id] && (
-                                  <div className="absolute top-full left-0 mt-2 z-10 bg-zinc-900 border border-white/10 p-2 rounded-lg shadow-xl w-48">
-                                    <div className="flex gap-1.5 items-center">
-                                      <input
-                                        type="text"
-                                        placeholder="Skill name..."
-                                        value={newSkillInput[person.id] || ""}
-                                        onChange={(e) => setNewSkillInput({ ...newSkillInput, [person.id]: e.target.value })}
-                                        onKeyDown={(e) => {
-                                          if (e.key === 'Enter') handleAddSkill(person.id);
-                                          if (e.key === 'Escape') setEditingSkillsFor({ ...editingSkillsFor, [person.id]: false });
-                                        }}
-                                        className="flex-1 h-7 text-xs rounded-md bg-white/5 border border-white/10 focus:border-emerald-500 focus:outline-none text-white px-2"
-                                        autoFocus
-                                      />
-                                      <Button size="sm" onClick={() => handleAddSkill(person.id)} className="h-7 px-2 text-xs bg-emerald-600">Add</Button>
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-
-                              {/* 6. Action Col Spacer (50px) */}
-                              <div className="w-[50px] shrink-0"></div>
                             </div>
                           </td>
+
+                          {/* 2. Job Title (Aligns with Email) */}
+                          <td className="py-4 px-6">
+                            <div className="space-y-2">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-white">
+                                Job Title
+                              </div>
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                                {person.jobTitle || "N/A"}
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* 3. Manager (Aligns with Phone) */}
+                          <td className="py-4 px-6">
+                            <div className="space-y-2">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-white">
+                                Manager
+                              </div>
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                                {person.manager || "N/A"}
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* 4. Login ID (Aligns with Department) */}
+                          <td className="py-4 px-6">
+                            <div className="space-y-2">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-white">
+                                Login ID
+                              </div>
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                                {generateLoginId(person.name)}
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* 5. PIN (Aligns with Skills) */}
+                          <td className="py-4 px-6 relative">
+                            <div className="space-y-2">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-white">
+                                PIN
+                              </div>
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                                {person.pin || "N/A"}
+                              </div>
+                            </div>
+
+                            {/* Skills edit controls - positioned absolute in this cell */}
+                            <div className="absolute right-4 top-1/2 -translate-y-1/2">
+                              {!editingSkillsFor[person.id] && (
+                                <div className="flex flex-col gap-6">
+                                  <button
+                                    onClick={() => setEditingSkillsFor({ ...editingSkillsFor, [person.id]: true })}
+                                    className="text-[14px] text-emerald-500 hover:text-emerald-400  flex items-center gap-0.5 transition"
+                                  >
+                                    <Plus className="h-3 w-3" />
+                                    Skill
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      if ((person.skills || []).length > 0) {
+                                        handleRemoveSkill(person.id, person.skills[person.skills.length - 1]);
+                                      } else {
+                                        toast.error("No skills to remove");
+                                      }
+                                    }}
+                                    className="text-[14px] text-red-500 hover:text-red-400  flex items-center gap-0.5 transition"
+                                  >
+                                    <Minus className="h-3 w-3" />
+                                    Skill
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                            {editingSkillsFor[person.id] && (
+                              <div className="absolute top-full left-0 mt-2 z-10 bg-zinc-900 border border-white/10 p-2 rounded-lg shadow-xl w-48">
+                                <div className="flex gap-1.5 items-center">
+                                  <input
+                                    type="text"
+                                    placeholder="Skill name..."
+                                    value={newSkillInput[person.id] || ""}
+                                    onChange={(e) => setNewSkillInput({ ...newSkillInput, [person.id]: e.target.value })}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') handleAddSkill(person.id);
+                                      if (e.key === 'Escape') setEditingSkillsFor({ ...editingSkillsFor, [person.id]: false });
+                                    }}
+                                    className="flex-1 h-7 text-[14px] rounded-md bg-white/5 border border-white/10 focus:border-emerald-500 focus:outline-none text-white px-2"
+                                    autoFocus
+                                  />
+                                  <Button size="sm" onClick={() => handleAddSkill(person.id)} className="h-7 px-2 text-[14px] bg-emerald-600">Add</Button>
+                                </div>
+                              </div>
+                            )}
+                          </td>
+
+                          {/* 6. Action column spacer */}
+                          <td className="py-4 px-6"></td>
                         </tr>
                       )}
                     </Fragment>
@@ -1608,16 +1607,16 @@ export default function CRMHomeOfficePage() {
                     <tr
                       key={`firm-${firm.originalIndex}`}
                       className={cn(
-                        "border-t border-border transition hover:bg-accent/50",
+                        "border-t border-border transition hover:bg-accent/50 text-[14px] font-bold uppercase tracking-widest text-muted-foreground",
                         idx % 2 === 0 ? "bg-card/50" : "bg-muted/10"
                       )}
                     >
-                      <td className="py-4 px-6 font-medium">
-                        <Link href={`/crm/${encodeURIComponent(firm.name)}`} className="hover:underline">
+                      <td className="py-4 px-6 whitespace-nowrap">
+                        <Link href={`/crm/${encodeURIComponent(firm.name)}`} className="hover:underline block truncate max-w-[300px]">
                           {firm.name}
                         </Link>
                       </td>
-                      <td className="py-4 px-6 text-muted-foreground">
+                      <td className="py-4 px-6">
                         <span
                           className="cursor-pointer hover:text-emerald-500 transition-colors"
                           title={firm.email}
@@ -1631,11 +1630,11 @@ export default function CRMHomeOfficePage() {
                           {firm.email || "N/A"}
                         </span>
                       </td>
-                      <td className="py-4 px-6 text-muted-foreground">{formatPhone(firm.phone)}</td>
+                      <td className="py-4 px-6">{formatPhone(firm.phone)}</td>
                       <td className="py-4 px-6 text-muted-foreground">
                         <div className="flex items-center gap-2">
                           <span className={cn(
-                            "px-2 py-0.5 rounded-md text-sm font-medium",
+                            "px-2 py-0.5 rounded-md text-[14px] font-bold uppercase tracking-widest",
                             (firm.name.length % 5) > 0 ? "bg-emerald-500/10 text-emerald-500" : "text-muted-foreground/50"
                           )}>
                             {(firm.name.length % 5)} Active
@@ -1653,7 +1652,7 @@ export default function CRMHomeOfficePage() {
                                 toggleTagFilter(tag);
                               }}
                               className={cn(
-                                `px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer transition`,
+                                `px-3 py-1 rounded-full text-[14px] font-bold uppercase tracking-widest border cursor-pointer transition`,
                                 tagColors[tag] || "bg-muted border-border",
                                 selectedTag === tag ? "ring-2 ring-ring scale-105" : ""
                               )}
@@ -1691,7 +1690,7 @@ export default function CRMHomeOfficePage() {
         modalOpen && (
           <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
             <div className="bg-popover p-6 rounded-2xl border border-border w-full max-w-lg">
-              <h2 className="text-2xl font-semibold mb-4 text-popover-foreground">
+              <h2 className="text-2xl  mb-4 text-popover-foreground">
                 {editIndex !== null ? "Edit Firm" : "Add Firm"}
               </h2>
 
@@ -1723,15 +1722,47 @@ export default function CRMHomeOfficePage() {
                   className="p-3 bg-background border border-input rounded-xl"
                 />
 
+                <input
+                  placeholder="Address"
+                  value={formData.address}
+                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                  className="p-3 bg-background border border-input rounded-xl"
+                />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <input
+                    placeholder="CRD"
+                    value={formData.crd}
+                    onChange={(e) => setFormData({ ...formData, crd: e.target.value })}
+                    className="p-3 bg-background border border-input rounded-xl"
+                  />
+                  <input
+                    placeholder="IP"
+                    value={formData.ip}
+                    onChange={(e) => setFormData({ ...formData, ip: e.target.value })}
+                    className="p-3 bg-background border border-input rounded-xl"
+                  />
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <label className="text-[14px] text-muted-foreground whitespace-nowrap">Open Tickets:</label>
+                  <input
+                    type="number"
+                    value={formData.open_tickets}
+                    onChange={(e) => setFormData({ ...formData, open_tickets: parseInt(e.target.value) || 0 })}
+                    className="p-3 bg-background border border-input rounded-xl w-24"
+                  />
+                </div>
+
                 <div>
-                  <label className="text-sm text-muted-foreground mb-2 block">Custodians</label>
+                  <label className="text-[14px] text-muted-foreground mb-2 block">Custodians</label>
                   <div className="flex flex-wrap gap-2">
                     {availableTags.map(tag => (
                       <button
                         key={tag}
                         onClick={() => handleTagToggle(tag)}
                         className={cn(
-                          "px-3 py-1.5 rounded-full text-sm border transition-colors",
+                          "px-3 py-1.5 rounded-full text-[14px] border transition-colors",
                           formData.tags.includes(tag)
                             ? `${tagColors[tag]} ring-2 ring-ring`
                             : "bg-muted/50 border-border hover:bg-muted"
@@ -1755,7 +1786,7 @@ export default function CRMHomeOfficePage() {
 
                 <button
                   onClick={saveFirm}
-                  className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90"
+                  className="px-4 py-2 rounded-xl bg-primary text-primary-foreground  hover:bg-primary/90"
                 >
                   Save
                 </button>
@@ -1766,168 +1797,217 @@ export default function CRMHomeOfficePage() {
       }
 
       {/* EXTERNAL CONTACT MODAL */}
-      {externalModalOpen && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-          <div className="bg-popover p-6 rounded-2xl border border-border w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <h2 className="text-2xl font-semibold mb-4 text-popover-foreground">
-              {editingExternalId ? "Edit Contact" : "Add External Contact"}
-            </h2>
+      {
+        externalModalOpen && (
+          <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+            <div className="bg-popover p-6 rounded-2xl border border-border w-full max-w-lg max-h-[90vh] overflow-y-auto">
+              <h2 className="text-2xl  mb-4 text-popover-foreground">
+                {editingExternalId ? "Edit Contact" : "Add External Contact"}
+              </h2>
 
-            <div className="flex flex-col gap-4">
-              {/* Name */}
-              <input
-                placeholder="Name *"
-                value={externalFormData.name}
-                onChange={(e) => setExternalFormData({ ...externalFormData, name: e.target.value })}
-                className="p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none"
-              />
+              <div className="flex flex-col gap-4">
+                {/* Name */}
+                <input
+                  placeholder="Name *"
+                  value={externalFormData.name}
+                  onChange={(e) => setExternalFormData({ ...externalFormData, name: e.target.value })}
+                  className="p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none"
+                />
 
-              {/* Company */}
-              <div>
-                <label className="text-sm text-muted-foreground mb-2 block font-medium">Company *</label>
-                <div className="flex flex-wrap gap-2 mb-2">
-                  {vendorCompanies.map(company => {
-                    const colors = getTagColor(company);
-                    return (
-                      <button
-                        key={company}
-                        onClick={() => setExternalFormData({ ...externalFormData, company })}
-                        className={cn(
-                          "px-3 py-1.5 rounded-full text-xs font-semibold border transition-all hover:scale-105",
-                          externalFormData.company === company
-                            ? `ring-2 ring-blue-500/50 ${colors.bg} ${colors.text} ${colors.border}`
-                            : "bg-muted/30 border-border text-muted-foreground hover:bg-muted hover:text-foreground"
-                        )}
-                      >
-                        {company}
-                      </button>
-                    );
-                  })}
+                {/* Company */}
+                <div>
+                  <label className="text-[14px] text-muted-foreground mb-2 block ">Company *</label>
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    {vendorCompanies.map(company => {
+                      const colors = getTagColor(company);
+                      return (
+                        <button
+                          key={company}
+                          onClick={() => setExternalFormData({ ...externalFormData, company })}
+                          className={cn(
+                            "px-3 py-1.5 rounded-full text-[14px] font-bold uppercase tracking-widest border transition-all hover:scale-105",
+                            externalFormData.company === company
+                              ? `ring-2 ring-emerald-500/50 ${colors.bg} ${colors.text} ${colors.border}`
+                              : "bg-muted/30 border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                          )}
+                        >
+                          {company}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <input
+                    placeholder="Or type custom company..."
+                    value={!vendorCompanies.includes(externalFormData.company) ? externalFormData.company : ""}
+                    onChange={(e) => setExternalFormData({ ...externalFormData, company: e.target.value })}
+                    className="w-full p-3 bg-background border border-input rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none text-[14px]"
+                  />
                 </div>
+
+                {/* Title */}
                 <input
-                  placeholder="Or type custom company..."
-                  value={!vendorCompanies.includes(externalFormData.company) ? externalFormData.company : ""}
-                  onChange={(e) => setExternalFormData({ ...externalFormData, company: e.target.value })}
-                  className="w-full p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none text-sm"
+                  placeholder="Title / Role"
+                  value={externalFormData.title}
+                  onChange={(e) => setExternalFormData({ ...externalFormData, title: e.target.value })}
+                  className="p-3 bg-background border border-input rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+                />
+
+                <div className="grid grid-cols-2 gap-4">
+                  {/* Email */}
+                  <input
+                    placeholder="Email"
+                    type="email"
+                    value={externalFormData.email}
+                    onChange={(e) => setExternalFormData({ ...externalFormData, email: e.target.value })}
+                    className="p-3 bg-background border border-input rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+                  />
+                  {/* Phone */}
+                  <input
+                    placeholder="Phone"
+                    value={externalFormData.phone}
+                    onChange={(e) => setExternalFormData({ ...externalFormData, phone: e.target.value })}
+                    className="p-3 bg-background border border-input rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+                  />
+                </div>
+
+                {/* Department */}
+                <input
+                  placeholder="Department"
+                  value={externalFormData.department}
+                  onChange={(e) => setExternalFormData({ ...externalFormData, department: e.target.value })}
+                  className="p-3 bg-background border border-input rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none"
+                />
+
+                {/* Notes */}
+                <textarea
+                  placeholder="Notes"
+                  value={externalFormData.notes}
+                  onChange={(e) => setExternalFormData({ ...externalFormData, notes: e.target.value })}
+                  rows={3}
+                  className="p-3 bg-background border border-input rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all outline-none resize-none"
                 />
               </div>
 
-              {/* Title */}
-              <input
-                placeholder="Title / Role"
-                value={externalFormData.title}
-                onChange={(e) => setExternalFormData({ ...externalFormData, title: e.target.value })}
-                className="p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none"
-              />
+              {/* Modal Actions */}
+              <div className="flex justify-end gap-3 mt-8">
+                <button
+                  onClick={() => setExternalModalOpen(false)}
+                  className="px-4 py-2 rounded-xl bg-secondary text-secondary-foreground border border-border hover:bg-secondary/80 transition"
+                >
+                  Cancel
+                </button>
 
-              <div className="grid grid-cols-2 gap-4">
-                {/* Email */}
-                <input
-                  placeholder="Email"
-                  type="email"
-                  value={externalFormData.email}
-                  onChange={(e) => setExternalFormData({ ...externalFormData, email: e.target.value })}
-                  className="p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none"
-                />
-                {/* Phone */}
-                <input
-                  placeholder="Phone"
-                  value={externalFormData.phone}
-                  onChange={(e) => setExternalFormData({ ...externalFormData, phone: e.target.value })}
-                  className="p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none"
-                />
+                <button
+                  onClick={async () => {
+                    if (!externalFormData.name || !externalFormData.company) {
+                      toast.error("Name and Company are required");
+                      return;
+                    }
+
+                    try {
+                      if (editingExternalId) {
+                        // Update existing
+                        const { error } = await supabase
+                          .from('external_contacts')
+                          .update({
+                            name: externalFormData.name,
+                            email: externalFormData.email,
+                            phone: externalFormData.phone,
+                            company: externalFormData.company,
+                            title: externalFormData.title,
+                            department: externalFormData.department,
+                            notes: externalFormData.notes,
+                            updated_at: new Date().toISOString()
+                          })
+                          .eq('id', editingExternalId);
+
+                        if (error) throw error;
+
+                        setExternalContacts(prev =>
+                          prev.map(c => c.id === editingExternalId
+                            ? { ...c, ...externalFormData, updated_at: new Date().toISOString() }
+                            : c
+                          )
+                        );
+                        toast.success("Contact updated");
+                      } else {
+                        // Create new
+                        const { data, error } = await supabase
+                          .from('external_contacts')
+                          .insert([{
+                            name: externalFormData.name,
+                            email: externalFormData.email,
+                            phone: externalFormData.phone,
+                            company: externalFormData.company,
+                            title: externalFormData.title,
+                            department: externalFormData.department,
+                            notes: externalFormData.notes
+                          }])
+                          .select();
+
+                        if (error) throw error;
+                        if (data) {
+                          setExternalContacts(prev => [...prev, data[0]]);
+                          toast.success("Contact added");
+                        }
+                      }
+                      setExternalModalOpen(false);
+                    } catch (error) {
+                      console.error('Error saving contact:', error);
+                      toast.error("Failed to save contact");
+                    }
+                  }}
+                  className="px-6 py-2 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 transition  whitespace-nowrap"
+                >
+                  Save
+                </button>
               </div>
+            </div>
+          </div>
+        )}
 
-              {/* Department */}
-              <input
-                placeholder="Department"
-                value={externalFormData.department}
-                onChange={(e) => setExternalFormData({ ...externalFormData, department: e.target.value })}
-                className="p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none"
-              />
-
-              {/* Notes */}
-              <textarea
-                placeholder="Notes"
-                value={externalFormData.notes}
-                onChange={(e) => setExternalFormData({ ...externalFormData, notes: e.target.value })}
-                rows={3}
-                className="p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none resize-none"
-              />
+      {/* Delete Confirmation Modal */}
+      {deleteConfirmContact && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-start gap-4">
+              <div className="h-12 w-12 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0">
+                <Trash2 className="h-6 w-6 text-red-500" />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-lg  text-foreground mb-1">Delete Contact</h3>
+                <p className="text-[14px] text-muted-foreground">
+                  Are you sure you want to delete <span className=" text-foreground">{deleteConfirmContact.name}</span>? This action cannot be undone.
+                </p>
+              </div>
             </div>
 
-            {/* Modal Actions */}
-            <div className="flex justify-end gap-3 mt-8">
+            <div className="flex gap-3 justify-end pt-2">
               <button
-                onClick={() => setExternalModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-secondary text-secondary-foreground border border-border hover:bg-secondary/80 transition"
+                onClick={() => setDeleteConfirmContact(null)}
+                className="px-4 py-2 rounded-lg bg-muted hover:bg-muted/80 text-foreground  transition-colors"
               >
                 Cancel
               </button>
-
               <button
                 onClick={async () => {
-                  if (!externalFormData.name || !externalFormData.company) {
-                    toast.error("Name and Company are required");
-                    return;
-                  }
-
                   try {
-                    if (editingExternalId) {
-                      // Update existing
-                      const { error } = await supabase
-                        .from('external_contacts')
-                        .update({
-                          name: externalFormData.name,
-                          email: externalFormData.email,
-                          phone: externalFormData.phone,
-                          company: externalFormData.company,
-                          title: externalFormData.title,
-                          department: externalFormData.department,
-                          notes: externalFormData.notes,
-                          updated_at: new Date().toISOString()
-                        })
-                        .eq('id', editingExternalId);
-
-                      if (error) throw error;
-
-                      setExternalContacts(prev =>
-                        prev.map(c => c.id === editingExternalId
-                          ? { ...c, ...externalFormData, updated_at: new Date().toISOString() }
-                          : c
-                        )
-                      );
-                      toast.success("Contact updated");
-                    } else {
-                      // Create new
-                      const { data, error } = await supabase
-                        .from('external_contacts')
-                        .insert([{
-                          name: externalFormData.name,
-                          email: externalFormData.email,
-                          phone: externalFormData.phone,
-                          company: externalFormData.company,
-                          title: externalFormData.title,
-                          department: externalFormData.department,
-                          notes: externalFormData.notes
-                        }])
-                        .select();
-
-                      if (error) throw error;
-                      if (data) {
-                        setExternalContacts(prev => [...prev, data[0]]);
-                        toast.success("Contact added");
-                      }
-                    }
-                    setExternalModalOpen(false);
+                    const { error } = await supabase
+                      .from('external_contacts')
+                      .delete()
+                      .eq('id', deleteConfirmContact.id);
+                    if (error) throw error;
+                    setExternalContacts(prev => prev.filter(c => c.id !== deleteConfirmContact.id));
+                    toast.success("Contact deleted");
                   } catch (error) {
-                    console.error('Error saving contact:', error);
-                    toast.error("Failed to save contact");
+                    console.error('Error deleting contact:', error);
+                    toast.error("Failed to delete contact");
                   }
+                  setDeleteConfirmContact(null);
                 }}
-                className="px-6 py-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 hover:bg-blue-600/30 transition font-medium whitespace-nowrap"
+                className="px-4 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-500  transition-colors border border-red-500/30"
               >
-                Save
+                Delete
               </button>
             </div>
           </div>

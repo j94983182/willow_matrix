@@ -64,17 +64,17 @@ interface CustodianCode {
 }
 
 const TAG_COLOR_SCHEMES = [
-    { bg: "bg-emerald-600/20", text: "text-emerald-400", border: "border-emerald-500/30" },
-    { bg: "bg-purple-600/20", text: "text-purple-400", border: "border-purple-500/30" },
-    { bg: "bg-amber-600/20", text: "text-amber-400", border: "border-amber-500/30" },
-    { bg: "bg-rose-600/20", text: "text-rose-400", border: "border-rose-500/30" },
-    { bg: "bg-indigo-600/20", text: "text-indigo-400", border: "border-indigo-500/30" },
-    { bg: "bg-cyan-600/20", text: "text-cyan-400", border: "border-cyan-500/30" },
-    { bg: "bg-orange-600/20", text: "text-orange-400", border: "border-orange-500/30" },
+    { bg: "bg-emerald-600/10 dark:bg-emerald-600/20", text: "text-emerald-700 dark:text-emerald-400", border: "border-emerald-500/20 dark:border-emerald-500/30" },
+    { bg: "bg-purple-600/10 dark:bg-purple-600/20", text: "text-purple-700 dark:text-purple-400", border: "border-purple-500/20 dark:border-purple-500/30" },
+    { bg: "bg-amber-600/10 dark:bg-amber-600/20", text: "text-amber-700 dark:text-amber-400", border: "border-amber-500/20 dark:border-amber-500/30" },
+    { bg: "bg-rose-600/10 dark:bg-rose-600/20", text: "text-rose-700 dark:text-rose-400", border: "border-rose-500/20 dark:border-rose-500/30" },
+    { bg: "bg-indigo-600/10 dark:bg-indigo-600/20", text: "text-indigo-700 dark:text-indigo-400", border: "border-indigo-500/20 dark:border-indigo-500/30" },
+    { bg: "bg-cyan-600/10 dark:bg-cyan-600/20", text: "text-cyan-700 dark:text-cyan-400", border: "border-cyan-500/20 dark:border-cyan-500/30" },
+    { bg: "bg-orange-600/10 dark:bg-orange-600/20", text: "text-orange-700 dark:text-orange-400", border: "border-orange-500/20 dark:border-orange-500/30" },
 ];
 
 const getTagColor = (name: string) => {
-    if (name === "Team") return { bg: "bg-blue-600/20", text: "text-blue-400", border: "border-blue-500/30" };
+    if (name === "Team") return { bg: "bg-blue-600/10 dark:bg-blue-600/20", text: "text-blue-700 dark:text-blue-400", border: "border-blue-500/20 dark:border-blue-500/30" };
     let hash = 0;
     for (let i = 0; i < name.length; i++) {
         hash = name.charCodeAt(i) + ((hash << 5) - hash);
@@ -268,23 +268,23 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                     const displayedCodes = isCollapsed ? [] : custodianCodes;
 
                     return (
-                        <Card key={custodian} className="relative overflow-visible border-none bg-zinc-800/40 backdrop-blur-sm transition-all hover:bg-zinc-800/60 shadow-sm rounded-2xl w-full md:w-[calc(50%-20px)] lg:w-[calc(33.333%-24px)] min-w-[420px]">
+                        <Card key={custodian} className="relative overflow-visible border border-border bg-card shadow-sm rounded-2xl w-full md:w-[calc(50%-20px)] lg:w-[calc(33.333%-24px)] min-w-[420px]">
 
                             <CardContent className="p-0 min-h-[100px]">
                                 <AnimatePresence mode="popLayout">
                                     {!addingTo && (
-                                        <div key="table-header" className="flex items-center justify-between px-6 py-3 border-b border-white/5">
+                                        <div key="table-header" className="flex items-center justify-between px-6 py-3 border-b border-border/10 dark:border-white/5">
                                             <div className="flex items-center gap-2">
                                                 <button
                                                     onClick={() => handleSort('code')}
-                                                    className="text-sm font-bold uppercase tracking-widest text-muted-foreground hover:text-white transition-colors cursor-pointer"
+                                                    className="text-[14px] font-bold uppercase tracking-widest text-white hover:text-white/80 transition-colors cursor-pointer"
                                                 >
                                                     {displayName} {sortBy.field === 'code' && (sortBy.direction === 'asc' ? '↑' : '↓')}
                                                 </button>
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
-                                                    className="h-6 w-6 p-0 hover:bg-white/10 text-muted-foreground/50 hover:text-white transition-colors"
+                                                    className="h-6 w-6 p-0 hover:bg-accent text-muted-foreground/50 hover:text-foreground transition-colors"
                                                     onClick={() => toggleCollapse(custodian)}
                                                 >
                                                     {isCollapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
@@ -293,13 +293,13 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                             <div className="flex items-center gap-2">
                                                 <button
                                                     onClick={() => handleSort('access')}
-                                                    className="flex flex-col items-end cursor-pointer hover:text-white transition-colors"
+                                                    className="flex flex-col items-end cursor-pointer hover:text-foreground transition-colors"
                                                 >
-                                                    <span className="text-sm font-bold uppercase tracking-widest text-muted-foreground text-right">
+                                                    <span className="text-[14px] font-bold uppercase tracking-widest text-white text-right">
                                                         Access {sortBy.field === 'access' && (sortBy.direction === 'asc' ? '↑' : '↓')}
                                                     </span>
                                                     {filterBy && (
-                                                        <span className="text-[10px] font-black uppercase tracking-widest text-emerald-500/40">Filtered</span>
+                                                        <span className="text-[14px] font-black uppercase tracking-widest text-emerald-500/40">Filtered</span>
                                                     )}
                                                 </button>
                                                 <DropdownMenu>
@@ -307,35 +307,35 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                         <Button
                                                             variant="ghost"
                                                             size="sm"
-                                                            className="h-6 w-6 p-0 rounded-full hover:bg-white/10 text-white/50 hover:text-white"
+                                                            className="h-6 w-6 p-0 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground"
                                                         >
                                                             <MoreVertical className="h-3.5 w-3.5" />
                                                         </Button>
                                                     </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end" className="w-32 bg-zinc-900 border-white/10 text-white rounded-xl">
+                                                    <DropdownMenuContent align="end" className="w-32 bg-popover border border-border text-popover-foreground rounded-xl">
                                                         <DropdownMenuItem
-                                                            className="cursor-pointer hover:bg-white/5 focus:bg-white/5 gap-2"
+                                                            className="cursor-pointer hover:bg-accent focus:bg-accent gap-2"
                                                             onClick={() => setAddingTo(custodian)}
                                                         >
-                                                            <Plus className="h-3.5 w-3.5" />
+                                                            <Plus className="h-3.5 w-3.5 text-emerald-500" />
                                                             <span>Add</span>
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem
-                                                            className="cursor-pointer hover:bg-white/5 focus:bg-white/5 gap-2"
+                                                            className="cursor-pointer hover:bg-accent focus:bg-accent gap-2"
                                                             onClick={() => setEditingCustodian(editingCustodian === custodian ? null : custodian)}
                                                         >
-                                                            <Pencil className="h-3.5 w-3.5" />
+                                                            <Pencil className="h-3.5 w-3.5 text-amber-500" />
                                                             <span>{editingCustodian === custodian ? "Done" : "Edit"}</span>
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem
-                                                            className="cursor-pointer hover:bg-white/5 focus:bg-white/5 gap-2"
+                                                            className="cursor-pointer hover:bg-accent focus:bg-accent gap-2"
                                                             onClick={() => {
                                                                 const allCodesStr = custodianCodes.map(c => c.code_value).join("; ") + (custodianCodes.length > 0 ? ";" : "");
                                                                 navigator.clipboard.writeText(allCodesStr);
                                                                 toast.success(`Copied ${custodian} codes`);
                                                             }}
                                                         >
-                                                            <Copy className="h-3.5 w-3.5" />
+                                                            <Copy className="h-3.5 w-3.5 text-blue-500" />
                                                             <span>Copy All</span>
                                                         </DropdownMenuItem>
                                                     </DropdownMenuContent>
@@ -344,18 +344,18 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                         </div>
                                     )}
 
-                                    <div className="space-y-0 divide-y divide-white/5">
+                                    <div className="space-y-0 divide-y divide-border/50">
                                         {custodianCodes.length === 0 && !addingTo && (
                                             <motion.div
                                                 key="empty-state"
                                                 initial={{ opacity: 0 }}
                                                 animate={{ opacity: 1 }}
-                                                className="py-8 flex flex-col items-center justify-center text-center space-y-2 bg-white/[0.02]"
+                                                className="py-8 flex flex-col items-center justify-center text-center space-y-2 bg-muted/5"
                                             >
-                                                <div className="h-8 w-8 rounded-full bg-white/5 flex items-center justify-center">
-                                                    <User className="h-4 w-4 text-white/20" />
+                                                <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
+                                                    <User className="h-4 w-4 text-muted-foreground/40" />
                                                 </div>
-                                                <p className="text-[10px] font-bold uppercase tracking-widest text-white/20 italic">
+                                                <p className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/40 italic">
                                                     {filterBy ? "No records for this profile" : `No ${displayName} codes configured`}
                                                 </p>
                                             </motion.div>
@@ -368,12 +368,12 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                 exit={{ opacity: 0 }}
                                                 key={code.id}
                                                 className={cn(
-                                                    "group relative flex flex-col gap-1 py-3 px-6 transition-colors hover:bg-white/5",
-                                                    index % 2 === 0 ? "bg-transparent" : "bg-white/[0.02]"
+                                                    "group relative flex flex-col gap-1 py-3 px-6 transition-colors hover:bg-accent/50",
+                                                    index % 2 === 0 ? "bg-transparent" : "bg-muted/5"
                                                 )}
                                             >
-                                                <div className="flex items-center justify-between gap-4">
-                                                    <span className="text-sm font-medium tracking-tight text-white/90 shrink-0 font-sans">
+                                                <div className="flex items-center justify-between gap-4 text-[14px] font-bold uppercase tracking-widest text-muted-foreground">
+                                                    <span className="shrink-0 font-sans">
                                                         {code.code_value}
                                                     </span>
 
@@ -392,7 +392,7 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                                                 setFilterBy(filterBy === cleanName ? null : cleanName);
                                                                             }}
                                                                             className={cn(
-                                                                                "flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider shrink-0 transition-opacity hover:opacity-80 cursor-pointer",
+                                                                                "flex items-center gap-1 px-2 py-0.5 rounded text-[14px] font-semibold uppercase tracking-wider shrink-0 transition-opacity hover:opacity-80 cursor-pointer",
                                                                                 colors.bg, colors.text
                                                                             )}
                                                                         >
@@ -426,11 +426,11 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                             <motion.div
                                                 initial={{ opacity: 0 }}
                                                 animate={{ opacity: 1 }}
-                                                className="flex items-center justify-center py-3 bg-white/[0.02]"
+                                                className="flex items-center justify-center py-3 bg-muted/5"
                                             >
                                                 <button
                                                     onClick={() => toggleCollapse(custodian)}
-                                                    className="text-[10px] font-bold uppercase tracking-widest text-white/30 hover:text-emerald-400 transition-colors flex items-center gap-3 w-full justify-center group"
+                                                    className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/50 hover:text-emerald-500 transition-colors flex items-center gap-3 w-full justify-center group"
                                                 >
                                                     View {custodianCodes.length} Codes
                                                     <ChevronDown className="h-3 w-3 group-hover:translate-y-0.5 transition-transform" />
@@ -466,7 +466,7 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                             }
                                                             setNewCode({ ...newCode, value: val });
                                                         }}
-                                                        className="h-9 text-sm rounded-lg bg-white/5 border-none focus-visible:ring-1 focus-visible:ring-white/20 text-white uppercase px-3"
+                                                        className="h-9 text-[14px] rounded-lg bg-muted border-none focus-visible:ring-1 focus-visible:ring-border text-foreground uppercase px-3"
                                                         autoFocus
                                                     />
                                                     <div className="relative">
@@ -474,21 +474,21 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                             placeholder="Assigned To (type @)"
                                                             value={newCode.assignedTo}
                                                             onChange={(e) => handleAssignedToChange(e.target.value)}
-                                                            className="h-9 text-sm rounded-lg bg-white/5 border-none focus-visible:ring-1 focus-visible:ring-white/20 text-white px-3 w-full"
+                                                            className="h-9 text-[14px] rounded-lg bg-muted border-none focus-visible:ring-1 focus-visible:ring-border text-foreground px-3 w-full"
                                                         />
                                                         {showSuggestions && (
                                                             <div
                                                                 ref={suggestionRef}
-                                                                className="absolute bottom-full left-0 w-full mb-1 bg-zinc-900 border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 animate-in fade-in slide-in-from-bottom-2 duration-200"
+                                                                className="absolute bottom-full left-0 w-full mb-1 bg-popover border border-border rounded-xl shadow-2xl overflow-hidden z-50 animate-in fade-in slide-in-from-bottom-2 duration-200"
                                                             >
                                                                 <div className="py-1 max-h-40 overflow-y-auto scrollbar-hide">
                                                                     {filteredStaff.map((name) => (
                                                                         <button
                                                                             key={name}
                                                                             onClick={() => selectStaff(name)}
-                                                                            className="w-full px-4 py-2 text-left text-xs font-semibold text-white/70 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2"
+                                                                            className="w-full px-4 py-2 text-left text-[14px] font-semibold text-muted-foreground hover:bg-accent hover:text-foreground transition-colors flex items-center gap-2"
                                                                         >
-                                                                            <div className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[10px]">
+                                                                            <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[14px]">
                                                                                 {name.charAt(0)}
                                                                             </div>
                                                                             {name}
@@ -501,14 +501,14 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                 </div>
                                                 <div className="flex gap-2 justify-center">
                                                     <Button
-                                                        className="flex-1 h-8 rounded-lg text-xs font-bold bg-white text-black hover:bg-white/90"
+                                                        className="flex-1 h-8 rounded-lg text-[14px] font-bold bg-primary text-primary-foreground hover:bg-primary/90"
                                                         onClick={() => handleAddCode(custodian)}
                                                     >
                                                         Confirm
                                                     </Button>
                                                     <Button
                                                         variant="ghost"
-                                                        className="h-8 rounded-lg text-xs text-white/50 hover:text-white hover:bg-white/5"
+                                                        className="h-8 rounded-lg text-[14px] text-muted-foreground hover:bg-accent"
                                                         onClick={() => setAddingTo(null)}
                                                     >
                                                         Cancel
