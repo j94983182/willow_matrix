@@ -421,7 +421,15 @@ export default function FirmProfile() {
                   onChange={(e) => setEditFirmForm(prev => ({ ...prev, email: e.target.value }))}
                   className="w-full bg-transparent border border-white/10 rounded px-2 py-1 focus:border-emerald-500 focus:outline-none text-sm"
                 />
-              ) : (data.firmInfo?.email || "-")}
+              ) : (
+                <span
+                  className="cursor-pointer hover:text-emerald-500 transition-colors"
+                  title={data.firmInfo?.email}
+                  onClick={() => { navigator.clipboard.writeText(data.firmInfo?.email || ""); toast.success("Copied email"); }}
+                >
+                  {data.firmInfo?.email || "-"}
+                </span>
+              )}
             </div>
             <div className="flex-1 text-left">
               {isEditingFirm ? (
@@ -441,7 +449,15 @@ export default function FirmProfile() {
                   onChange={(e) => setEditFirmForm(prev => ({ ...prev, address: e.target.value }))}
                   className="w-full bg-transparent border border-white/10 rounded px-2 py-1 focus:border-emerald-500 focus:outline-none text-sm"
                 />
-              ) : (data.firmInfo?.address || "-")}
+              ) : (
+                <span
+                  className="cursor-pointer hover:text-emerald-500 transition-colors"
+                  title={data.firmInfo?.address}
+                  onClick={() => { navigator.clipboard.writeText(data.firmInfo?.address || ""); toast.success("Copied address"); }}
+                >
+                  {data.firmInfo?.address || "-"}
+                </span>
+              )}
             </div>
             <div className="flex-1 text-left">
               {isEditingFirm ? (
@@ -614,7 +630,15 @@ export default function FirmProfile() {
                         onChange={(e) => handleFieldChange(index, 'name', e.target.value)}
                         className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
                       />
-                    ) : displayMember.name}
+                    ) : (
+                      <span
+                        className="cursor-pointer hover:text-emerald-500 transition-colors"
+                        title={displayMember.name}
+                        onClick={() => { navigator.clipboard.writeText(displayMember.name); toast.success("Copied name"); }}
+                      >
+                        {displayMember.name}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell className="text-left w-[200px]">
                     {isEditing ? (
