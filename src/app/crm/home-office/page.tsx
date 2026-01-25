@@ -4,7 +4,7 @@ import { useState, Fragment, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Loader2, Download, Plus, X, Minus } from "lucide-react";
+import { ChevronDown, Loader2, Download, Plus, X, Minus, MoreVertical, Pencil, Trash2, Mail, Phone } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { saveAs } from 'file-saver';
@@ -132,13 +132,37 @@ const initialFirms = [
   },
 ];
 
+// Dummy external contacts for seeding
+const dummyExternalContacts = [
+  { name: "Sarah Mitchell", email: "sarah.mitchell@schwab.com", phone: "415-667-8901", company: "Schwab", title: "Senior Advisor Services Rep", department: "Advisor Services", notes: "Primary contact for new account issues" },
+  { name: "James Rodriguez", email: "jrodriguez@fidelity.com", phone: "617-563-2200", company: "Fidelity", title: "Institutional Trading Specialist", department: "Trading", notes: "Handles block trades and execution quality" },
+  { name: "Emily Chen", email: "emily.chen@gs.com", phone: "212-902-1000", company: "Goldman", title: "Private Wealth Liaison", department: "PWM Operations", notes: "Contact for high-net-worth client transfers" },
+  { name: "Michael Thompson", email: "mthompson@pershing.com", phone: "201-413-3000", company: "Pershing", title: "Operations Manager", department: "Operations", notes: "Escalation contact for clearing issues" },
+  { name: "Lisa Patel", email: "lpatel@tdameritrade.com", phone: "800-669-3900", company: "TD Ameritrade", title: "RIA Support Specialist", department: "RIA Services", notes: "Dedicated rep for our RIA accounts" },
+  { name: "David Kim", email: "dkim@bny.com", phone: "212-495-1784", company: "BNY", title: "Custody Services Director", department: "Custody", notes: "Senior contact for custody matters" },
+  { name: "Rachel Green", email: "rgreen@55ip.com", phone: "617-314-5500", company: "55IP", title: "Tax Overlay Specialist", department: "Tax Management", notes: "Helps with tax-loss harvesting strategies" },
+  { name: "Christopher Lee", email: "clee@schwab.com", phone: "415-667-9012", company: "Schwab", title: "Platform Integration Lead", department: "Technology", notes: "API and integration support" },
+  { name: "Amanda Foster", email: "afoster@fidelity.com", phone: "617-563-3100", company: "Fidelity", title: "Compliance Liaison", department: "Compliance", notes: "Regulatory questions and audit support" },
+  { name: "Robert Martinez", email: "rmartinez@gs.com", phone: "212-902-2000", company: "Goldman", title: "Alternative Investments Specialist", department: "Alternatives", notes: "Contact for hedge fund and PE allocations" },
+  { name: "Jennifer Wilson", email: "jwilson@pershing.com", phone: "201-413-4000", company: "Pershing", title: "NetX360 Support Lead", department: "Technology", notes: "Platform and reporting issues" },
+  { name: "Kevin Brown", email: "kbrown@tdameritrade.com", phone: "800-669-4000", company: "TD Ameritrade", title: "Margin Department Manager", department: "Margin", notes: "Margin calls and requirements" },
+  { name: "Michelle Davis", email: "mdavis@bny.com", phone: "212-495-2000", company: "BNY", title: "Securities Lending Specialist", department: "Securities Lending", notes: "Short selling and stock loan desk" },
+  { name: "Brian Taylor", email: "btaylor@55ip.com", phone: "617-314-5600", company: "55IP", title: "Client Success Manager", department: "Client Services", notes: "Our dedicated account manager" },
+  { name: "Nicole Anderson", email: "nanderson@schwab.com", phone: "415-667-9100", company: "Schwab", title: "Retirement Plan Specialist", department: "Retirement Services", notes: "401k and IRA rollovers" },
+  { name: "Steven Wright", email: "swright@fidelity.com", phone: "617-563-4000", company: "Fidelity", title: "Fixed Income Desk", department: "Fixed Income", notes: "Bond trading and inventory" },
+  { name: "Patricia Moore", email: "pmoore@gs.com", phone: "212-902-3000", company: "Goldman", title: "Research Analyst", department: "Research", notes: "Equity research access" },
+  { name: "Daniel Garcia", email: "dgarcia@pershing.com", phone: "201-413-5000", company: "Pershing", title: "ACAT Transfer Specialist", department: "Transfers", notes: "Account transfer issues" },
+  { name: "Laura Jackson", email: "ljackson@tdameritrade.com", phone: "800-669-5000", company: "TD Ameritrade", title: "Options Specialist", department: "Options", notes: "Complex options strategies approval" },
+  { name: "Mark Robinson", email: "mrobinson@bny.com", phone: "212-495-3000", company: "BNY", title: "Corporate Actions Manager", department: "Corporate Actions", notes: "Mergers, splits, and dividends" },
+];
+
 import { generateClients } from "@/lib/dummy-generator";
 
 
 
 
 export default function CRMHomeOfficePage() {
-  const [activeTab, setActiveTab] = useState<'advisors' | 'sanctuary'>('advisors');
+  const [activeTab, setActiveTab] = useState<'advisors' | 'sanctuary' | 'external'>('advisors');
   const [search, setSearch] = useState("");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -167,9 +191,25 @@ export default function CRMHomeOfficePage() {
 
   const [firms, setFirms] = useState<any[]>([]);
   const [sanctuaryData, setSanctuaryData] = useState<any[]>([]);
+  const [externalContacts, setExternalContacts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedRows, setExpandedRows] = useState<Set<string | number>>(new Set());
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
+  const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
+  const [externalModalOpen, setExternalModalOpen] = useState(false);
+  const [editingExternalId, setEditingExternalId] = useState<string | null>(null);
+  const [externalFormData, setExternalFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    company: "",
+    title: "",
+    department: "",
+    notes: ""
+  });
+
+  const vendorCompanies = ["Schwab", "Fidelity", "Goldman", "Pershing", "TD Ameritrade", "BNY", "55IP"];
+  const [openActionMenu, setOpenActionMenu] = useState<string | null>(null);
   const [editingSkillsFor, setEditingSkillsFor] = useState<Record<string, boolean>>({});
   const [newSkillInput, setNewSkillInput] = useState<Record<string, string>>({});
   const [skillsPopupFor, setSkillsPopupFor] = useState<string | null>(null);
@@ -180,6 +220,15 @@ export default function CRMHomeOfficePage() {
   useEffect(() => {
     console.log("CRM Home Office Mounted");
   }, []);
+
+  // Close action menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = () => setOpenActionMenu(null);
+    if (openActionMenu) {
+      document.addEventListener('click', handleClickOutside);
+      return () => document.removeEventListener('click', handleClickOutside);
+    }
+  }, [openActionMenu]);
 
   useEffect(() => {
     fetchFirms(true);
@@ -210,11 +259,34 @@ export default function CRMHomeOfficePage() {
         .select('*')
         .order('team');
 
+      let { data: externalData, error: externalError } = await supabase
+        .from('external_contacts')
+        .select('*')
+        .order('company');
+
       if (firmsError) throw firmsError;
       if (staffError) throw staffError;
+      if (externalError) console.error('External contacts error:', externalError);
+
+      // Seed external contacts if table is empty
+      if (!externalError && (!externalData || externalData.length === 0)) {
+        console.log('Seeding external contacts...');
+        const { data: seededData, error: seedError } = await supabase
+          .from('external_contacts')
+          .insert(dummyExternalContacts)
+          .select();
+
+        if (seedError) {
+          console.error('Error seeding external contacts:', seedError);
+        } else if (seededData) {
+          externalData = seededData;
+          console.log('Seeded', seededData.length, 'external contacts');
+        }
+      }
 
       if (firmsData) setFirms(firmsData);
       if (staffData) setSanctuaryData(staffData);
+      if (externalData) setExternalContacts(externalData);
     } catch (error) {
       console.error('Error fetching CRM data:', error);
     } finally {
@@ -234,6 +306,10 @@ export default function CRMHomeOfficePage() {
 
   const toggleSkillFilter = (skill: string) => {
     setSelectedSkill(prev => prev === skill ? null : skill);
+  };
+
+  const toggleCompanyFilter = (company: string) => {
+    setSelectedCompany(prev => prev === company ? null : company);
   };
 
   const toggleSort = (column: 'name' | 'department') => {
@@ -557,7 +633,26 @@ export default function CRMHomeOfficePage() {
   }, [activeTab, firmsWithClients, sanctuaryStaff, search, selectedTag, selectedSkill, sortColumn, sortDirection]);
 
   const handleExportFirms = () => {
-    if (!filtered || filtered.length === 0) {
+    // For external tab, we need to filter the data ourselves since it's not in 'filtered'
+    let dataToExport: any[] = [];
+
+    if (activeTab === 'external') {
+      dataToExport = externalContacts.filter((contact: any) => {
+        const s = search.toLowerCase();
+        const matchesSearch = !s || (
+          (contact.name || '').toLowerCase().includes(s) ||
+          (contact.email || '').toLowerCase().includes(s) ||
+          (contact.company || '').toLowerCase().includes(s) ||
+          (contact.title || '').toLowerCase().includes(s)
+        );
+        const matchesCompany = !selectedCompany || contact.company === selectedCompany;
+        return matchesSearch && matchesCompany;
+      });
+    } else {
+      dataToExport = filtered;
+    }
+
+    if (!dataToExport || dataToExport.length === 0) {
       toast.error("No data to export");
       return;
     }
@@ -569,7 +664,7 @@ export default function CRMHomeOfficePage() {
 
       if (activeTab === 'advisors') {
         // ADVISORS: Partner Firms data
-        exportData = filtered.map(f => ({
+        exportData = dataToExport.map(f => ({
           name: f.name,
           phone: (f as any).phone,
           email: (f as any).email,
@@ -580,9 +675,21 @@ export default function CRMHomeOfficePage() {
           category: f.category || "Firm"
         }));
         sheetName = "Partner Firms";
+      } else if (activeTab === 'external') {
+        // EXTERNAL: Vendor contacts
+        exportData = dataToExport.map((contact: any) => ({
+          name: contact.name,
+          company: contact.company,
+          title: contact.title || "N/A",
+          email: contact.email || "N/A",
+          phone: contact.phone || "N/A",
+          department: contact.department || "N/A",
+          notes: contact.notes || ""
+        }));
+        sheetName = "External Contacts";
       } else {
         // SANCTUARY: Internal staff data - NO firm-related fields
-        exportData = filtered.map((staff: any) => ({
+        exportData = dataToExport.map((staff: any) => ({
           name: staff.name,
           email: staff.email,
           phone: staff.phone || "N/A",
@@ -635,6 +742,19 @@ export default function CRMHomeOfficePage() {
                 </button>
               </div>
             )}
+            {selectedCompany && activeTab === 'external' && (
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2 bg-blue-600/20 px-2 py-1 rounded-lg border border-blue-500/30">
+                <span className="text-xs font-semibold text-blue-400">
+                  {selectedCompany}
+                </span>
+                <button
+                  onClick={() => setSelectedCompany(null)}
+                  className="h-4 w-4 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
+                >
+                  <X className="h-3 w-3 text-blue-400" />
+                </button>
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-4 shrink-0">
             <button
@@ -654,6 +774,15 @@ export default function CRMHomeOfficePage() {
               )}
             >
               Sanctuary
+            </button>
+            <button
+              onClick={() => setActiveTab('external')}
+              className={cn(
+                "text-sm font-bold transition-colors cursor-pointer",
+                activeTab === 'external' ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"
+              )}
+            >
+              External
             </button>
           </div>
         </div>
@@ -697,6 +826,27 @@ export default function CRMHomeOfficePage() {
             >
               <Plus className="h-4 w-4" />
               Employee
+            </button>
+          )}
+          {activeTab === 'external' && (
+            <button
+              onClick={() => {
+                setEditingExternalId(null);
+                setExternalFormData({
+                  name: "",
+                  email: "",
+                  phone: "",
+                  company: "",
+                  title: "",
+                  department: "",
+                  notes: ""
+                });
+                setExternalModalOpen(true);
+              }}
+              className="h-9 px-4 text-sm rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30 hover:bg-blue-600/30 transition font-medium whitespace-nowrap flex items-center gap-2"
+            >
+              <Plus className="h-4 w-4" />
+              Contact
             </button>
           )}
         </div>
@@ -879,6 +1029,15 @@ export default function CRMHomeOfficePage() {
                   <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Skills</th>
                   <th className="w-[50px]"></th>
                 </>
+              ) : activeTab === 'external' ? (
+                <>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[18%]">Name</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[22%]">Email</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[12%]">Phone</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[30%]">Title</th>
+                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[12%]">Company</th>
+                  <th className="w-[50px]"></th>
+                </>
               ) : (
                 <>
                   <th className="text-left py-3 px-6 font-medium text-muted-foreground w-[20%]">Firm Name</th>
@@ -893,7 +1052,277 @@ export default function CRMHomeOfficePage() {
           </thead>
 
           <tbody>
-            {activeTab === 'sanctuary' ? (
+            {activeTab === 'external' ? (
+              // EXTERNAL VIEW: Vendor contacts
+              (() => {
+                // Filter external contacts
+                const filteredExternal = externalContacts.filter((contact: any) => {
+                  const s = search.toLowerCase();
+                  const matchesSearch = !s || (
+                    (contact.name || '').toLowerCase().includes(s) ||
+                    (contact.email || '').toLowerCase().includes(s) ||
+                    (contact.company || '').toLowerCase().includes(s) ||
+                    (contact.title || '').toLowerCase().includes(s)
+                  );
+                  const matchesCompany = !selectedCompany || contact.company === selectedCompany;
+                  return matchesSearch && matchesCompany;
+                });
+
+                if (filteredExternal.length === 0) {
+                  return (
+                    <tr className="border-t border-border">
+                      <td colSpan={6} className="text-center py-8 text-muted-foreground">
+                        No external contacts found.
+                      </td>
+                    </tr>
+                  );
+                }
+
+                return filteredExternal.map((contact: any, idx: number) => {
+                  const companyColors = getTagColor(contact.company || 'Other');
+                  const isEditing = editingExternalId === contact.id;
+
+                  return (
+                    <tr
+                      key={contact.id || idx}
+                      className={cn(
+                        "border-t border-border transition hover:bg-accent/50",
+                        idx % 2 === 0 ? "bg-card/50" : "bg-muted/10",
+                        isEditing && "bg-blue-500/5"
+                      )}
+                    >
+                      {/* 1. Name */}
+                      <td className="py-4 px-6 font-medium w-[18%]">
+                        {isEditing ? (
+                          <input
+                            value={externalFormData.name}
+                            onChange={(e) => setExternalFormData({ ...externalFormData, name: e.target.value })}
+                            className="w-full px-2 py-1 bg-background border border-blue-500/50 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/50"
+                            autoFocus
+                          />
+                        ) : (
+                          <span className="block truncate" title={contact.name}>
+                            {contact.name || "Unknown"}
+                          </span>
+                        )}
+                      </td>
+                      {/* 2. Email */}
+                      <td className="py-4 px-6 text-muted-foreground w-[22%]">
+                        {isEditing ? (
+                          <input
+                            value={externalFormData.email}
+                            onChange={(e) => setExternalFormData({ ...externalFormData, email: e.target.value })}
+                            className="w-full px-2 py-1 bg-background border border-blue-500/50 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/50"
+                          />
+                        ) : (
+                          <span
+                            className="block truncate cursor-pointer hover:text-blue-500 transition-colors"
+                            title={contact.email}
+                            onClick={() => {
+                              if (contact.email) {
+                                navigator.clipboard.writeText(contact.email);
+                                toast.success("Copied email");
+                              }
+                            }}
+                          >
+                            {contact.email || "N/A"}
+                          </span>
+                        )}
+                      </td>
+                      {/* 3. Phone */}
+                      <td className="py-4 px-6 text-muted-foreground w-[12%] whitespace-nowrap">
+                        {isEditing ? (
+                          <input
+                            value={externalFormData.phone}
+                            onChange={(e) => setExternalFormData({ ...externalFormData, phone: e.target.value })}
+                            className="w-full px-2 py-1 bg-background border border-blue-500/50 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/50"
+                          />
+                        ) : (
+                          formatPhone(contact.phone)
+                        )}
+                      </td>
+                      {/* 4. Title */}
+                      <td className="py-4 px-6 text-muted-foreground w-[30%]">
+                        {isEditing ? (
+                          <input
+                            value={externalFormData.title}
+                            onChange={(e) => setExternalFormData({ ...externalFormData, title: e.target.value })}
+                            className="w-full px-2 py-1 bg-background border border-blue-500/50 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/50"
+                          />
+                        ) : (
+                          <span className="block truncate" title={contact.title}>
+                            {contact.title || "N/A"}
+                          </span>
+                        )}
+                      </td>
+                      {/* 5. Company */}
+                      <td className="py-4 px-6 w-[12%]">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!isEditing) toggleCompanyFilter(contact.company);
+                          }}
+                          className={cn(
+                            "px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap transition-all cursor-pointer hover:scale-105",
+                            companyColors.bg, companyColors.text, companyColors.border,
+                            selectedCompany === contact.company && "ring-2 ring-ring scale-105"
+                          )}
+                        >
+                          {contact.company || "Other"}
+                        </button>
+                      </td>
+                      {/* 6. Actions Menu */}
+                      <td className="py-4 px-2 text-right w-[50px]">
+                        {isEditing ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={async (e) => {
+                                e.stopPropagation();
+                                if (!externalFormData.name) {
+                                  toast.error("Name is required");
+                                  return;
+                                }
+                                try {
+                                  const { error } = await supabase
+                                    .from('external_contacts')
+                                    .update({
+                                      name: externalFormData.name,
+                                      email: externalFormData.email,
+                                      phone: externalFormData.phone,
+                                      title: externalFormData.title,
+                                      updated_at: new Date().toISOString()
+                                    })
+                                    .eq('id', contact.id);
+                                  if (error) throw error;
+                                  setExternalContacts(prev =>
+                                    prev.map(c => c.id === contact.id
+                                      ? { ...c, name: externalFormData.name, email: externalFormData.email, phone: externalFormData.phone, title: externalFormData.title }
+                                      : c
+                                    )
+                                  );
+                                  toast.success("Saved");
+                                  setEditingExternalId(null);
+                                } catch (error) {
+                                  console.error('Error saving contact:', error);
+                                  toast.error("Failed to save");
+                                }
+                              }}
+                              className="p-1 text-emerald-500 hover:bg-emerald-500/10 rounded transition-colors"
+                              title="Save"
+                            >
+                              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingExternalId(null);
+                              }}
+                              className="p-1 text-red-400 hover:bg-red-500/10 rounded transition-colors"
+                              title="Cancel"
+                            >
+                              <X className="h-4 w-4" />
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="relative">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setOpenActionMenu(openActionMenu === contact.id ? null : contact.id);
+                              }}
+                              className="p-1.5 hover:bg-muted rounded-lg transition-colors"
+                            >
+                              <MoreVertical className="h-4 w-4 text-muted-foreground" />
+                            </button>
+                            {openActionMenu === contact.id && (
+                              <div className="absolute right-0 top-full mt-1 bg-popover border border-border rounded-lg shadow-lg z-20 py-1 min-w-[120px]">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setEditingExternalId(contact.id);
+                                    setExternalFormData({
+                                      name: contact.name || "",
+                                      email: contact.email || "",
+                                      phone: contact.phone || "",
+                                      company: contact.company || "",
+                                      title: contact.title || "",
+                                      department: contact.department || "",
+                                      notes: contact.notes || ""
+                                    });
+                                    setOpenActionMenu(null);
+                                  }}
+                                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2 transition-colors"
+                                >
+                                  <Pencil className="h-3.5 w-3.5" />
+                                  Edit
+                                </button>
+                                <button
+                                  onClick={async (e) => {
+                                    e.stopPropagation();
+                                    if (!confirm("Delete this contact?")) {
+                                      setOpenActionMenu(null);
+                                      return;
+                                    }
+                                    try {
+                                      const { error } = await supabase
+                                        .from('external_contacts')
+                                        .delete()
+                                        .eq('id', contact.id);
+                                      if (error) throw error;
+                                      setExternalContacts(prev => prev.filter(c => c.id !== contact.id));
+                                      toast.success("Contact deleted");
+                                    } catch (error) {
+                                      console.error('Error deleting contact:', error);
+                                      toast.error("Failed to delete contact");
+                                    }
+                                    setOpenActionMenu(null);
+                                  }}
+                                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2 text-red-400 transition-colors"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                  Delete
+                                </button>
+                                <div className="border-t border-border my-1" />
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (contact.email) {
+                                      window.location.href = `mailto:${contact.email}`;
+                                    } else {
+                                      toast.error("No email available");
+                                    }
+                                    setOpenActionMenu(null);
+                                  }}
+                                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2 transition-colors"
+                                >
+                                  <Mail className="h-3.5 w-3.5" />
+                                  Email
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (contact.phone) {
+                                      window.location.href = `tel:${contact.phone.replace(/\D/g, '')}`;
+                                    } else {
+                                      toast.error("No phone available");
+                                    }
+                                    setOpenActionMenu(null);
+                                  }}
+                                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2 transition-colors"
+                                >
+                                  <Phone className="h-3.5 w-3.5" />
+                                  Call
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                });
+              })()
+            ) : activeTab === 'sanctuary' ? (
               // SANCTUARY VIEW: Flat list of individuals (Filtered)
               (() => {
                 if (filtered.length === 0) {
@@ -924,7 +1353,18 @@ export default function CRMHomeOfficePage() {
                         </td>
                         {/* 2. Email */}
                         <td className="py-4 px-6 text-muted-foreground">
-                          {person.email || "N/A"}
+                          <span
+                            className="cursor-pointer hover:text-emerald-500 transition-colors"
+                            title={person.email}
+                            onClick={() => {
+                              if (person.email) {
+                                navigator.clipboard.writeText(person.email);
+                                toast.success("Copied email");
+                              }
+                            }}
+                          >
+                            {person.email || "N/A"}
+                          </span>
                         </td>
                         {/* 3. Phone */}
                         <td className="py-4 px-6 text-muted-foreground">
@@ -1177,7 +1617,20 @@ export default function CRMHomeOfficePage() {
                           {firm.name}
                         </Link>
                       </td>
-                      <td className="py-4 px-6 text-muted-foreground">{firm.email}</td>
+                      <td className="py-4 px-6 text-muted-foreground">
+                        <span
+                          className="cursor-pointer hover:text-emerald-500 transition-colors"
+                          title={firm.email}
+                          onClick={() => {
+                            if (firm.email) {
+                              navigator.clipboard.writeText(firm.email);
+                              toast.success("Copied email");
+                            }
+                          }}
+                        >
+                          {firm.email || "N/A"}
+                        </span>
+                      </td>
                       <td className="py-4 px-6 text-muted-foreground">{formatPhone(firm.phone)}</td>
                       <td className="py-4 px-6 text-muted-foreground">
                         <div className="flex items-center gap-2">
@@ -1311,6 +1764,175 @@ export default function CRMHomeOfficePage() {
           </div>
         )
       }
+
+      {/* EXTERNAL CONTACT MODAL */}
+      {externalModalOpen && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+          <div className="bg-popover p-6 rounded-2xl border border-border w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <h2 className="text-2xl font-semibold mb-4 text-popover-foreground">
+              {editingExternalId ? "Edit Contact" : "Add External Contact"}
+            </h2>
+
+            <div className="flex flex-col gap-4">
+              {/* Name */}
+              <input
+                placeholder="Name *"
+                value={externalFormData.name}
+                onChange={(e) => setExternalFormData({ ...externalFormData, name: e.target.value })}
+                className="p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none"
+              />
+
+              {/* Company */}
+              <div>
+                <label className="text-sm text-muted-foreground mb-2 block font-medium">Company *</label>
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {vendorCompanies.map(company => {
+                    const colors = getTagColor(company);
+                    return (
+                      <button
+                        key={company}
+                        onClick={() => setExternalFormData({ ...externalFormData, company })}
+                        className={cn(
+                          "px-3 py-1.5 rounded-full text-xs font-semibold border transition-all hover:scale-105",
+                          externalFormData.company === company
+                            ? `ring-2 ring-blue-500/50 ${colors.bg} ${colors.text} ${colors.border}`
+                            : "bg-muted/30 border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                        )}
+                      >
+                        {company}
+                      </button>
+                    );
+                  })}
+                </div>
+                <input
+                  placeholder="Or type custom company..."
+                  value={!vendorCompanies.includes(externalFormData.company) ? externalFormData.company : ""}
+                  onChange={(e) => setExternalFormData({ ...externalFormData, company: e.target.value })}
+                  className="w-full p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none text-sm"
+                />
+              </div>
+
+              {/* Title */}
+              <input
+                placeholder="Title / Role"
+                value={externalFormData.title}
+                onChange={(e) => setExternalFormData({ ...externalFormData, title: e.target.value })}
+                className="p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none"
+              />
+
+              <div className="grid grid-cols-2 gap-4">
+                {/* Email */}
+                <input
+                  placeholder="Email"
+                  type="email"
+                  value={externalFormData.email}
+                  onChange={(e) => setExternalFormData({ ...externalFormData, email: e.target.value })}
+                  className="p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none"
+                />
+                {/* Phone */}
+                <input
+                  placeholder="Phone"
+                  value={externalFormData.phone}
+                  onChange={(e) => setExternalFormData({ ...externalFormData, phone: e.target.value })}
+                  className="p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none"
+                />
+              </div>
+
+              {/* Department */}
+              <input
+                placeholder="Department"
+                value={externalFormData.department}
+                onChange={(e) => setExternalFormData({ ...externalFormData, department: e.target.value })}
+                className="p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none"
+              />
+
+              {/* Notes */}
+              <textarea
+                placeholder="Notes"
+                value={externalFormData.notes}
+                onChange={(e) => setExternalFormData({ ...externalFormData, notes: e.target.value })}
+                rows={3}
+                className="p-3 bg-background border border-input rounded-xl focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all outline-none resize-none"
+              />
+            </div>
+
+            {/* Modal Actions */}
+            <div className="flex justify-end gap-3 mt-8">
+              <button
+                onClick={() => setExternalModalOpen(false)}
+                className="px-4 py-2 rounded-xl bg-secondary text-secondary-foreground border border-border hover:bg-secondary/80 transition"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={async () => {
+                  if (!externalFormData.name || !externalFormData.company) {
+                    toast.error("Name and Company are required");
+                    return;
+                  }
+
+                  try {
+                    if (editingExternalId) {
+                      // Update existing
+                      const { error } = await supabase
+                        .from('external_contacts')
+                        .update({
+                          name: externalFormData.name,
+                          email: externalFormData.email,
+                          phone: externalFormData.phone,
+                          company: externalFormData.company,
+                          title: externalFormData.title,
+                          department: externalFormData.department,
+                          notes: externalFormData.notes,
+                          updated_at: new Date().toISOString()
+                        })
+                        .eq('id', editingExternalId);
+
+                      if (error) throw error;
+
+                      setExternalContacts(prev =>
+                        prev.map(c => c.id === editingExternalId
+                          ? { ...c, ...externalFormData, updated_at: new Date().toISOString() }
+                          : c
+                        )
+                      );
+                      toast.success("Contact updated");
+                    } else {
+                      // Create new
+                      const { data, error } = await supabase
+                        .from('external_contacts')
+                        .insert([{
+                          name: externalFormData.name,
+                          email: externalFormData.email,
+                          phone: externalFormData.phone,
+                          company: externalFormData.company,
+                          title: externalFormData.title,
+                          department: externalFormData.department,
+                          notes: externalFormData.notes
+                        }])
+                        .select();
+
+                      if (error) throw error;
+                      if (data) {
+                        setExternalContacts(prev => [...prev, data[0]]);
+                        toast.success("Contact added");
+                      }
+                    }
+                    setExternalModalOpen(false);
+                  } catch (error) {
+                    console.error('Error saving contact:', error);
+                    toast.error("Failed to save contact");
+                  }
+                }}
+                className="px-6 py-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 hover:bg-blue-600/30 transition font-medium whitespace-nowrap"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div >
   );
 }

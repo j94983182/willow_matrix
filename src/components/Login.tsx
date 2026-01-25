@@ -22,6 +22,10 @@ export default function Login() {
     setError("");
 
     try {
+      if (!auth) {
+        setError("Firebase not configured");
+        return;
+      }
       await setPersistence(auth, browserSessionPersistence);
       await signInWithEmailAndPassword(auth, email, password);
     } catch (err: any) {
