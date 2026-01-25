@@ -19,14 +19,12 @@ import {
     FileText,
     SendHorizontal,
     X,
-    Mic,
     Timer,
     TimerOff,
     Sparkles,
-    Bold,
-    Italic,
-    List
 } from "lucide-react";
+import { RichTextEditor, RichTextEditorRef } from "./RichTextEditor";
+import { ScreenshotCapture } from "./ScreenshotCapture";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
@@ -84,10 +82,12 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
     const [isTimerExpired, setIsTimerExpired] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     const [isTitleExpanded, setIsTitleExpanded] = useState(false);
+    const [isScreenshotMode, setIsScreenshotMode] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const richTextEditorRef = useRef<RichTextEditorRef>(null);
     const recognitionRef = useRef<any>(null);
     const baseMessageRef = useRef("");
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     // Refs for stable access in interval
     const ticketRef = useRef(ticket);
@@ -97,16 +97,6 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
         ticketRef.current = ticket;
         onUpdateTicketRef.current = onUpdateTicket;
     }, [ticket, onUpdateTicket]);
-
-    // Auto-resize textarea
-    useEffect(() => {
-        const textarea = textareaRef.current;
-        if (textarea) {
-            textarea.style.height = 'auto';
-            const newHeight = Math.min(textarea.scrollHeight, 200);
-            textarea.style.height = `${newHeight}px`;
-        }
-    }, [message, interimText]);
 
     // Timer Logic
     useEffect(() => {
@@ -197,6 +187,20 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
     };
 
     const renderFormattedMessage = (text: string) => {
+        // Check if text contains HTML tags (from Tiptap editor)
+        const hasHtmlTags = /<[^>]+>/.test(text);
+
+        if (hasHtmlTags) {
+            // Render HTML content from Tiptap
+            return (
+                <div
+                    className="text-sm leading-relaxed prose prose-sm dark:prose-invert max-w-none [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:my-0.5 [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_mark]:bg-yellow-200 [&_mark]:text-yellow-900 dark:[&_mark]:bg-yellow-500/30 dark:[&_mark]:text-yellow-200 [&_mark]:px-0.5 [&_mark]:rounded"
+                    dangerouslySetInnerHTML={{ __html: text }}
+                />
+            );
+        }
+
+        // Fallback: render markdown-style formatting for older messages
         const lines = text.split('\n');
         return (
             <div className="text-sm leading-relaxed">
@@ -231,43 +235,6 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
             });
         });
     };
-
-    const insertFormat = (format: 'bold' | 'italic' | 'list') => {
-        if (!textareaRef.current) return;
-
-        const start = textareaRef.current.selectionStart;
-        const end = textareaRef.current.selectionEnd;
-        const text = message;
-        const selection = text.substring(start, end);
-
-        let newText = text;
-        let newCursorPos = end;
-
-        if (format === 'bold') {
-            newText = text.substring(0, start) + "**" + selection + "**" + text.substring(end);
-            newCursorPos = end + 4;
-        } else if (format === 'italic') {
-            newText = text.substring(0, start) + "_" + selection + "_" + text.substring(end);
-            newCursorPos = end + 2;
-        } else if (format === 'list') {
-            const prefix = text.substring(0, start).endsWith('\n') || start === 0 ? '- ' : '\n- ';
-            newText = text.substring(0, start) + prefix + selection + text.substring(end);
-            newCursorPos = end + prefix.length;
-        }
-
-        setMessage(newText);
-
-        setTimeout(() => {
-            if (textareaRef.current) {
-                textareaRef.current.focus();
-                textareaRef.current.setSelectionRange(
-                    start + (format === 'list' ? (text.substring(0, start).endsWith('\n') || start === 0 ? 2 : 3) : format === 'bold' ? 2 : 1),
-                    newCursorPos - (format === 'bold' ? 2 : format === 'italic' ? 1 : 0)
-                );
-            }
-        }, 0);
-    };
-
     useEffect(() => {
         const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
         if (SpeechRecognition) {
@@ -358,6 +325,16 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
         setMessage("");
         setAttachments([]);
         stopTimer();
+
+        // Scroll to bottom after sending
+        setTimeout(() => {
+            if (scrollContainerRef.current) {
+                scrollContainerRef.current.scrollTo({
+                    top: scrollContainerRef.current.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }
+        }, 100);
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -372,6 +349,14 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
 
     const triggerFileInput = () => {
         fileInputRef.current?.click();
+    };
+
+    const handleScreenshot = () => {
+        setIsScreenshotMode(true);
+    };
+
+    const handleScreenshotCapture = (file: File) => {
+        setAttachments(prev => [...prev, file]);
     };
 
     const handleOpenTransferModal = (mode: 'team' | 'user') => {
@@ -659,6 +644,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
             <div className="flex-1 mx-4 mb-0 mt-2 flex flex-col rounded-xl bg-white dark:bg-background/40 border border-black/5 dark:border-white/[0.01] overflow-hidden">
 
                 <div
+                    ref={scrollContainerRef}
                     className="flex-1 w-full overflow-y-auto custom-scrollbar"
                     onScroll={(e) => {
                         const scrollTop = e.currentTarget.scrollTop;
@@ -814,7 +800,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                                                                     onMouseDown={(e) => e.stopPropagation()}
                                                                     onTouchStart={(e) => e.stopPropagation()}
                                                                 >
-                                                                    {bg.message && <div className={cn("mb-1", bg.attachments?.length ? "mb-2" : "")}>{bg.message}</div>}
+                                                                    {bg.message && <div className={cn("mb-1", bg.attachments?.length ? "mb-2" : "")}>{renderFormattedMessage(bg.message)}</div>}
 
                                                                     {bg.attachments && bg.attachments.length > 0 && (
                                                                         <div className="flex flex-col gap-1.5 mt-1">
@@ -1014,91 +1000,24 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                                 exit={{ opacity: 0, y: 5 }}
                                 className="relative flex items-stretch gap-3 w-full"
                             >
-                                <div className="relative flex-1 group">
-                                    <textarea
-                                        ref={textareaRef}
-                                        value={isRecording ? message + (interimText ? (message ? ' ' : '') + interimText : '') : message}
-                                        onChange={(e) => setMessage(e.target.value)}
-                                        placeholder={
-                                            replyMode === 'activity' ? "Select Reply or Note to send a message..." :
-                                                replyMode === 'internal' ? "Draft an internal-only note..." :
-                                                    "Compose a message to the client..."
-                                        }
-                                        className={cn(
-                                            "w-full min-h-[44px] max-h-[200px] rounded-xl border border-white/5 px-4 py-3 pb-10 text-sm transition-colors focus:border-primary/20 focus:bg-white dark:focus:bg-background !outline-none !ring-0 focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:outline-none resize-none group-hover:border-white/10 overflow-y-auto custom-scrollbar bg-white dark:bg-background/80",
-                                            replyMode === 'activity' && "cursor-not-allowed"
-                                        )}
-                                        disabled={isClosed || replyMode === 'activity'}
-                                    />
-                                    <div className="absolute bottom-0.5 left-0.5 right-0.5 h-10 flex items-center justify-between px-2 bg-white dark:bg-background/95 backdrop-blur-md rounded-b-xl border-t border-white/5 dark:border-white/[0.01]">
-                                        <div className="flex items-center gap-1">
-                                            <button
-                                                onClick={triggerFileInput}
-                                                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-md transition-colors"
-                                                title="Attach file"
-                                                disabled={isClosed || replyMode === 'activity'}
-                                            >
-                                                <Paperclip className="h-4 w-4" />
-                                            </button>
-
-                                            <div className="h-4 w-px bg-border/40 mx-1" />
-
-                                            <button
-                                                onClick={() => insertFormat('bold')}
-                                                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-md transition-colors"
-                                                title="Bold"
-                                                disabled={isClosed || replyMode === 'activity'}
-                                            >
-                                                <Bold className="h-3.5 w-3.5" />
-                                            </button>
-                                            <button
-                                                onClick={() => insertFormat('italic')}
-                                                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-md transition-colors"
-                                                title="Italic"
-                                                disabled={isClosed || replyMode === 'activity'}
-                                            >
-                                                <Italic className="h-3.5 w-3.5" />
-                                            </button>
-                                            <button
-                                                onClick={() => insertFormat('list')}
-                                                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-md transition-colors"
-                                                title="Bulleted List"
-                                                disabled={isClosed || replyMode === 'activity'}
-                                            >
-                                                <List className="h-3.5 w-3.5" />
-                                            </button>
-                                        </div>
-
-                                        <div className="flex items-center gap-2">
-                                            <button
-                                                onClick={toggleRecording}
-                                                className={cn(
-                                                    "p-1.5 rounded-lg transition-all disabled:opacity-30 disabled:hover:bg-transparent",
-                                                    isRecording
-                                                        ? "text-red-500 bg-red-500/10 animate-pulse"
-                                                        : "text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/10"
-                                                )}
-                                                title={isRecording ? "Stop recording" : "Voice to text"}
-                                                disabled={isClosed || replyMode === 'activity'}
-                                            >
-                                                <Mic className={cn("h-5 w-5", isRecording && "fill-red-500")} />
-                                            </button>
-                                            <button
-                                                onClick={handleSend}
-                                                disabled={isRecording || (!message.trim() && attachments.length === 0) || isClosed || replyMode === 'activity'}
-                                                className={cn(
-                                                    "p-1.5 rounded-lg transition-all duration-200 disabled:hover:bg-transparent",
-                                                    (!isRecording && (message.trim() || attachments.length > 0))
-                                                        ? "text-emerald-500 hover:text-emerald-400 active:scale-90"
-                                                        : "text-muted-foreground cursor-not-allowed"
-                                                )}
-                                                title="Send message"
-                                            >
-                                                <SendHorizontal className="h-5 w-5" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
+                                <RichTextEditor
+                                    ref={richTextEditorRef}
+                                    value={message}
+                                    onChange={setMessage}
+                                    placeholder={
+                                        replyMode === 'activity' ? "Select Reply or Note to send a message..." :
+                                            replyMode === 'internal' ? "Draft an internal-only note..." :
+                                                "Compose a message to the client..."
+                                    }
+                                    disabled={isClosed || replyMode === 'activity'}
+                                    onAttach={triggerFileInput}
+                                    onSend={handleSend}
+                                    onToggleRecording={toggleRecording}
+                                    onScreenshot={handleScreenshot}
+                                    isRecording={isRecording}
+                                    canSend={!isRecording && (message.trim().length > 0 && message !== '<p></p>') || attachments.length > 0}
+                                    interimText={interimText}
+                                />
                             </motion.div>
                         </div>
                     </AnimatePresence>
@@ -1215,6 +1134,13 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                     </motion.div>
                 )}
             </AnimatePresence>
+
+            {/* Screenshot Capture Modal */}
+            <ScreenshotCapture
+                isOpen={isScreenshotMode}
+                onClose={() => setIsScreenshotMode(false)}
+                onCapture={handleScreenshotCapture}
+            />
         </motion.div >
     );
 }

@@ -355,7 +355,7 @@ PIN: ${selectedClient.pin || 'N/A'}`;
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle className="text-foreground">
             {config.title} Request
           </DialogTitle>
         </DialogHeader>
@@ -367,7 +367,7 @@ PIN: ${selectedClient.pin || 'N/A'}`;
                 value={inputValue}
                 onChange={handleInputChange}
                 placeholder="Search client name... (use @ to search)"
-                className="pr-10"
+                className="pr-10 text-foreground"
                 onFocus={() => inputValue && handleSearch(inputValue)}
               />
 
@@ -426,6 +426,7 @@ PIN: ${selectedClient.pin || 'N/A'}`;
           <Button
             type="button"
             variant="outline"
+            className="text-foreground border-border"
             onClick={() => {
               setSelectedRequest(null);
               handleOpenChange(false);
@@ -436,6 +437,7 @@ PIN: ${selectedClient.pin || 'N/A'}`;
           <Button
             onClick={handleSubmit}
             disabled={!selectedClient || isSubmitting}
+            className={selectedClient ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20 hover:border-emerald-500/30" : ""}
           >
             {isSubmitting ? 'Submitting...' : 'Submit Request'}
           </Button>

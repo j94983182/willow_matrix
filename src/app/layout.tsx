@@ -11,7 +11,15 @@ import { TicketProvider } from '@/contexts/ticket-context';
 import AppShell from '@/components/AppShell';
 import { ClientLayout } from "@/components/ClientLayout";
 import Image from 'next/image';
+import type { Metadata } from 'next';
 
+export const metadata: Metadata = {
+  title: 'Matrix',
+  description: 'Matrix CRM & Ticket System',
+  icons: {
+    icon: '/favicon.svg',
+  },
+};
 
 export default function RootLayout({
   children,
