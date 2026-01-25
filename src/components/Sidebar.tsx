@@ -5,30 +5,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ChevronDown, ChevronUp, FileStack, Users, BarChart3, BookOpenText,
-  Wallet, Percent, BadgeDollarSign, FlaskConical,
-  Settings as SettingsIcon,
+  ChevronDown, ChevronUp, FileStack,
   ChevronRight,
-  Video,
-  Terminal,
-  TerminalSquare,
   KanbanSquare,
-  Newspaper,
-  Mail,
-  AlertOctagon,
-  CalendarDays,
-  LayoutGrid,
-  Bell,
-
-  FileText,
-  Globe,
-  Bot,
-  TrendingUp,
 } from "lucide-react";
 import { navigationData } from "@/lib/navigation-data";
 import { useNavigation, type NavItem } from "@/contexts/navigation-context";
 import { useTicket } from "@/contexts/ticket-context";
 import { cn } from "@/lib/utils";
+import {
+  DashboardIcon,
+  MailIcon,
+  TeamsIcon,
+  CrmIcon,
+  AnalyticsIcon,
+  ResourcesIcon,
+  AlertsIcon,
+  TicketsIcon,
+  WallStreetIcon,
+  AgentsIcon,
+  SettingsIcon,
+} from "@/components/icons";
 
 export type SectionKey = "reports" | "crm" | "analytics" | "resources" | "mail" | "agents";
 
@@ -62,7 +59,7 @@ function Row({ item, active, hiddenLabel, iconClassName }: { item: NavItem; acti
         ${hiddenLabel ? 'justify-center px-0' : 'px-3'}
         ${active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"}`}
     >
-      <Icon className={cn("h-5 w-5 shrink-0", iconClassName)} />
+      <Icon className={cn("h-6 w-6 shrink-0", iconClassName)} />
       {!hiddenLabel && <span className="truncate">{item.name}</span>}
     </Link>
   );
@@ -157,11 +154,13 @@ export default function Sidebar({
     items,
     href,
     iconClassName,
-    showNotification
+    showNotification,
+    isActive
   }: {
     keyName: SectionKey | "tickets" | "teams";
     title: string; icon: any; open: boolean; setOpen: (v: boolean) => void; items: NavItem[]; href?: string; iconClassName?: string;
     showNotification?: boolean;
+    isActive?: boolean;
   }) => {
     if (!items) return null; // Guard against null/undefined items
 
@@ -187,7 +186,7 @@ export default function Sidebar({
         >
           <span className="flex items-center gap-3">
             <div className="relative">
-              <Icon className={cn("h-5 w-5 shrink-0", iconClassName)} />
+              <Icon className={cn("h-6 w-6 shrink-0", iconClassName)} />
               {showNotification && (
                 <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-red-500 animate-pulse ring-2 ring-background" />
               )}
@@ -210,8 +209,10 @@ export default function Sidebar({
     )
   };
 
-  const StandaloneItem = ({ item, isActive, iconClassName }: { item: NavItem, isActive: boolean, iconClassName?: string }) => {
-    if (!item || !item.icon) return null; // Safety check
+  const StandaloneItem = ({ item, isActive, iconClassName, Icon }: { item: NavItem, isActive: boolean, iconClassName?: string, Icon?: any }) => {
+    if (!item) return null; // Safety check
+    const IconComponent = Icon || item.icon;
+    if (!IconComponent) return null;
     return (
       <div className="mb-1">
         <Link
@@ -221,7 +222,7 @@ export default function Sidebar({
           className={`flex w-full items-center rounded-xl py-2 text-left font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground ${isActive ? 'bg-accent text-accent-foreground' : ''} ${collapsed ? 'justify-center px-0' : 'px-3'}`}
         >
           <span className="flex items-center gap-3">
-            <item.icon className={cn("h-5 w-5 shrink-0", iconClassName)} />
+            <IconComponent className={cn("h-6 w-6 shrink-0", iconClassName)} />
             {!collapsed && item.name}
           </span>
         </Link>
@@ -236,57 +237,58 @@ export default function Sidebar({
       {/* sections */}
       <div className="h-[calc(100%-60px)] overflow-y-auto">
 
-        <StandaloneItem item={dashboardItem} isActive={isDashboard} iconClassName="text-emerald-500" />
+        <StandaloneItem item={dashboardItem} isActive={isDashboard} iconClassName="text-emerald-500" Icon={DashboardIcon} />
 
-        <Section keyName="mail" title="Mail" icon={Mail} open={openMail} setOpen={setOpenMail} items={mailItems} iconClassName="text-[hsl(var(--icon-color-1))]" />
+        <Section keyName="mail" title="Mail" icon={MailIcon} open={openMail} setOpen={setOpenMail} items={mailItems} iconClassName="text-[hsl(var(--icon-color-1))]" isActive={isMail} />
 
-        <Section keyName="teams" title="Teams" icon={Users} open={openTeams} setOpen={setOpenTeams} items={teamsItems} href="/teams" iconClassName="text-indigo-400" />
+        <Section keyName="teams" title="Teams" icon={TeamsIcon} open={openTeams} setOpen={setOpenTeams} items={teamsItems} href="/teams" iconClassName="text-indigo-400" isActive={isTeams} />
 
         {/* <StandaloneItem item={ticketItem} isActive={isTicket} iconClassName="text-[hsl(var(--icon-color-1))]" /> */}
 
-        <Section keyName="crm" title="CRM" icon={Users} open={openCRM} setOpen={setOpenCRM} items={[]} href="/crm/home-office" iconClassName="text-teal-400" />
+        <Section keyName="crm" title="CRM" icon={CrmIcon} open={openCRM} setOpen={setOpenCRM} items={[]} href="/crm/home-office" iconClassName="text-teal-400" isActive={isCRM} />
 
-        <Section keyName="analytics" title="Analytics" icon={BarChart3} open={openAnalytics} setOpen={setOpenAnalytics} items={analyticsItems} iconClassName="text-[hsl(var(--icon-color-2))]" />
+        <Section keyName="analytics" title="Analytics" icon={AnalyticsIcon} open={openAnalytics} setOpen={setOpenAnalytics} items={analyticsItems} iconClassName="text-[hsl(var(--icon-color-2))]" isActive={isAnalytics} />
 
         <Section
           keyName="resources"
           title="Resources"
-          icon={BookOpenText}
+          icon={ResourcesIcon}
           open={openResources}
           setOpen={setOpenResources}
           items={resourceItems}
           iconClassName="text-yellow-500"
+          isActive={isResources}
         />
 
 
 
 
 
-        <StandaloneItem item={alertsItem} isActive={isAlerts} iconClassName="text-[hsl(var(--chart-5))]" />
+        <StandaloneItem item={alertsItem} isActive={isAlerts} iconClassName="text-[hsl(var(--chart-5))]" Icon={AlertsIcon} />
 
         <Section
           keyName="tickets"
           title="Ticket"
-          icon={KanbanSquare}
+          icon={TicketsIcon}
           open={openTickets}
           setOpen={setOpenTickets}
           items={ticketsItems}
-
           iconClassName="text-[hsl(var(--icon-color-1))]"
           showNotification={hasNotifications}
+          isActive={isTickets}
         />
 
 
-        <StandaloneItem item={wallStreetItem} isActive={isWallStreet} iconClassName="text-green-400" />
+        <StandaloneItem item={wallStreetItem} isActive={isWallStreet} iconClassName="text-green-400" Icon={WallStreetIcon} />
 
         <Section
           keyName="agents"
           title="Agents"
-          icon={Bot}
+          icon={AgentsIcon}
           open={openAgents}
           setOpen={setOpenAgents}
           items={agentsItems}
-          iconClassName="text-purple-500"
+          isActive={isAgents}
         />
 
       </div>
@@ -301,7 +303,7 @@ export default function Sidebar({
             ${collapsed ? 'justify-center px-0' : 'px-3'}
             ${isSettings ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"}`}
         >
-          <SettingsIcon className="h-5 w-5 shrink-0" />
+          <SettingsIcon className="h-6 w-6 shrink-0" />
           {!collapsed && <span className="truncate">Settings</span>}
         </Link>
       </div>

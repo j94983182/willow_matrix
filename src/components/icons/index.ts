@@ -1,0 +1,12 @@
+export { DashboardIcon } from './DashboardIcon';
+export { MailIcon } from './MailIcon';
+export { TeamsIcon } from './TeamsIcon';
+export { CrmIcon } from './CrmIcon';
+export { AnalyticsIcon } from './AnalyticsIcon';
+export { ResourcesIcon } from './ResourcesIcon';
+export { AlertsIcon } from './AlertsIcon';
+export { TicketsIcon } from './TicketsIcon';
+export { WallStreetIcon } from './WallStreetIcon';
+export { AgentsIcon } from './AgentsIcon';
+export { SettingsIcon } from './SettingsIcon';
+export { SIcon } from './SIcon';

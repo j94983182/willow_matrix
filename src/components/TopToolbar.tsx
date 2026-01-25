@@ -3,7 +3,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Brain, LogIn, LogOut, Loader2, MessageSquare } from 'lucide-react';
+import { LogIn, LogOut, Loader2, MessageSquare } from 'lucide-react';
+import { SIcon } from '@/components/icons';
 import FullscreenToggle from './chrome/FullscreenToggle';
 import { ThemeToggle } from './theme-toggle';
 import { ProfileMenu } from './ProfileMenu';
@@ -22,7 +23,7 @@ export function TopToolbar() {
           aria-label="Go to dashboard home"
           className="inline-flex items-center justify-center w-9 h-9 rounded-lg hover:bg-accent"
         >
-          <Brain className="w-5 h-5 text-foreground/70" />
+          <SIcon className="w-7 h-7" />
         </Link>
       </div>
 
