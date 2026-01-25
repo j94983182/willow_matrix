@@ -19,6 +19,15 @@ function ClientLayoutContent({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // If Firebase isn't configured, use mock user for local dev
+    if (!app) {
+      console.warn('Firebase not configured - using dev mode');
+      setUser({ uid: 'dev-user', email: 'dev@localhost' } as User);
+      setLoading(false);
+      document.cookie = "auth_token=1; path=/; max-age=2592000; SameSite=Strict";
+      return;
+    }
+
     const auth = getAuth(app);
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);

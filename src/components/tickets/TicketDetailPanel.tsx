@@ -474,11 +474,6 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                                 {ticket.id}
                             </span>
                             <div className="flex gap-2">
-
-                                <Badge variant="outline" className={cn("text-xs font-bold px-2 py-0.5", getStatusStyles(ticket.status || ""))}>
-                                    {ticket.status}
-                                </Badge>
-
                                 {!isClosed && currentTicket.owner === 'You' && (
                                     <Popover open={isTimerOpen} onOpenChange={setIsTimerOpen}>
                                         <PopoverTrigger asChild>

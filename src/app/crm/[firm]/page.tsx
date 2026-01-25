@@ -494,23 +494,23 @@ export default function FirmProfile() {
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="text-left font-bold font-mono text-white/60">
+                  <TableCell className="text-left text-sm font-medium font-mono text-white/60">
                     {isEditing ? (
                       <input
                         type="text"
                         value={displayMember.loginId || ''}
                         onChange={(e) => handleFieldChange(index, 'loginId', e.target.value)}
-                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left font-mono focus:border-emerald-500 focus:outline-none"
+                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left text-sm font-mono focus:border-emerald-500 focus:outline-none"
                       />
                     ) : displayMember.loginId}
                   </TableCell>
-                  <TableCell className="text-left font-bold font-mono text-white/60">
+                  <TableCell className="text-left text-sm font-medium font-mono text-white/60">
                     {isEditing ? (
                       <input
                         type="text"
                         value={displayMember.pin}
                         onChange={(e) => handleFieldChange(index, 'pin', e.target.value)}
-                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left font-mono focus:border-emerald-500 focus:outline-none"
+                        className="w-full bg-transparent border border-white/10 rounded px-2 py-1 text-left text-sm font-mono focus:border-emerald-500 focus:outline-none"
                       />
                     ) : displayMember.pin}
                   </TableCell>

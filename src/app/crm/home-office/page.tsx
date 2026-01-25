@@ -29,6 +29,36 @@ const getTagColor = (name: string) => {
   return TAG_COLOR_SCHEMES[index];
 };
 
+// Format phone number with area code: "555-901-2020" -> "(555) 901-2020"
+const formatPhone = (phone: string | null | undefined): string => {
+  if (!phone) return "N/A";
+  // Remove all non-digits
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length === 10) {
+    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+  if (digits.length === 7) {
+    // No area code, add default
+    return `(555) ${digits.slice(0, 3)}-${digits.slice(3)}`;
+  }
+  return phone; // Return as-is if format is unexpected
+};
+
+// Generate login ID: PPTQ + first letter of first name + first 3 letters of last name
+const generateLoginId = (name: string | null | undefined): string => {
+  if (!name) return "N/A";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length < 2) {
+    // Single name - use first 4 chars
+    return "PPTQ" + name.substring(0, 4).toUpperCase();
+  }
+  const firstName = parts[0];
+  const lastName = parts[parts.length - 1];
+  const firstInitial = firstName.charAt(0).toUpperCase();
+  const lastThree = lastName.substring(0, 3).toUpperCase();
+  return `PPTQ${firstInitial}${lastThree}`;
+};
+
 const initialFirms = [
   {
     name: "Goliath Private Wealth",
@@ -121,6 +151,9 @@ export default function CRMHomeOfficePage() {
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [editingSkillsFor, setEditingSkillsFor] = useState<Record<string, boolean>>({});
   const [newSkillInput, setNewSkillInput] = useState<Record<string, string>>({});
+  const [skillsPopupFor, setSkillsPopupFor] = useState<string | null>(null);
+  const [sortColumn, setSortColumn] = useState<'name' | 'department' | null>(null);
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
   // Force re-render log
   useEffect(() => {
@@ -180,6 +213,21 @@ export default function CRMHomeOfficePage() {
 
   const toggleSkillFilter = (skill: string) => {
     setSelectedSkill(prev => prev === skill ? null : skill);
+  };
+
+  const toggleSort = (column: 'name' | 'department') => {
+    if (sortColumn === column) {
+      // Toggle direction or clear sort
+      if (sortDirection === 'asc') {
+        setSortDirection('desc');
+      } else {
+        setSortColumn(null);
+        setSortDirection('asc');
+      }
+    } else {
+      setSortColumn(column);
+      setSortDirection('asc');
+    }
   };
 
   const handleAddSkill = async (staffId: string) => {
@@ -445,12 +493,14 @@ export default function CRMHomeOfficePage() {
     } else {
       // Sanctuary Tab filtering
       const s = search.toLowerCase();
-      return sanctuaryStaff.filter((staff: any) => {
-        // Text search
+      let results = sanctuaryStaff.filter((staff: any) => {
+        // Text search - includes login ID
+        const loginId = generateLoginId(staff.name).toLowerCase();
         const matchesSearch = !s || (
           (staff.name || '').toLowerCase().includes(s) ||
           (staff.email || '').toLowerCase().includes(s) ||
           (staff.teamName || '').toLowerCase().includes(s) ||
+          loginId.includes(s) ||
           (staff.skills || []).some((skill: string) => skill.toLowerCase().includes(s))
         );
 
@@ -460,8 +510,30 @@ export default function CRMHomeOfficePage() {
 
         return matchesSearch && matchesSkillFilter;
       });
+
+      // Apply sorting
+      if (sortColumn) {
+        results = [...results].sort((a, b) => {
+          let aVal = '';
+          let bVal = '';
+
+          if (sortColumn === 'name') {
+            aVal = (a.name || '').toLowerCase();
+            bVal = (b.name || '').toLowerCase();
+          } else if (sortColumn === 'department') {
+            aVal = (a.role || '').toLowerCase();
+            bVal = (b.role || '').toLowerCase();
+          }
+
+          if (aVal < bVal) return sortDirection === 'asc' ? -1 : 1;
+          if (aVal > bVal) return sortDirection === 'asc' ? 1 : -1;
+          return 0;
+        });
+      }
+
+      return results;
     }
-  }, [activeTab, firmsWithClients, sanctuaryStaff, search, selectedTag, selectedSkill]);
+  }, [activeTab, firmsWithClients, sanctuaryStaff, search, selectedTag, selectedSkill, sortColumn, sortDirection]);
 
   const handleExportFirms = () => {
     if (!filtered || filtered.length === 0) {
@@ -597,10 +669,30 @@ export default function CRMHomeOfficePage() {
             <tr>
               {activeTab === 'sanctuary' ? (
                 <>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-1/4">Name</th>
+                  <th
+                    className="text-left py-3 px-6 font-medium text-muted-foreground w-1/4 cursor-pointer hover:text-foreground transition select-none"
+                    onClick={() => toggleSort('name')}
+                  >
+                    <div className="flex items-center gap-1">
+                      Name
+                      {sortColumn === 'name' && (
+                        <span className="text-xs">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                      )}
+                    </div>
+                  </th>
                   <th className="text-left py-3 px-6 font-medium text-muted-foreground w-1/4">Email</th>
                   <th className="text-left py-3 px-6 font-medium text-muted-foreground w-1/4">Phone</th>
-                  <th className="text-left py-3 px-6 font-medium text-muted-foreground w-1/4">Team</th>
+                  <th
+                    className="text-left py-3 px-6 font-medium text-muted-foreground w-1/4 cursor-pointer hover:text-foreground transition select-none"
+                    onClick={() => toggleSort('department')}
+                  >
+                    <div className="flex items-center gap-1">
+                      Department
+                      {sortColumn === 'department' && (
+                        <span className="text-xs">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                      )}
+                    </div>
+                  </th>
                   <th className="w-[50px]"></th>
                 </>
               ) : (
@@ -630,7 +722,8 @@ export default function CRMHomeOfficePage() {
                 }
 
                 return filtered.map((person: any, idx: number) => {
-                  const isExpanded = person.id ? expandedRows.has(person.id) : false;
+                  // Auto-expand when searching so user can see Login ID, PIN, Skills
+                  const isExpanded = (person.id ? expandedRows.has(person.id) : false) || !!search;
                   return (
                     <Fragment key={`${person.teamName}-${person.name}-${idx}`}>
                       <tr
@@ -642,15 +735,7 @@ export default function CRMHomeOfficePage() {
                       >
                         {/* 1. Name */}
                         <td className="py-4 px-6 font-medium">
-                          <div className="flex items-center gap-3">
-                            <span>{person.name || "Unknown"}</span>
-                            <span className={cn(
-                              "text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded-full font-bold",
-                              (person.role && roleColors[person.role]) || "bg-muted text-muted-foreground"
-                            )}>
-                              {person.role || "Staff"}
-                            </span>
-                          </div>
+                          {person.name || "Unknown"}
                         </td>
                         {/* 2. Email */}
                         <td className="py-4 px-6 text-muted-foreground">
@@ -658,11 +743,11 @@ export default function CRMHomeOfficePage() {
                         </td>
                         {/* 3. Phone */}
                         <td className="py-4 px-6 text-muted-foreground">
-                          {person.phone || "N/A"}
+                          {formatPhone(person.phone)}
                         </td>
-                        {/* 4. Team */}
+                        {/* 4. Department */}
                         <td className="py-4 px-6 text-muted-foreground font-medium text-foreground/80">
-                          {person.teamName}
+                          {person.role || "Staff"}
                         </td>
                         {/* Chevron */}
                         <td className="py-4 px-6 text-right">
@@ -685,29 +770,60 @@ export default function CRMHomeOfficePage() {
                       {isExpanded && (
                         <tr className="bg-muted/20 border-t border-border/40">
                           <td colSpan={5} className="py-6 px-8">
-                            <div className="grid grid-cols-2 gap-8">
-                              {/* LEFT: Login ID and PIN Display Side by Side */}
-                              <div className="flex gap-8">
-                                <div className="space-y-2">
-                                  <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                                    Login ID
-                                  </div>
-                                  <div className="text-lg font-mono font-bold text-white/80 tracking-wider">
-                                    {person.loginId || "N/A"}
-                                  </div>
+                            {/* Evenly spaced row: Team, Job Title, Manager, Login ID, PIN, Skills */}
+                            <div className="grid grid-cols-6 gap-6">
+                              {/* 1. Team */}
+                              <div className="space-y-2">
+                                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                                  Team
                                 </div>
-                                <div className="space-y-2">
-                                  <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                                    PIN
-                                  </div>
-                                  <div className="text-2xl font-mono font-bold text-white/90 tracking-wider">
-                                    {person.pin || "N/A"}
-                                  </div>
+                                <div className="text-sm font-medium text-white/60">
+                                  {person.teamName || "N/A"}
                                 </div>
                               </div>
 
-                              {/* RIGHT: Skills Section */}
-                              <div className="space-y-3">
+                              {/* 2. Job Title */}
+                              <div className="space-y-2">
+                                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                                  Job Title
+                                </div>
+                                <div className="text-sm font-medium text-white/60">
+                                  {person.jobTitle || "N/A"}
+                                </div>
+                              </div>
+
+                              {/* 3. Manager */}
+                              <div className="space-y-2">
+                                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                                  Manager
+                                </div>
+                                <div className="text-sm font-medium text-white/60">
+                                  {person.manager || "N/A"}
+                                </div>
+                              </div>
+
+                              {/* 5. Login ID */}
+                              <div className="space-y-2">
+                                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                                  Login ID
+                                </div>
+                                <div className="text-sm font-mono font-medium text-white/60 tracking-wider">
+                                  {generateLoginId(person.name)}
+                                </div>
+                              </div>
+
+                              {/* 6. PIN */}
+                              <div className="space-y-2">
+                                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                                  PIN
+                                </div>
+                                <div className="text-sm font-mono font-medium text-white/60 tracking-wider">
+                                  {person.pin || "N/A"}
+                                </div>
+                              </div>
+
+                              {/* 7. Skills/Tags */}
+                              <div className="space-y-2">
                                 <div className="flex items-center justify-between">
                                   <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                                     Skills
@@ -715,33 +831,33 @@ export default function CRMHomeOfficePage() {
                                   {!editingSkillsFor[person.id] && (
                                     <button
                                       onClick={() => setEditingSkillsFor({...editingSkillsFor, [person.id]: true})}
-                                      className="text-xs text-emerald-500 hover:text-emerald-400 font-semibold flex items-center gap-1 transition"
+                                      className="text-[10px] text-emerald-500 hover:text-emerald-400 font-semibold flex items-center gap-0.5 transition"
                                     >
                                       <Plus className="h-3 w-3" />
-                                      Add Skill
+                                      Skill
                                     </button>
                                   )}
                                 </div>
 
-                                {/* Skill Tags Display */}
                                 {(person.skills || []).length > 0 ? (
-                                  <div className="flex flex-wrap gap-2">
-                                    {(person.skills || []).map((skill: string) => {
+                                  <div className="flex items-center gap-1.5 relative">
+                                    {/* Show max 2 skills */}
+                                    {(person.skills || []).slice(0, 2).map((skill: string) => {
                                       const colors = getTagColor(skill);
                                       return (
                                         <button
                                           key={skill}
                                           onClick={() => toggleSkillFilter(skill)}
                                           className={cn(
-                                            "px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer transition-all relative group",
+                                            "px-2 py-0.5 rounded-full text-[10px] font-semibold border cursor-pointer transition-all whitespace-nowrap",
                                             colors.bg, colors.text, colors.border,
                                             selectedSkill === skill && "ring-2 ring-ring scale-105"
                                           )}
                                         >
-                                          {skill}
+                                          {skill.length > 10 ? skill.slice(0, 10) + "..." : skill}
                                           {editingSkillsFor[person.id] && (
                                             <X
-                                              className="inline-block ml-1 h-3 w-3 hover:scale-125 transition"
+                                              className="inline-block ml-1 h-2.5 w-2.5 hover:scale-125 transition"
                                               onClick={(e) => {
                                                 e.stopPropagation();
                                                 handleRemoveSkill(person.id, skill);
@@ -751,34 +867,84 @@ export default function CRMHomeOfficePage() {
                                         </button>
                                       );
                                     })}
+                                    {/* Show +X button if more than 2 skills */}
+                                    {(person.skills || []).length > 2 && (
+                                      <button
+                                        onClick={() => setSkillsPopupFor(skillsPopupFor === person.id ? null : person.id)}
+                                        className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-white/70 border border-white/20 hover:bg-white/20 transition-all"
+                                      >
+                                        +{(person.skills || []).length - 2}
+                                      </button>
+                                    )}
+                                    {/* Skills Popup */}
+                                    {skillsPopupFor === person.id && (
+                                      <div className="absolute top-full left-0 mt-2 z-50 bg-popover border border-border rounded-lg shadow-xl p-3 min-w-[200px]">
+                                        <button
+                                          onClick={() => setSkillsPopupFor(null)}
+                                          className="absolute top-2 right-2 text-muted-foreground hover:text-foreground"
+                                        >
+                                          <X className="h-3 w-3" />
+                                        </button>
+                                        <div className="flex flex-wrap gap-1.5">
+                                          {(person.skills || []).map((skill: string) => {
+                                            const colors = getTagColor(skill);
+                                            return (
+                                              <button
+                                                key={skill}
+                                                onClick={() => {
+                                                  toggleSkillFilter(skill);
+                                                  setSkillsPopupFor(null);
+                                                }}
+                                                className={cn(
+                                                  "px-2 py-0.5 rounded-full text-[10px] font-semibold border cursor-pointer transition-all",
+                                                  colors.bg, colors.text, colors.border,
+                                                  selectedSkill === skill && "ring-2 ring-ring scale-105"
+                                                )}
+                                              >
+                                                {skill}
+                                                {editingSkillsFor[person.id] && (
+                                                  <X
+                                                    className="inline-block ml-1 h-2.5 w-2.5 hover:scale-125 transition"
+                                                    onClick={(e) => {
+                                                      e.stopPropagation();
+                                                      handleRemoveSkill(person.id, skill);
+                                                    }}
+                                                  />
+                                                )}
+                                              </button>
+                                            );
+                                          })}
+                                        </div>
+                                      </div>
+                                    )}
                                   </div>
                                 ) : (
                                   !editingSkillsFor[person.id] && (
-                                    <div className="text-sm text-muted-foreground italic">
-                                      No skills added yet
+                                    <div className="text-xs text-muted-foreground italic">
+                                      None
                                     </div>
                                   )
                                 )}
 
                                 {/* Inline Add Form */}
                                 {editingSkillsFor[person.id] && (
-                                  <div className="flex gap-2 items-center mt-2">
+                                  <div className="flex gap-1.5 items-center mt-1">
                                     <input
                                       type="text"
-                                      placeholder="e.g., Excel, Python, Customer Service..."
+                                      placeholder="Skill name..."
                                       value={newSkillInput[person.id] || ""}
                                       onChange={(e) => setNewSkillInput({...newSkillInput, [person.id]: e.target.value})}
                                       onKeyDown={(e) => {
                                         if (e.key === 'Enter') handleAddSkill(person.id);
                                         if (e.key === 'Escape') setEditingSkillsFor({...editingSkillsFor, [person.id]: false});
                                       }}
-                                      className="flex-1 h-9 text-sm rounded-lg bg-white/5 border border-white/10 focus:border-emerald-500 focus:outline-none text-white px-3"
+                                      className="flex-1 h-7 text-xs rounded-md bg-white/5 border border-white/10 focus:border-emerald-500 focus:outline-none text-white px-2"
                                       autoFocus
                                     />
                                     <Button
                                       size="sm"
                                       onClick={() => handleAddSkill(person.id)}
-                                      className="h-9 bg-emerald-600 hover:bg-emerald-500 text-white"
+                                      className="h-7 px-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white"
                                     >
                                       Add
                                     </Button>
@@ -786,9 +952,9 @@ export default function CRMHomeOfficePage() {
                                       size="sm"
                                       variant="ghost"
                                       onClick={() => setEditingSkillsFor({...editingSkillsFor, [person.id]: false})}
-                                      className="h-9 text-white/50 hover:text-white"
+                                      className="h-7 px-2 text-xs text-white/50 hover:text-white"
                                     >
-                                      Cancel
+                                      ×
                                     </Button>
                                   </div>
                                 )}
@@ -828,7 +994,7 @@ export default function CRMHomeOfficePage() {
                           {firm.name}
                         </Link>
                       </td>
-                      <td className="py-3 px-6 text-muted-foreground">{firm.phone}</td>
+                      <td className="py-3 px-6 text-muted-foreground">{formatPhone(firm.phone)}</td>
                       <td className="py-3 px-6 text-muted-foreground">{firm.email}</td>
                       {/* Tags */}
                       <td className="py-3 px-6">
@@ -876,7 +1042,7 @@ export default function CRMHomeOfficePage() {
                           </div>
                         </td>
                         <td className="py-4 px-6 text-muted-foreground">
-                          {client?.phone || ""}
+                          {formatPhone(client?.phone)}
                         </td>
                         <td className="py-4 px-6 text-muted-foreground">
                           {client?.email || ""}

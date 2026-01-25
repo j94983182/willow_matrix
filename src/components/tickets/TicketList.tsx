@@ -143,8 +143,6 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, h
                                                 <Timer className="h-4 w-4 text-red-400 animate-[pulse_3s_ease-in-out_infinite] ml-0.5" />
                                             )}
                                         </div>
-
-
                                     </div>
                                 </motion.div>
                             ))
