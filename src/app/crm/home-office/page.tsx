@@ -1099,7 +1099,7 @@ export default function CRMHomeOfficePage() {
                     <tr
                       key={contact.id || idx}
                       className={cn(
-                        "border-t border-border transition hover:bg-accent/50 text-[14px] font-bold uppercase tracking-widest text-muted-foreground",
+                        "border-t border-border transition hover:bg-accent/50 text-[13px] font-bold capitalize tracking-widest text-muted-foreground",
                         idx % 2 === 0 ? "bg-card/50" : "bg-muted/10",
                         isEditing && "bg-emerald-500/5"
                       )}
@@ -1176,7 +1176,7 @@ export default function CRMHomeOfficePage() {
                             if (!isEditing) toggleCompanyFilter(contact.company);
                           }}
                           className={cn(
-                            "px-3 py-1 rounded-full text-[14px] font-bold uppercase tracking-widest border whitespace-nowrap transition-all cursor-pointer hover:scale-105",
+                            "px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest border whitespace-nowrap transition-all cursor-pointer hover:scale-105",
                             companyColors.bg, companyColors.text, companyColors.border,
                             selectedCompany === contact.company && "ring-2 ring-ring scale-105"
                           )}
@@ -1340,7 +1340,7 @@ export default function CRMHomeOfficePage() {
                     <Fragment key={`${person.teamName}-${person.name}-${idx}`}>
                       <tr
                         className={cn(
-                          "border-t border-border transition hover:bg-accent/50 text-[14px] font-bold uppercase tracking-widest text-muted-foreground",
+                          "border-t border-border transition hover:bg-accent/50 text-[13px] font-bold capitalize tracking-widest text-muted-foreground",
                           idx % 2 === 0 ? "bg-card/50" : "bg-muted/10",
                           isExpanded && "bg-accent/10"
                         )}
@@ -1385,7 +1385,7 @@ export default function CRMHomeOfficePage() {
                                     toggleSkillFilter(skill);
                                   }}
                                   className={cn(
-                                    "px-3 py-1 rounded-full text-[14px] font-bold uppercase tracking-widest border whitespace-nowrap transition-all cursor-pointer hover:scale-105",
+                                    "px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest border whitespace-nowrap transition-all cursor-pointer hover:scale-105",
                                     colors.bg, colors.text, colors.border,
                                     selectedSkill === skill && "ring-2 ring-ring scale-105"
                                   )}
@@ -1480,7 +1480,7 @@ export default function CRMHomeOfficePage() {
                               <div className="text-[14px] font-bold uppercase tracking-widest text-white">
                                 Team
                               </div>
-                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                              <div className="text-[13px] font-bold capitalize tracking-widest text-muted-foreground/80">
                                 {person.teamName || "N/A"}
                               </div>
                             </div>
@@ -1492,7 +1492,7 @@ export default function CRMHomeOfficePage() {
                               <div className="text-[14px] font-bold uppercase tracking-widest text-white">
                                 Job Title
                               </div>
-                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                              <div className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground/80">
                                 {person.jobTitle || "N/A"}
                               </div>
                             </div>
@@ -1504,7 +1504,7 @@ export default function CRMHomeOfficePage() {
                               <div className="text-[14px] font-bold uppercase tracking-widest text-white">
                                 Manager
                               </div>
-                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                              <div className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground/80">
                                 {person.manager || "N/A"}
                               </div>
                             </div>
@@ -1516,7 +1516,7 @@ export default function CRMHomeOfficePage() {
                               <div className="text-[14px] font-bold uppercase tracking-widest text-white">
                                 Login ID
                               </div>
-                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                              <div className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground/80">
                                 {generateLoginId(person.name)}
                               </div>
                             </div>
@@ -1528,7 +1528,7 @@ export default function CRMHomeOfficePage() {
                               <div className="text-[14px] font-bold uppercase tracking-widest text-white">
                                 PIN
                               </div>
-                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                              <div className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground/80">
                                 {person.pin || "N/A"}
                               </div>
                             </div>
@@ -1607,7 +1607,7 @@ export default function CRMHomeOfficePage() {
                     <tr
                       key={`firm-${firm.originalIndex}`}
                       className={cn(
-                        "border-t border-border transition hover:bg-accent/50 text-[14px] font-bold uppercase tracking-widest text-muted-foreground",
+                        "border-t border-border transition hover:bg-accent/50 text-[13px] font-bold capitalize tracking-widest text-muted-foreground",
                         idx % 2 === 0 ? "bg-card/50" : "bg-muted/10"
                       )}
                     >
@@ -1652,7 +1652,7 @@ export default function CRMHomeOfficePage() {
                                 toggleTagFilter(tag);
                               }}
                               className={cn(
-                                `px-3 py-1 rounded-full text-[14px] font-bold uppercase tracking-widest border cursor-pointer transition`,
+                                `px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest border cursor-pointer transition`,
                                 tagColors[tag] || "bg-muted border-border",
                                 selectedTag === tag ? "ring-2 ring-ring scale-105" : ""
                               )}

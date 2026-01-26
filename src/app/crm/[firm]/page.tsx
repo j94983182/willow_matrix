@@ -474,7 +474,7 @@ export default function FirmProfile() {
 
         {/* Row 2: Data */}
         <div className="px-6 py-4">
-          <div className="flex w-full justify-between items-center gap-6 text-[14px] font-medium text-muted-foreground tracking-widest uppercase">
+          <div className="flex w-full justify-between items-center gap-6 text-[13px] font-medium text-muted-foreground tracking-widest capitalize">
             <div className="flex-1 hidden md:block text-left truncate">
               {isEditingFirm ? (
                 <input
@@ -702,7 +702,7 @@ export default function FirmProfile() {
                 <TableRow
                   key={m.id || index}
                   className={cn(
-                    "hover:bg-accent/50 transition-colors border-border/10 border-b last:border-0 h-16 text-[14px] font-bold uppercase tracking-widest text-muted-foreground relative",
+                    "hover:bg-accent/50 transition-colors border-border/10 border-b last:border-0 h-16 text-[13px] font-bold capitalize tracking-widest text-muted-foreground relative",
                     index % 2 === 0 ? "bg-transparent" : "bg-muted/5",
                     !m.isActive && "opacity-40 grayscale-[0.5]"
                   )}
@@ -936,7 +936,7 @@ export default function FirmProfile() {
           {/* Data Rows */}
           <div className="divide-y divide-border/10">
             {teamMembers.filter(m => !m.isActive).map((m: any, idx: number) => (
-              <div key={m.id || idx} className="px-6 py-4 flex w-full justify-between items-center gap-6 hover:bg-muted/5 transition-colors group relative text-[14px] font-bold uppercase tracking-widest">
+              <div key={m.id || idx} className="px-6 py-4 flex w-full justify-between items-center gap-6 hover:bg-muted/5 transition-colors group relative text-[13px] font-bold capitalize tracking-widest text-muted-foreground">
                 <div className="flex-1 text-left relative flex items-center">
                   <span className="opacity-30 grayscale">{m.name}</span>
                 </div>

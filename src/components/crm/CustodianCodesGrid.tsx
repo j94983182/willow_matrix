@@ -372,7 +372,7 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                     index % 2 === 0 ? "bg-transparent" : "bg-muted/5"
                                                 )}
                                             >
-                                                <div className="flex items-center justify-between gap-4 text-[14px] font-bold uppercase tracking-widest text-muted-foreground">
+                                                <div className="flex items-center justify-between gap-4 text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
                                                     <span className="shrink-0 font-sans">
                                                         {code.code_value}
                                                     </span>
