@@ -1099,7 +1099,7 @@ export default function CRMHomeOfficePage() {
                     <tr
                       key={contact.id || idx}
                       className={cn(
-                        "border-t border-border transition hover:bg-accent/50 text-[13px] font-bold capitalize tracking-widest text-muted-foreground",
+                        "border-t border-border transition hover:bg-accent/50 text-[15px] font-bold capitalize tracking-widest text-muted-foreground",
                         idx % 2 === 0 ? "bg-card/50" : "bg-muted/10",
                         isEditing && "bg-emerald-500/5"
                       )}
@@ -1340,7 +1340,7 @@ export default function CRMHomeOfficePage() {
                     <Fragment key={`${person.teamName}-${person.name}-${idx}`}>
                       <tr
                         className={cn(
-                          "border-t border-border transition hover:bg-accent/50 text-[13px] font-bold capitalize tracking-widest text-muted-foreground",
+                          "border-t border-border transition hover:bg-accent/50 text-[15px] font-bold capitalize tracking-widest text-muted-foreground",
                           idx % 2 === 0 ? "bg-card/50" : "bg-muted/10",
                           isExpanded && "bg-accent/10"
                         )}
@@ -1480,7 +1480,7 @@ export default function CRMHomeOfficePage() {
                               <div className="text-[14px] font-bold uppercase tracking-widest text-white">
                                 Team
                               </div>
-                              <div className="text-[13px] font-bold capitalize tracking-widest text-muted-foreground/80">
+                              <div className="text-[15px] font-bold capitalize tracking-widest text-muted-foreground/80">
                                 {person.teamName || "N/A"}
                               </div>
                             </div>
@@ -1492,7 +1492,7 @@ export default function CRMHomeOfficePage() {
                               <div className="text-[14px] font-bold uppercase tracking-widest text-white">
                                 Job Title
                               </div>
-                              <div className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
                                 {person.jobTitle || "N/A"}
                               </div>
                             </div>
@@ -1504,7 +1504,7 @@ export default function CRMHomeOfficePage() {
                               <div className="text-[14px] font-bold uppercase tracking-widest text-white">
                                 Manager
                               </div>
-                              <div className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
                                 {person.manager || "N/A"}
                               </div>
                             </div>
@@ -1516,7 +1516,7 @@ export default function CRMHomeOfficePage() {
                               <div className="text-[14px] font-bold uppercase tracking-widest text-white">
                                 Login ID
                               </div>
-                              <div className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
                                 {generateLoginId(person.name)}
                               </div>
                             </div>
@@ -1528,7 +1528,7 @@ export default function CRMHomeOfficePage() {
                               <div className="text-[14px] font-bold uppercase tracking-widest text-white">
                                 PIN
                               </div>
-                              <div className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
                                 {person.pin || "N/A"}
                               </div>
                             </div>
@@ -1607,7 +1607,7 @@ export default function CRMHomeOfficePage() {
                     <tr
                       key={`firm-${firm.originalIndex}`}
                       className={cn(
-                        "border-t border-border transition hover:bg-accent/50 text-[13px] font-bold capitalize tracking-widest text-muted-foreground",
+                        "border-t border-border transition hover:bg-accent/50 text-[15px] font-bold capitalize tracking-widest text-muted-foreground",
                         idx % 2 === 0 ? "bg-card/50" : "bg-muted/10"
                       )}
                     >

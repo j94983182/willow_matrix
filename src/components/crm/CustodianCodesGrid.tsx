@@ -268,12 +268,12 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                     const displayedCodes = isCollapsed ? [] : custodianCodes;
 
                     return (
-                        <Card key={custodian} className="relative overflow-visible border border-border bg-card shadow-sm rounded-2xl w-full md:w-[calc(50%-20px)] lg:w-[calc(33.333%-24px)] min-w-[420px]">
+                        <Card key={custodian} className="relative overflow-visible !border-border/10 bg-card shadow-sm rounded-2xl w-full md:w-[calc(50%-20px)] lg:w-[calc(33.333%-24px)] min-w-[420px]">
 
                             <CardContent className="p-0 min-h-[100px]">
                                 <AnimatePresence mode="popLayout">
                                     {!addingTo && (
-                                        <div key="table-header" className="flex items-center justify-between px-6 py-3 border-b border-border/10 dark:border-white/5">
+                                        <div key="table-header" className="flex items-center justify-between px-6 py-3 border-b border-border/10 dark:!border-white/5">
                                             <div className="flex items-center gap-2">
                                                 <button
                                                     onClick={() => handleSort('code')}
@@ -344,7 +344,7 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                         </div>
                                     )}
 
-                                    <div className="space-y-0 divide-y divide-border/50">
+                                    <div className="space-y-0">
                                         {custodianCodes.length === 0 && !addingTo && (
                                             <motion.div
                                                 key="empty-state"
@@ -355,7 +355,7 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                 <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
                                                     <User className="h-4 w-4 text-muted-foreground/40" />
                                                 </div>
-                                                <p className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/40 italic">
+                                                <p className="text-[15px] font-bold uppercase tracking-widest text-muted-foreground/40 italic">
                                                     {filterBy ? "No records for this profile" : `No ${displayName} codes configured`}
                                                 </p>
                                             </motion.div>
@@ -372,7 +372,7 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                                     index % 2 === 0 ? "bg-transparent" : "bg-muted/5"
                                                 )}
                                             >
-                                                <div className="flex items-center justify-between gap-4 text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
+                                                <div className="flex items-center justify-between gap-4 text-[15px] font-bold uppercase tracking-widest text-muted-foreground">
                                                     <span className="shrink-0 font-sans">
                                                         {code.code_value}
                                                     </span>
@@ -430,7 +430,7 @@ export default function CustodianCodesGrid({ firmId, initialCustodians, staff = 
                                             >
                                                 <button
                                                     onClick={() => toggleCollapse(custodian)}
-                                                    className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/50 hover:text-emerald-500 transition-colors flex items-center gap-3 w-full justify-center group"
+                                                    className="text-[15px] font-bold uppercase tracking-widest text-muted-foreground/50 hover:text-emerald-500 transition-colors flex items-center gap-3 w-full justify-center group"
                                                 >
                                                     View {custodianCodes.length} Codes
                                                     <ChevronDown className="h-3 w-3 group-hover:translate-y-0.5 transition-transform" />

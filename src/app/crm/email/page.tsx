@@ -2,8 +2,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Mail, Inbox, Send, FileText, Archive, Trash2, 
+import {
+  Mail, Inbox, Send, FileText, Archive, Trash2,
   Search, RefreshCw, Paperclip, MoreVertical, Reply
 } from 'lucide-react';
 import { format } from 'date-fns';
@@ -11,7 +11,7 @@ import { Client } from '@microsoft/microsoft-graph-client';
 
 // --- CONFIGURATION ---
 // Set this to FALSE when you are ready to connect real Outlook
-const DEMO_MODE = true; 
+const DEMO_MODE = true;
 
 // --- TYPES ---
 type Email = {
@@ -97,7 +97,7 @@ export default function EmailPage() {
   // --- UI RENDER ---
   return (
     <div className="flex h-[calc(100vh-4rem)] w-full bg-background">
-      
+
       {/* 1. LEFT SIDEBAR: FOLDERS */}
       <div className="w-64 border-r p-4 hidden md:flex flex-col gap-2">
         <button className="flex items-center gap-3 px-4 py-2 bg-primary/10 text-primary rounded-md font-medium">
@@ -116,7 +116,7 @@ export default function EmailPage() {
           <Archive className="w-4 h-4" /> Archive
         </button>
         <div className="mt-auto">
-           <button className="flex items-center gap-3 px-4 py-2 hover:bg-red-50 text-red-500 rounded-md">
+          <button className="flex items-center gap-3 px-4 py-2 hover:bg-red-50 text-red-500 rounded-md">
             <Trash2 className="w-4 h-4" /> Trash
           </button>
         </div>
@@ -127,8 +127,8 @@ export default function EmailPage() {
         <div className="p-4 border-b flex items-center gap-2">
           <div className="relative w-full">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-            <input 
-              placeholder="Search mail..." 
+            <input
+              placeholder="Search mail..."
               className="w-full pl-8 pr-4 py-2 bg-muted/50 rounded-md text-sm outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
@@ -136,26 +136,26 @@ export default function EmailPage() {
             <RefreshCw className="w-4 h-4 text-muted-foreground" />
           </button>
         </div>
-        
+
         <div className="flex-1 overflow-y-auto">
           {emails.map(email => (
-            <div 
+            <div
               key={email.id}
               onClick={() => setSelectedEmail(email)}
               className={`p-4 border-b cursor-pointer hover:bg-muted/50 transition-colors ${selectedEmail?.id === email.id ? 'bg-muted border-l-4 border-l-primary' : ''}`}
             >
               <div className="flex justify-between mb-1">
-                <span className={`text-sm ${!email.read ? 'font-bold' : 'font-medium'}`}>
+                <span className={`text-[15px] ${!email.read ? 'font-bold' : 'font-medium'}`}>
                   {email.sender.name}
                 </span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-[13px] text-muted-foreground">
                   {format(email.date, 'MMM d')}
                 </span>
               </div>
-              <div className={`text-sm mb-1 ${!email.read ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>
+              <div className={`text-[15px] mb-1 ${!email.read ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>
                 {email.subject}
               </div>
-              <div className="text-xs text-muted-foreground line-clamp-2">
+              <div className="text-[13px] text-muted-foreground line-clamp-2">
                 {email.preview}
               </div>
               {email.hasAttachment && (
@@ -192,8 +192,8 @@ export default function EmailPage() {
               </div>
             </div>
           </div>
-          
-          <div className="flex-1 p-6 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
+
+          <div className="flex-1 p-6 overflow-y-auto whitespace-pre-wrap text-[15px] leading-relaxed text-foreground/90">
             {selectedEmail.body}
           </div>
 
