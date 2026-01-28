@@ -969,7 +969,7 @@ export default function FirmProfile() {
                             </PopoverTrigger>
                             <PopoverContent className="w-[200px] p-0 border border-border/20 shadow-lg" align="start">
                               <div className="p-2 space-y-2">
-                                {["Adhesion", "Orion Eclipse", "Moment"].map((option) => (
+                                {["Orion", "Orion Eclipse", "Wove", "Adhesion", "Addepar", "eMoney", "Wealthbox", "+Subscribe"].map((option) => (
                                   <div key={option} className="flex items-center space-x-2 p-1 hover:bg-muted/50 rounded cursor-pointer"
                                     onClick={() => {
                                       const current = stacks || [];

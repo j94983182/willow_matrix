@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Upload, Wand2, Calendar } from 'lucide-react';
+import { X, Upload } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
@@ -31,47 +31,7 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
         photoUrl: '',
     });
     const [photoPreview, setPhotoPreview] = useState<string>('');
-    const [isGeneratingAvatar, setIsGeneratingAvatar] = useState(false);
     const { toast } = useToast();
-
-    const handleGenerateAIAvatar = async () => {
-        if (!photoPreview) return;
-
-        setIsGeneratingAvatar(true);
-        try {
-            const response = await fetch('/api/generate-avatar', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ image: photoPreview }),
-            });
-
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.error || 'Failed to generate avatar');
-            }
-
-            const data = await response.json();
-            if (data.avatarUrl) {
-                setPhotoPreview(data.avatarUrl);
-                setProfileData(prev => ({ ...prev, photoUrl: data.avatarUrl }));
-                toast({
-                    title: 'Success',
-                    description: 'AI Avatar generated successfully!',
-                });
-            }
-        } catch (error: any) {
-            console.error('Error generating AI avatar:', error);
-            toast({
-                title: 'Error',
-                description: error.message || 'Failed to generate AI avatar',
-                variant: 'destructive',
-            });
-        } finally {
-            setIsGeneratingAvatar(false);
-        }
-    };
 
 
     // Load profile data from context when it changes or modal opens
@@ -156,20 +116,7 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                                 onChange={handlePhotoUpload}
                                 className="hidden"
                             />
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                onClick={handleGenerateAIAvatar}
-                                disabled={isGeneratingAvatar || !photoPreview}
-                                className="gap-2"
-                            >
-                                <Wand2 className="h-4 w-4" />
-                                {isGeneratingAvatar ? 'Generating...' : 'AI Avatar'}
-                            </Button>
                         </div>
-                        <p className="text-xs text-muted-foreground text-center">
-                            Upload a photo then click "AI Avatar" to create a professional cartoon version
-                        </p>
                     </div>
 
                     {/* First and Last Name */}
@@ -199,23 +146,6 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                                 }
                                 className="w-full"
                             />
-                        </div>
-                    </div>
-
-                    {/* Break Date */}
-                    <div className="space-y-2">
-                        <Label htmlFor="breakDate">Break Date</Label>
-                        <div className="relative">
-                            <Input
-                                id="breakDate"
-                                type="date"
-                                value={profileData.breakDate}
-                                onChange={(e) =>
-                                    setProfileData(prev => ({ ...prev, breakDate: e.target.value }))
-                                }
-                                className="w-full"
-                            />
-                            <Calendar className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                         </div>
                     </div>
                 </div>

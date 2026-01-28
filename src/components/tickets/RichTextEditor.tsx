@@ -7,7 +7,9 @@ import Highlight from '@tiptap/extension-highlight';
 import Link from '@tiptap/extension-link';
 import { Bold, Italic, List, ListOrdered, Paperclip, Mic, SendHorizontal, Link as LinkIcon, Highlighter, Camera } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useEffect, forwardRef, useImperativeHandle, useState, useCallback } from 'react';
+import { useEffect, forwardRef, useImperativeHandle, useState, useCallback, useRef } from 'react';
+import { useSettings } from '@/contexts/settings-context';
+import { useToast } from '@/hooks/use-toast';
 interface RichTextEditorProps {
   value: string;
   onChange: (value: string) => void;
@@ -184,6 +186,67 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
     }
   }, [disabled, editor]);
 
+  // Local clipboard handlers for this editor
+  const editorRef = useRef<HTMLDivElement>(null);
+  const { showClipboardNotifications } = useSettings();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const editorElement = editorRef.current;
+    if (!editorElement) return;
+
+    // Auto-copy on mouseup
+    const handleMouseUp = () => {
+      const selection = window.getSelection();
+      const text = selection?.toString().trim();
+
+      if (text && text.length > 0) {
+        navigator.clipboard.writeText(text).then(() => {
+          console.log('[RichTextEditor] Copied to clipboard:', text);
+          if (showClipboardNotifications) {
+            toast({
+              description: <div className="font-bold">Copied to clipboard</div>,
+              duration: 1500,
+              className: "rounded-full bg-foreground text-background w-fit px-4 py-2 border-none shadow-lg flex justify-center items-center h-8"
+            });
+          }
+        }).catch(err => console.error('[RichTextEditor] Copy failed:', err));
+      }
+    };
+
+    // Auto-paste on double-click
+    const handleDoubleClick = async () => {
+      if (disabled) return;
+
+      try {
+        const text = await navigator.clipboard.readText();
+        console.log('[RichTextEditor] Pasting from clipboard:', text);
+        if (text && editor) {
+          // Use execCommand to replace selection with clipboard text
+          document.execCommand('insertText', false, text);
+
+          if (showClipboardNotifications) {
+            toast({
+              description: <div className="font-bold">Pasted</div>,
+              duration: 1000,
+              className: "rounded-full bg-foreground text-background w-fit px-4 py-2 border-none shadow-lg flex justify-center items-center h-8"
+            });
+          }
+        }
+      } catch (err) {
+        console.error('[RichTextEditor] Paste failed:', err);
+      }
+    };
+
+    editorElement.addEventListener('mouseup', handleMouseUp);
+    editorElement.addEventListener('dblclick', handleDoubleClick);
+
+    return () => {
+      editorElement.removeEventListener('mouseup', handleMouseUp);
+      editorElement.removeEventListener('dblclick', handleDoubleClick);
+    };
+  }, [editor, disabled, showClipboardNotifications, toast]);
+
   if (!editor) {
     return null;
   }
@@ -196,7 +259,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
   );
 
   return (
-    <div className={cn("relative flex-1 group", className)}>
+    <div ref={editorRef} className={cn("relative flex-1 group", className)}>
       <div
         className={cn(
           "w-full rounded-xl border border-white/5 transition-colors focus-within:border-primary/20 focus-within:bg-white dark:focus-within:bg-background group-hover:border-white/10 overflow-hidden bg-white dark:bg-background/80",
