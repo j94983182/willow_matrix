@@ -11,9 +11,11 @@ interface AccountPositionsCardProps {
     positions: Position[];
     onClose: () => void;
     className?: string;
+    clientViewMode?: boolean;
+    onClientViewToggle?: () => void;
 }
 
-export function AccountPositionsCard({ account, positions, onClose, className }: AccountPositionsCardProps) {
+export function AccountPositionsCard({ account, positions, onClose, className, clientViewMode = false, onClientViewToggle }: AccountPositionsCardProps) {
     const [period, setPeriod] = useState<'1m' | 'qtd' | 'ytd' | '1y'>('ytd');
     const [historicalData, setHistoricalData] = useState<HistoricalDataPoint[]>([]);
     const [positionsExpanded, setPositionsExpanded] = useState(true);
@@ -58,11 +60,23 @@ export function AccountPositionsCard({ account, positions, onClose, className }:
         : 0;
 
     return (
-        <div className={cn("h-full flex flex-col gap-4", className)}>
+        <div className={cn("flex flex-col gap-4", className)}>
             {/* Top Card: Chart & Toggles */}
             <div className="flex flex-col p-4 min-h-[300px] relative">
+                {/* Client View Toggle - Top right above returns */}
+                {onClientViewToggle && (
+                    <div className="absolute top-2 right-4 z-20">
+                        <button
+                            onClick={onClientViewToggle}
+                            className="text-[10px] font-medium text-foreground/70 hover:text-foreground transition-colors uppercase tracking-wider"
+                        >
+                            {clientViewMode ? '✕' : 'Client View'}
+                        </button>
+                    </div>
+                )}
+
                 {/* Return % - Keep at top right */}
-                <div className="absolute top-4 right-4 z-10 flex items-center gap-6">
+                <div className="absolute top-8 right-4 z-10 flex items-center gap-6">
                     {/* Benchmark Return */}
                     {selectedBenchmark && benchmarkData.length > 0 && (
                         <div className={cn(
@@ -87,7 +101,7 @@ export function AccountPositionsCard({ account, positions, onClose, className }:
                 </div>
 
                 {/* Chart */}
-                <div className="h-[200px] mt-4 w-full">
+                <div className="h-[200px] mt-8 w-full">
                     <PortfolioPerformanceChart
                         period={period}
                         data={historicalData}
@@ -149,7 +163,7 @@ export function AccountPositionsCard({ account, positions, onClose, className }:
             </div>
 
             {/* Bottom Card: Account Info & Positions */}
-            <div className="bg-card/50 border border-border rounded-xl shadow-sm flex flex-col overflow-hidden flex-1 min-h-0">
+            <div className={cn("bg-card/50 border border-border rounded-xl shadow-sm flex flex-col overflow-hidden flex-shrink-0", positionsExpanded && "flex-1 min-h-0")}>
                 {/* Header */}
                 <div className="p-4 border-b border-border bg-muted/20 flex items-center justify-between gap-4">
                     {/* Account Name & Info */}

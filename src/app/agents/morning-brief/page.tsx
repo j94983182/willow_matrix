@@ -10,6 +10,7 @@ export default function MorningBriefPage() {
     const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
     const [positions, setPositions] = useState<Position[]>([]);
     const [loadingPositions, setLoadingPositions] = useState(false);
+    const [clientViewMode, setClientViewMode] = useState(false);
 
     const handleAccountSelect = async (account: Account) => {
         // If clicking same account, toggle off
@@ -33,29 +34,32 @@ export default function MorningBriefPage() {
     };
 
     return (
-        <div className="h-full w-full p-6 pt-16 overflow-hidden">
-            <div className="h-full max-w-[1800px] mx-auto flex gap-6">
+        <div className="w-full p-6 pt-16 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" style={{ height: 'calc(100vh - 48px - 3rem)' }}>
+            <div className="max-w-[1800px] mx-auto flex gap-6 items-start">
 
                 {/* Left Column: Meeting Prep Card */}
-                <div className="w-full md:w-[400px] xl:w-[450px] shrink-0 h-full">
+                <div className="w-full md:w-[400px] xl:w-[450px] shrink-0">
                     <MeetingPrepCard
                         onAccountSelect={handleAccountSelect}
                         selectedAccountId={selectedAccount?.id}
+                        clientViewMode={clientViewMode}
                     />
                 </div>
 
                 {/* Right Content: Account Positions */}
-                <div className="flex-1 h-full min-h-0 hidden md:block">
+                <div className="flex-1 hidden md:block">
                     {selectedAccount ? (
-                        <div className="h-full animate-in fade-in slide-in-from-left-4 duration-300">
+                        <div className="animate-in fade-in slide-in-from-left-4 duration-300">
                             <AccountPositionsCard
                                 account={selectedAccount}
                                 positions={positions}
                                 onClose={() => setSelectedAccount(null)}
+                                clientViewMode={clientViewMode}
+                                onClientViewToggle={() => setClientViewMode(!clientViewMode)}
                             />
                         </div>
                     ) : (
-                        <div className="h-full border-l border-white/5 border-dashed ml-4 opacity-30 rounded-3xl bg-muted/5 flex items-center justify-center text-muted-foreground text-sm">
+                        <div className="border-l border-white/5 border-dashed ml-4 opacity-30 rounded-3xl bg-muted/5 flex items-center justify-center text-muted-foreground text-sm min-h-[300px]">
                             Select an account to view details
                         </div>
                     )}

@@ -43,6 +43,8 @@ export interface Account {
     oneYear: number;
     qtd: number;
     mtd: number;
+    // Advisory Fee in basis points (e.g., 100 = 1.00%)
+    advisoryFeeBps: number;
 }
 
 // MOCK DATA
@@ -212,29 +214,29 @@ const MOCK_POSITIONS: Record<string, Position[]> = {
 
 const MOCK_ACCOUNTS: Record<string, Account[]> = {
     '1': [
-        { id: 'XYZ100001', name: 'Jenkins Joint Trust', type: 'Trust', balance: 3500000, cash: 150000, dayChange: 12500, dayChangePercent: 0.36, ytd: 8.5, oneYear: 12.4, qtd: 2.1, mtd: 0.8 },
-        { id: 'XYZ100002', name: 'Robert IRA', type: 'IRA', balance: 1200000, cash: 25000, dayChange: 4100, dayChangePercent: 0.34, ytd: 7.2, oneYear: 10.1, qtd: 1.8, mtd: 0.5 },
-        { id: 'XYZ100003', name: 'Sarah Roth IRA', type: 'Roth IRA', balance: 550000, cash: 10000, dayChange: 1900, dayChangePercent: 0.35, ytd: 9.1, oneYear: 14.2, qtd: 2.4, mtd: 1.1 }
+        { id: 'XYZ100001', name: 'Jenkins Joint Trust', type: 'Trust', balance: 3500000, cash: 150000, dayChange: 12500, dayChangePercent: 0.36, ytd: 8.5, oneYear: 12.4, qtd: 2.1, mtd: 0.8, advisoryFeeBps: 75 },
+        { id: 'XYZ100002', name: 'Robert IRA', type: 'IRA', balance: 1200000, cash: 25000, dayChange: 4100, dayChangePercent: 0.34, ytd: 7.2, oneYear: 10.1, qtd: 1.8, mtd: 0.5, advisoryFeeBps: 80 },
+        { id: 'XYZ100003', name: 'Sarah Roth IRA', type: 'Roth IRA', balance: 550000, cash: 10000, dayChange: 1900, dayChangePercent: 0.35, ytd: 9.1, oneYear: 14.2, qtd: 2.4, mtd: 1.1, advisoryFeeBps: 85 }
     ],
     '2': [
-        { id: 'XYZ200001', name: 'Emily Chen Individual', type: 'Brokerage', balance: 1200000, cash: 50000, dayChange: -5000, dayChangePercent: -0.42, ytd: 6.2, oneYear: 8.5, qtd: 1.2, mtd: -0.3 },
-        { id: 'XYZ200002', name: 'Leo 529 Plan', type: '529', balance: 150000, cash: 2000, dayChange: 400, dayChangePercent: 0.27, ytd: 4.5, oneYear: 6.1, qtd: 1.1, mtd: 0.2 },
-        { id: 'XYZ200003', name: 'Emily 401k Rollover', type: 'IRA', balance: 450000, cash: 5000, dayChange: -1200, dayChangePercent: -0.27, ytd: 5.8, oneYear: 7.9, qtd: 1.5, mtd: 0.1 }
+        { id: 'XYZ200001', name: 'Emily Chen Individual', type: 'Brokerage', balance: 1200000, cash: 50000, dayChange: -5000, dayChangePercent: -0.42, ytd: 6.2, oneYear: 8.5, qtd: 1.2, mtd: -0.3, advisoryFeeBps: 100 },
+        { id: 'XYZ200002', name: 'Leo 529 Plan', type: '529', balance: 150000, cash: 2000, dayChange: 400, dayChangePercent: 0.27, ytd: 4.5, oneYear: 6.1, qtd: 1.1, mtd: 0.2, advisoryFeeBps: 50 },
+        { id: 'XYZ200003', name: 'Emily 401k Rollover', type: 'IRA', balance: 450000, cash: 5000, dayChange: -1200, dayChangePercent: -0.27, ytd: 5.8, oneYear: 7.9, qtd: 1.5, mtd: 0.1, advisoryFeeBps: 95 }
     ],
     '3': [
-        { id: 'XYZ300001', name: 'William O\'Connell Rev Trust', type: 'Trust', balance: 2800000, cash: 300000, dayChange: 2100, dayChangePercent: 0.08, ytd: 4.1, oneYear: 5.2, qtd: 1.0, mtd: 0.3 },
-        { id: 'XYZ300002', name: 'Bill IRA', type: 'IRA', balance: 300000, cash: 15000, dayChange: 500, dayChangePercent: 0.17, ytd: 3.8, oneYear: 4.8, qtd: 0.9, mtd: 0.2 }
+        { id: 'XYZ300001', name: 'William O\'Connell Rev Trust', type: 'Trust', balance: 2800000, cash: 300000, dayChange: 2100, dayChangePercent: 0.08, ytd: 4.1, oneYear: 5.2, qtd: 1.0, mtd: 0.3, advisoryFeeBps: 70 },
+        { id: 'XYZ300002', name: 'Bill IRA', type: 'IRA', balance: 300000, cash: 15000, dayChange: 500, dayChangePercent: 0.17, ytd: 3.8, oneYear: 4.8, qtd: 0.9, mtd: 0.2, advisoryFeeBps: 75 }
     ],
     '4': [
-        { id: 'XYZ400001', name: 'Marcus Brokerage', type: 'Brokerage', balance: 450000, cash: 2000, dayChange: 6500, dayChangePercent: 1.45, ytd: 18.5, oneYear: 24.2, qtd: 5.5, mtd: 2.1 },
-        { id: 'XYZ400002', name: 'Marcus Roth 401k', type: 'Roth IRA', balance: 320000, cash: 0, dayChange: 3800, dayChangePercent: 1.20, ytd: 15.2, oneYear: 20.1, qtd: 4.8, mtd: 1.8 },
-        { id: 'XYZ400003', name: 'Coinbase Custody', type: 'Brokerage', balance: 80000, cash: 500, dayChange: -1200, dayChangePercent: -1.50, ytd: 45.0, oneYear: 85.0, qtd: -5.0, mtd: -2.5 }
+        { id: 'XYZ400001', name: 'Marcus Brokerage', type: 'Brokerage', balance: 450000, cash: 2000, dayChange: 6500, dayChangePercent: 1.45, ytd: 18.5, oneYear: 24.2, qtd: 5.5, mtd: 2.1, advisoryFeeBps: 125 },
+        { id: 'XYZ400002', name: 'Marcus Roth 401k', type: 'Roth IRA', balance: 320000, cash: 0, dayChange: 3800, dayChangePercent: 1.20, ytd: 15.2, oneYear: 20.1, qtd: 4.8, mtd: 1.8, advisoryFeeBps: 110 },
+        { id: 'XYZ400003', name: 'Coinbase Custody', type: 'Brokerage', balance: 80000, cash: 500, dayChange: -1200, dayChangePercent: -1.50, ytd: 45.0, oneYear: 85.0, qtd: -5.0, mtd: -2.5, advisoryFeeBps: 150 }
     ],
     '5': [
-        { id: 'XYZ500001', name: 'Rodriguez Family Trust', type: 'Trust', balance: 4200000, cash: 120000, dayChange: 15000, dayChangePercent: 0.36, ytd: 5.8, oneYear: 7.5, qtd: 1.4, mtd: 0.4 },
-        { id: 'XYZ500002', name: 'Rodriguez Construction 401k', type: 'IRA', balance: 2500000, cash: 85000, dayChange: 8000, dayChangePercent: 0.32, ytd: 6.1, oneYear: 8.2, qtd: 1.6, mtd: 0.5 },
-        { id: 'XYZ500003', name: 'Sofia 529', type: '529', balance: 250000, cash: 5000, dayChange: 900, dayChangePercent: 0.36, ytd: 4.2, oneYear: 5.5, qtd: 1.1, mtd: 0.3 },
-        { id: 'XYZ500004', name: 'Mateo 529', type: '529', balance: 250000, cash: 5000, dayChange: 900, dayChangePercent: 0.36, ytd: 4.2, oneYear: 5.5, qtd: 1.1, mtd: 0.3 }
+        { id: 'XYZ500001', name: 'Rodriguez Family Trust', type: 'Trust', balance: 4200000, cash: 120000, dayChange: 15000, dayChangePercent: 0.36, ytd: 5.8, oneYear: 7.5, qtd: 1.4, mtd: 0.4, advisoryFeeBps: 65 },
+        { id: 'XYZ500002', name: 'Rodriguez Construction 401k', type: 'IRA', balance: 2500000, cash: 85000, dayChange: 8000, dayChangePercent: 0.32, ytd: 6.1, oneYear: 8.2, qtd: 1.6, mtd: 0.5, advisoryFeeBps: 70 },
+        { id: 'XYZ500003', name: 'Sofia 529', type: '529', balance: 250000, cash: 5000, dayChange: 900, dayChangePercent: 0.36, ytd: 4.2, oneYear: 5.5, qtd: 1.1, mtd: 0.3, advisoryFeeBps: 45 },
+        { id: 'XYZ500004', name: 'Mateo 529', type: '529', balance: 250000, cash: 5000, dayChange: 900, dayChangePercent: 0.36, ytd: 4.2, oneYear: 5.5, qtd: 1.1, mtd: 0.3, advisoryFeeBps: 45 }
     ]
 };
 

@@ -7,6 +7,8 @@ import { auth } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SIcon } from "@/components/icons/SIcon";
+
+
 import GlobeAnimation from "@/components/GlobeAnimation";
 
 export default function Login() {
