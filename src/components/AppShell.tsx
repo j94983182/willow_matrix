@@ -23,7 +23,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className="min-h-screen w-full overflow-x-hidden bg-background text-foreground"
+      className="min-h-screen w-full overflow-x-hidden overflow-y-auto bg-background text-foreground"
       style={
         {
           "--hh": `${HEADER_H}px`,

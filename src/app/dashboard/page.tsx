@@ -47,14 +47,14 @@ interface IpoEvent {
   exchange: string;
 }
 
-interface UsaSpendingData {
-  symbol: string;
-  data: {
-    awardingAgencyName: string;
-    actionDate: string;
-    totalValue: number;
-    awardDescription: string;
-  }[];
+interface S1Filing {
+  companyName: string;
+  cik: string;
+  filingDate: string;
+  accessionNumber: string;
+  formType: string;
+  fileNumber: string;
+  url: string;
 }
 
 interface TreasuryDataPoint {
@@ -198,7 +198,9 @@ export default function DashboardPage() {
   const [loadingNews, setLoadingNews] = useState(false);
 
   const [ipos, setIpos] = useState<IpoEvent[]>([]);
-  const [usaSpending, setUsaSpending] = useState<UsaSpendingData | null>(null);
+  const [s1Filings, setS1Filings] = useState<S1Filing[]>([]);
+  const [s1SearchTerm, setS1SearchTerm] = useState("");
+  const [loadingS1, setLoadingS1] = useState(false);
   const [isSpendingModalOpen, setIsSpendingModalOpen] = useState(false);
   const [isNewsModalOpen, setIsNewsModalOpen] = useState(false);
   const [isMoversModalOpen, setIsMoversModalOpen] = useState(false);
@@ -261,11 +263,8 @@ export default function DashboardPage() {
       })
       .catch((err) => console.error("IPO fetch error", err));
 
-    // 6. USA Spending
-    fetch("/api/external/usa-spending?symbol=LMT")
-      .then((res) => res.json())
-      .then((data) => !data.error && setUsaSpending(data))
-      .catch((err) => console.error("USA Spending fetch error", err));
+    // 6. S-1 Filings - Initial fetch
+    fetchS1Filings("");
 
     // 7. Market Indices
     const fetchMarketData = async () => {
@@ -367,17 +366,47 @@ export default function DashboardPage() {
     fetchNews(newsTicker, value);
   };
 
+  const fetchS1Filings = async (company?: string) => {
+    setLoadingS1(true);
+    const searchTerm = company !== undefined ? company : s1SearchTerm;
+
+    let url = "/api/external/s1-filings";
+    if (searchTerm) {
+      url += `?company=${encodeURIComponent(searchTerm)}`;
+    }
+
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        setS1Filings(data);
+      } else {
+        setS1Filings([]);
+      }
+    } catch (err) {
+      console.error("S-1 Filings fetch error", err);
+    } finally {
+      setLoadingS1(false);
+    }
+  };
+
+  const handleS1Search = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      fetchS1Filings(s1SearchTerm);
+    }
+  };
+
   const handleMoverClick = (ticker: string) => {
     setNewsTicker(ticker); // Populate the search box
     fetchNews(ticker, newsSentiment);     // Trigger the news search
   };
 
-  const sortedSpendingData = useMemo(() => {
-    if (!usaSpending?.data) return [];
-    return [...usaSpending.data].sort((a, b) => new Date(b.actionDate).getTime() - new Date(a.actionDate).getTime());
-  }, [usaSpending]);
+  const sortedFilings = useMemo(() => {
+    if (!s1Filings || s1Filings.length === 0) return [];
+    return [...s1Filings].sort((a, b) => new Date(b.filingDate).getTime() - new Date(a.filingDate).getTime());
+  }, [s1Filings]);
 
-  const previewSpendingData = useMemo(() => sortedSpendingData.slice(0, 10), [sortedSpendingData]);
+  const previewFilings = useMemo(() => sortedFilings.slice(0, 10), [sortedFilings]);
 
   // --- Macro Data Calculations ---
 
@@ -898,37 +927,64 @@ export default function DashboardPage() {
           </div>
         </Card>
 
-        {/* USA Spending */}
-        <Card title="USA Spending">
+        {/* S-1 Filings */}
+        <Card
+          title="S-1 Filings"
+          action={
+            <div className="relative">
+              <Search className="absolute left-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="COMPANY"
+                value={s1SearchTerm}
+                onChange={(e) => setS1SearchTerm(e.target.value)}
+                onKeyDown={handleS1Search}
+                className="h-5 w-[90px] pl-5 text-[9px] bg-background/50 border-none focus-visible:ring-0 focus:w-[140px] transition-all"
+              />
+            </div>
+          }
+        >
           <div className="overflow-y-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-muted-foreground border-b border-border">
-                  <th className="text-left font-medium pb-2 pr-3 pl-2">Agency</th>
-                  <th className="text-left font-medium pb-2 pr-3">Date</th>
-                  <th className="text-right font-medium pb-2 pr-3">Amount</th>
-                  <th className="text-left font-medium pb-2 pl-4">Description</th>
+                  <th className="text-left font-medium pb-2 pr-3 pl-2">Company</th>
+                  <th className="text-left font-medium pb-2 pr-3">Filing Date</th>
+                  <th className="text-left font-medium pb-2 pr-3">CIK</th>
+                  <th className="text-left font-medium pb-2 pl-4">Accession #</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {!usaSpending || previewSpendingData.length === 0 ? (
+                {loadingS1 ? (
                   <tr>
                     <td colSpan={4} className="py-4 text-center text-muted-foreground text-xs">
-                      {usaSpending === null ? 'Loading data...' : 'No recent contracts found.'}
+                      <div className="flex flex-col items-center justify-center py-8">
+                        <Loader2 className="h-6 w-6 animate-spin mb-2" />
+                        <span className="text-sm italic">Searching filings...</span>
+                      </div>
+                    </td>
+                  </tr>
+                ) : previewFilings.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-4 text-center text-muted-foreground text-xs">
+                      No S-1 filings found.
                     </td>
                   </tr>
                 ) : (
-                  previewSpendingData.map((item, i) => (
-                    <tr key={i} className="hover:bg-accent/50 transition-colors">
-                      <td className="py-2.5 pl-2 text-foreground text-xs truncate max-w-[150px]" title={item.awardingAgencyName}>
-                        {item.awardingAgencyName}
+                  previewFilings.map((filing, i) => (
+                    <tr
+                      key={i}
+                      className="hover:bg-accent/50 transition-colors cursor-pointer"
+                      onClick={() => window.open(filing.url, '_blank')}
+                    >
+                      <td className="py-2.5 pl-2 text-foreground text-xs truncate max-w-[200px]" title={filing.companyName}>
+                        {filing.companyName}
                       </td>
-                      <td className="py-2.5 text-muted-foreground text-xs">{formatSpendingDate(item.actionDate)}</td>
-                      <td className="py-2.5 text-right font-mono font-semibold text-emerald-400">
-                        ${item.totalValue.toLocaleString()}
+                      <td className="py-2.5 text-muted-foreground text-xs">{formatIpoDate(filing.filingDate)}</td>
+                      <td className="py-2.5 text-blue-600 dark:text-blue-400 font-mono text-xs">
+                        {filing.cik}
                       </td>
-                      <td className="py-2.5 pl-4 text-muted-foreground text-xs truncate max-w-[150px]" title={item.awardDescription}>
-                        {item.awardDescription || "N/A"}
+                      <td className="py-2.5 pl-4 text-muted-foreground text-xs truncate max-w-[150px]" title={filing.accessionNumber}>
+                        {filing.accessionNumber || "N/A"}
                       </td>
                     </tr>
                   ))
@@ -936,7 +992,7 @@ export default function DashboardPage() {
               </tbody>
             </table>
           </div>
-          {sortedSpendingData.length > 10 && (
+          {sortedFilings.length > 10 && (
             <div className="border-t border-border mt-auto p-2 text-center">
               <button className="text-xs font-medium text-muted-foreground hover:text-foreground w-full py-1" onClick={() => setIsSpendingModalOpen(true)}>
                 See More
@@ -948,36 +1004,40 @@ export default function DashboardPage() {
 
       {/* ----------------- MODALS ----------------- */}
 
-      {/* USA Spending Modal */}
+      {/* S-1 Filings Modal */}
       {isSpendingModalOpen && (
         <div id="modal-spending" className="modal-overlay" style={{ display: 'block' }}>
           <div className="modal-content">
             <div className="modal-header">
-              <h3>All Government Contracts</h3>
+              <h3>All S-1 Filings</h3>
               <span className="close-btn" onClick={() => setIsSpendingModalOpen(false)}>&times;</span>
             </div>
             <div className="modal-body">
               <table className="w-full text-sm usa-spending-table">
                 <thead className="bg-card sticky top-0">
                   <tr className="text-muted-foreground border-b border-border">
-                    <th className="text-left font-medium pb-2 pr-3 pl-2">Agency</th>
-                    <th className="text-left font-medium pb-2 pr-3">Date</th>
-                    <th className="text-right font-medium pb-2 pr-3">Amount</th>
-                    <th className="text-left font-medium pb-2">Description</th>
+                    <th className="text-left font-medium pb-2 pr-3 pl-2">Company</th>
+                    <th className="text-left font-medium pb-2 pr-3">Filing Date</th>
+                    <th className="text-left font-medium pb-2 pr-3">CIK</th>
+                    <th className="text-left font-medium pb-2">Accession #</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {sortedSpendingData.map((item, i) => (
-                    <tr key={i} className="hover:bg-accent/50 transition-colors">
-                      <td className="py-2.5 pl-2 text-foreground text-xs truncate max-w-[250px]" title={item.awardingAgencyName}>
-                        {item.awardingAgencyName}
+                  {sortedFilings.map((filing, i) => (
+                    <tr
+                      key={i}
+                      className="hover:bg-accent/50 transition-colors cursor-pointer"
+                      onClick={() => window.open(filing.url, '_blank')}
+                    >
+                      <td className="py-2.5 pl-2 text-foreground text-xs truncate max-w-[250px]" title={filing.companyName}>
+                        {filing.companyName}
                       </td>
-                      <td className="py-2.5 text-muted-foreground text-xs">{formatSpendingDate(item.actionDate)}</td>
-                      <td className="py-2.5 text-right font-mono font-semibold text-emerald-400">
-                        ${item.totalValue.toLocaleString()}
+                      <td className="py-2.5 text-muted-foreground text-xs">{formatIpoDate(filing.filingDate)}</td>
+                      <td className="py-2.5 text-blue-600 dark:text-blue-400 font-mono text-xs">
+                        {filing.cik}
                       </td>
-                      <td className="py-2.5 text-muted-foreground text-xs" title={item.awardDescription}>
-                        {item.awardDescription || "N/A"}
+                      <td className="py-2.5 text-muted-foreground text-xs" title={filing.accessionNumber}>
+                        {filing.accessionNumber || "N/A"}
                       </td>
                     </tr>
                   ))}

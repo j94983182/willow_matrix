@@ -173,13 +173,13 @@ function ClientLayoutContent({ children }: { children: React.ReactNode }) {
   if (loading) return <div className="h-screen w-full bg-black flex items-center justify-center text-zinc-500">Loading Matrix...</div>;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex min-h-screen bg-background">
       {!user ? (
         <div className="absolute inset-0 z-50">
           <Login />
         </div>
       ) : (
-        <div className="relative h-screen w-screen">
+        <div className="relative min-h-screen w-screen">
           {/* AppShell handles its own layout and sidebars */}
           {children}
 
