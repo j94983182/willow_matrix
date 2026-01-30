@@ -552,14 +552,14 @@ export default function FirmProfile() {
       <Card className="bg-card border border-border/10 shadow-sm rounded-2xl overflow-hidden">
         {/* Row 1: Headers */}
         <div className="px-6 py-3 bg-muted/30 border-b border-border/10 dark:border-white/5">
-          <div className="flex w-full justify-between items-center gap-6 text-[14px] font-bold text-white uppercase tracking-widest opacity-100">
+          <div className="flex w-full justify-between items-center gap-6 text-[14px] font-bold text-foreground uppercase tracking-widest opacity-100">
             <div className="flex-1 hidden md:block text-left">Team Email</div>
             <div className="flex-1 text-left">Phone</div>
             <div className="flex-[2] hidden md:block text-left">Address</div>
             <div className="flex-1 text-left">CRD</div>
             <div className="flex-1 hidden md:block text-left">Total Aum</div>
             <div className="flex-1 hidden md:block text-left">Total Accts</div>
-            <div className="w-[100px] hidden md:block text-right shrink-0 -mr-6">Efficiency</div>
+            <div className="w-[100px] hidden md:block text-left shrink-0">Efficiency</div>
             <div className="w-[50px] hidden md:block shrink-0"></div>
           </div>
         </div>
@@ -629,7 +629,7 @@ export default function FirmProfile() {
             <div className="flex-1 hidden md:block text-left font-semibold">
               {(parseInt(data.firmInfo?.crd || "99") % 1500) + 400}
             </div>
-            <div className="w-[100px] hidden md:block text-left font-semibold shrink-0 -mr-6">
+            <div className="w-[100px] hidden md:block text-left font-semibold shrink-0">
               {(() => {
                 const calls = teamMembers.reduce((acc, m) => acc + (parseInt(m.calls || "0") || 0), 0);
                 const tickets = teamMembers.reduce((acc, m) => acc + (parseInt(m.tickets || "0") || 0), 0);
@@ -764,25 +764,26 @@ export default function FirmProfile() {
 
 
       <Card className="bg-card border border-border/10 shadow-sm rounded-2xl overflow-hidden mt-6">
-        <Table>
+        <div className="w-full overflow-x-auto">
+          <Table className="w-full table-fixed">
           <TableHeader className="bg-muted/30 border-b border-border/10 dark:border-white/5">
             <TableRow className="hover:bg-transparent border-none h-11">
-              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-white py-2 text-left pl-6 pr-0 w-[200px] max-w-[200px]">Full Name</TableHead>
-              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-white text-left py-2 px-2 w-[50px]">Title</TableHead>
+              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-foreground py-2 text-left pl-6 pr-4 w-[16%]">Full Name</TableHead>
+              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-foreground text-left py-2 px-4 w-[6%]">Title</TableHead>
               <TableHead
-                className="font-bold text-[14px] uppercase tracking-widest text-white text-left py-2 px-2 w-[100px] cursor-pointer hover:text-emerald-400 select-none transition-colors whitespace-nowrap"
+                className="font-bold text-[14px] uppercase tracking-widest text-foreground text-left py-2 px-4 w-[10%] cursor-pointer hover:text-emerald-400 select-none transition-colors whitespace-nowrap"
                 onClick={toggleCustodianView}
                 title="Click to toggle custodian view"
               >
                 Login ID <span className="text-[10px] opacity-70 ml-1">({getCustodianAbbreviation(custodianView)})</span>
               </TableHead>
-              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-white text-left py-2 px-2 w-[60px]">PIN</TableHead>
-              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-white text-left py-2 px-2 w-[220px]">Email</TableHead>
-              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-white text-left py-2 px-2 w-[125px]">Phone</TableHead>
-              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-white text-left py-2 px-2 w-[80px]">CRD</TableHead>
-              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-white text-left py-2 px-2 w-[120px]">Tech Stack</TableHead>
-              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-white text-left py-2 px-2 w-[60px]">Calls</TableHead>
-              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-white text-left py-2 px-2 w-[80px]">Tickets</TableHead>
+              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-foreground text-left py-2 px-4 w-[7%]">PIN</TableHead>
+              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-foreground text-left py-2 px-4 w-[18%]">Email</TableHead>
+              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-foreground text-left py-2 px-4 w-[11%]">Phone</TableHead>
+              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-foreground text-left py-2 px-4 w-[8%]">CRD</TableHead>
+              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-foreground text-left py-2 px-4 w-[11%]">Tech Stack</TableHead>
+              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-foreground text-left py-2 px-4 w-[6%]">Calls</TableHead>
+              <TableHead className="font-bold text-[14px] uppercase tracking-widest text-foreground text-left py-2 px-4 w-[7%]">Tickets</TableHead>
               <TableHead className="w-[50px] px-0"></TableHead>
             </TableRow>
           </TableHeader>
@@ -806,7 +807,7 @@ export default function FirmProfile() {
                     !m.isActive && "opacity-40 grayscale-[0.5]"
                   )}
                 >
-                  <TableCell className="font-bold text-left pl-6 pr-0 w-[200px] max-w-[200px] truncate relative">
+                  <TableCell className="font-bold text-left pl-6 pr-4 truncate relative">
                     {isEditing ? (
                       <input
                         type="text"
@@ -851,7 +852,7 @@ export default function FirmProfile() {
                       </TooltipProvider>
                     )}
                   </TableCell>
-                  <TableCell className="text-left w-[50px] px-2">
+                  <TableCell className="text-left px-4">
                     {isEditing ? (
                       <input
                         type="text"
@@ -876,7 +877,7 @@ export default function FirmProfile() {
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="text-left font-bold max-w-[100px] px-2">
+                  <TableCell className="text-left font-bold px-4">
                     {isEditing ? (
                       <input
                         type="text"
@@ -885,12 +886,12 @@ export default function FirmProfile() {
                         className="w-full bg-transparent border border-border/20 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
                       />
                     ) : (
-                      <div title={generateLoginId(displayMember.name, custodianView)}>
+                      <div className="truncate" title={generateLoginId(displayMember.name, custodianView)}>
                         {generateLoginId(displayMember.name, custodianView)}
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="text-left font-bold max-w-[60px] px-2">
+                  <TableCell className="text-left font-bold px-4">
                     {isEditing ? (
                       <input
                         type="text"
@@ -900,12 +901,12 @@ export default function FirmProfile() {
                         disabled={!["Pershing", "PAS"].includes(custodianView)}
                       />
                     ) : (
-                      <div title={["Pershing", "PAS"].includes(custodianView) ? displayMember.pin : "N/A"}>
+                      <div className="truncate" title={["Pershing", "PAS"].includes(custodianView) ? displayMember.pin : "N/A"}>
                         {["Pershing", "PAS"].includes(custodianView) ? displayMember.pin : "N/A"}
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="text-left font-bold text-muted-foreground max-w-[220px] px-2">
+                  <TableCell className="text-left font-bold text-muted-foreground px-4">
                     {isEditing ? (
                       <input
                         type="email"
@@ -919,7 +920,7 @@ export default function FirmProfile() {
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="text-left font-bold text-muted-foreground max-w-[125px] px-2">
+                  <TableCell className="text-left font-bold text-muted-foreground px-4">
                     {isEditing ? (
                       <input
                         type="tel"
@@ -933,7 +934,7 @@ export default function FirmProfile() {
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="text-left font-bold max-w-[80px] px-2">
+                  <TableCell className="text-left font-bold px-4">
                     {isEditing ? (
                       <input
                         type="text"
@@ -942,12 +943,12 @@ export default function FirmProfile() {
                         className="w-full bg-transparent border border-border/20 rounded px-2 py-1 text-left focus:border-emerald-500 focus:outline-none"
                       />
                     ) : (
-                      <div title={displayMember.crd}>
+                      <div className="truncate" title={displayMember.crd}>
                         {displayMember.crd}
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="text-left font-bold">
+                  <TableCell className="text-left font-bold px-4">
                     {/* Tech Stack Column */}
                     {displayMember.isAdvisor ? (() => {
                       const stacks = (displayMember.tech_stack !== undefined && displayMember.tech_stack !== null)
@@ -1025,8 +1026,8 @@ export default function FirmProfile() {
                       );
                     })() : null}
                   </TableCell>
-                  <TableCell className="text-left font-bold px-2">{displayMember.calls}</TableCell>
-                  <TableCell className="text-left font-bold w-[80px] px-2">{displayMember.tickets}</TableCell>
+                  <TableCell className="text-left font-bold px-4">{displayMember.calls}</TableCell>
+                  <TableCell className="text-left font-bold px-4">{displayMember.tickets}</TableCell>
                   <TableCell className="w-[50px] px-0">
                     {isEditing ? (
                       <div className="flex items-center justify-center gap-2">
@@ -1124,6 +1125,7 @@ export default function FirmProfile() {
             })}
           </TableBody>
         </Table>
+        </div>
       </Card>
 
 
@@ -1134,7 +1136,7 @@ export default function FirmProfile() {
           <Card className="bg-card border border-border/10 shadow-sm rounded-2xl overflow-hidden mt-6">
             {/* Header Row: Matching Firm Info Card */}
             <div className="px-6 py-3 bg-muted/30 border-b border-border/10 dark:border-white/5">
-              <div className="flex w-full justify-between items-center gap-6 text-[14px] font-bold text-white uppercase tracking-widest">
+              <div className="flex w-full justify-between items-center gap-6 text-[14px] font-bold text-foreground uppercase tracking-widest">
                 <div className="flex-1 text-left">Full Name</div>
                 <div className="flex-1 text-left">Role</div>
                 <div className="flex-1 text-left">Deactivation Date</div>
@@ -1144,7 +1146,7 @@ export default function FirmProfile() {
             </div>
 
             {/* Data Rows */}
-            <div className="divide-y divide-border/10">
+            <div className="divide-y divide-border/10 dark:divide-white/5">
               {teamMembers.filter(m => !m.isActive).map((m: any, idx: number) => (
                 <div key={m.id || idx} className="px-6 py-4 flex w-full justify-between items-center gap-6 hover:bg-muted/5 transition-colors group relative text-[14px] font-bold capitalize tracking-widest">
                   <div className="flex-1 text-left relative flex items-center">
