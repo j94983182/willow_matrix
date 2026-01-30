@@ -1,29 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { PublicClientApplication, InteractionRequiredAuthError } from '@azure/msal-browser';
-import { Client } from '@microsoft/microsoft-graph-client';
 import { useParams } from 'next/navigation';
 import { Loader2, AlertCircle, Search, RefreshCw, MoreVertical, Reply, Archive, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
-
-// --- AUTH CONFIGURATION ---
-const msalConfig = {
-  auth: {
-    // 🟢 YOUR REAL AZURE ID IS NOW HERE:
-    clientId: "6fb55bec-40a9-406b-9f9b-5a607939f74f", 
-    authority: "https://login.microsoftonline.com/common",
-    // Ensure this matches EXACTLY what you put in Azure:
-    redirectUri: "http://localhost:3000/mail/inbox", 
-  },
-  cache: {
-    cacheLocation: "sessionStorage",
-    storeAuthStateInCookie: false,
-  }
-};
-
-// Initialize MSAL outside component to prevent "Interaction in progress" errors
-const msalInstance = new PublicClientApplication(msalConfig);
+import { getGraphClient, SCOPES } from '@/lib/msal';
 
 type Email = {
   id: string;
@@ -48,40 +29,11 @@ export default function RealOutlookPage() {
     setLoading(true);
     setError(null);
     try {
-      if (!msalInstance.getActiveAccount()) {
-         await msalInstance.initialize();
-      }
-      
-      let account = msalInstance.getAllAccounts()[0];
-      if (!account) {
-        const loginResponse = await msalInstance.loginPopup({
-          scopes: ["Mail.Read", "User.Read"]
-        });
-        account = loginResponse.account;
-      }
-      msalInstance.setActiveAccount(account); 
-
-      const tokenResponse = await msalInstance.acquireTokenSilent({
-        account: account,
-        scopes: ["Mail.Read"]
-      }).catch(async (error) => {
-        if (error instanceof InteractionRequiredAuthError) {
-          return await msalInstance.acquireTokenPopup({ scopes: ["Mail.Read"] });
-        }
-        throw error;
-      });
-
-      if (!tokenResponse) {
-        throw new Error("Could not acquire token.");
-      }
-
-      const graphClient = Client.init({
-        authProvider: (done) => done(null, tokenResponse.accessToken)
-      });
+      const graphClient = await getGraphClient(SCOPES.mail);
 
       // Map URL params to Graph API folder IDs
-      const graphFolderId = folderName === 'sentitems' ? 'sentitems' : 
-                            folderName === 'deleteditems' ? 'deleteditems' : 
+      const graphFolderId = folderName === 'sentitems' ? 'sentitems' :
+                            folderName === 'deleteditems' ? 'deleteditems' :
                             folderName === 'junkemail' ? 'junkemail' :
                             folderName;
 
@@ -95,7 +47,7 @@ export default function RealOutlookPage() {
 
       setEmails(response.value);
       if (response.value.length > 0) {
-        setSelectedEmail(response.value[0]); // Auto-select first email
+        setSelectedEmail(response.value[0]);
       }
     } catch (err: any) {
       console.error(err);
