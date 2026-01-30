@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { Loader2, AlertCircle, Search, RefreshCw, MessageSquare, Users } from "lucide-react";
+import { Loader2, AlertCircle, Search, RefreshCw, MessageSquare, Users, Phone, UserPlus, Sparkles, PanelRightOpen, Plus } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 import { getGraphClient, SCOPES } from "@/lib/msal";
 import { listChats, getChatMessages, sendChatMessage, getMe } from "@/lib/graph-teams";
@@ -397,7 +397,7 @@ export default function TeamsChat() {
   return (
     <div className="flex w-full bg-background overflow-hidden -mx-6 -mb-6" style={{ height: "calc(100vh - var(--hh, 48px) - 1.5rem)" }}>
       {/* Chat Sidebar */}
-      <div className="w-[350px] flex flex-col bg-card rounded-xl m-2 mr-0 border border-border/10 shadow-sm">
+      <div className="w-[350px] flex flex-col bg-card rounded-xl m-2 mr-0 shadow-sm">
         {/* Chat Header */}
         <div className="px-5 py-4">
           <div className="flex items-center justify-between mb-3">
@@ -521,17 +521,18 @@ export default function TeamsChat() {
       </div>
 
       {/* Message Thread */}
-      <div className="flex-1 flex flex-col bg-card rounded-xl m-2 ml-2 border border-border/10 shadow-sm min-w-0">
+      <div className="flex-1 flex flex-col bg-card rounded-xl m-2 ml-2 shadow-sm min-w-0">
         {selectedChat ? (
           <>
-            <div className="px-5 py-3.5 flex items-center gap-3">
-              <div className={`h-8 w-8 rounded-full ${avatarColor(getChatDisplayName(selectedChat, currentUserId))} flex items-center justify-center text-white text-xs font-semibold`}>
+            {/* Top bar: avatar + name + action icons */}
+            <div className="px-5 py-3 flex items-center gap-3">
+              <div className={`h-8 w-8 rounded-full ${avatarColor(getChatDisplayName(selectedChat, currentUserId))} flex items-center justify-center text-white text-xs font-semibold shrink-0`}>
                 {selectedChat.chatType === "group" || selectedChat.chatType === "meeting"
                   ? <Users className="w-3.5 h-3.5" />
                   : getInitials(getChatDisplayName(selectedChat, currentUserId))}
               </div>
-              <div>
-                <h2 className="text-sm font-semibold text-foreground">
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold text-foreground truncate">
                   {getChatDisplayName(selectedChat, currentUserId)}
                 </h2>
                 {selectedChat.chatType !== "oneOnOne" && (
@@ -539,6 +540,45 @@ export default function TeamsChat() {
                     {(selectedChat.members || []).length} members
                   </p>
                 )}
+              </div>
+
+              {/* Tabs */}
+              <div className="flex items-center gap-0.5 ml-4">
+                {["Chat", "Shared", "Storyline"].map((tab, i) => (
+                  <button
+                    key={tab}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                      i === 0
+                        ? "bg-accent/60 text-foreground"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                ))}
+                <button className="px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/40 rounded-md transition-colors flex items-center gap-1">
+                  <Plus className="w-3 h-3" />
+                  <span>Add a tab</span>
+                </button>
+              </div>
+
+              {/* Right action icons */}
+              <div className="flex items-center gap-0.5 ml-auto shrink-0">
+                <button className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/40 rounded-md transition-colors" title="Call">
+                  <Phone className="w-4 h-4" />
+                </button>
+                <button className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/40 rounded-md transition-colors" title="Add people">
+                  <UserPlus className="w-4 h-4" />
+                </button>
+                <button className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/40 rounded-md transition-colors" title="Copilot">
+                  <Sparkles className="w-4 h-4" />
+                </button>
+                <button className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/40 rounded-md transition-colors" title="Search">
+                  <Search className="w-4 h-4" />
+                </button>
+                <button className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/40 rounded-md transition-colors" title="Open chat details">
+                  <PanelRightOpen className="w-4 h-4" />
+                </button>
               </div>
             </div>
 

@@ -324,7 +324,7 @@ export default function TicketingPage() {
             {/* Sidebar / List View */}
             <div className={cn(
                 "flex flex-col rounded-xl border border-border/10 dark:border-white/[0.01] bg-card shadow-sm overflow-hidden transition-all duration-300",
-                isSidebarCollapsed ? "w-24 min-w-[6rem]" : "w-[28%] min-w-[300px]"
+                isSidebarCollapsed ? "w-24 min-w-[6rem]" : "w-[350px] shrink-0"
             )}>
                 <div className={cn("p-2 flex items-center gap-1", isSidebarCollapsed && "justify-center p-2")}>
                     {!isSidebarCollapsed && (
@@ -392,7 +392,7 @@ export default function TicketingPage() {
                             </TabsList>
                         </div>
 
-                        <TabsContent value="my-queue" className="flex-1 overflow-hidden m-0">
+                        <TabsContent value="my-queue" className="flex-1 overflow-hidden m-0 min-h-0">
                             <TicketList
                                 tickets={myQueue}
                                 selectedTicketId={selectedTicketId}
@@ -401,7 +401,7 @@ export default function TicketingPage() {
                             />
                         </TabsContent>
 
-                        <TabsContent value="watchlist" className="flex-1 overflow-hidden m-0">
+                        <TabsContent value="watchlist" className="flex-1 overflow-hidden m-0 min-h-0">
                             <TicketList
                                 tickets={unassignedItems}
                                 selectedTicketId={selectedTicketId}
@@ -410,7 +410,7 @@ export default function TicketingPage() {
                             />
                         </TabsContent>
 
-                        <TabsContent value="all_status" className="flex-1 overflow-hidden m-0">
+                        <TabsContent value="all_status" className="flex-1 overflow-hidden m-0 min-h-0">
                             <TicketList
                                 tickets={allStatusTickets}
                                 selectedTicketId={selectedTicketId}

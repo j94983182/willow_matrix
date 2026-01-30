@@ -11,17 +11,17 @@ import {
 } from './ui/dropdown-menu';
 import { ProfileModal } from '@/components/ProfileModal';
 import { useAuth } from '@/contexts/auth-context';
-import { useRouter } from 'next/navigation';
 
 export function ProfileMenu() {
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
     const { signOutGoogle } = useAuth();
-    const router = useRouter();
 
     const handleLogout = async () => {
         try {
+            document.cookie = "auth_token=; path=/; max-age=0; SameSite=Strict";
+            sessionStorage.setItem('dev_logged_out', '1');
             await signOutGoogle();
-            router.push('/');
+            window.location.href = '/';
         } catch (error) {
             console.error("Logout failed:", error);
         }

@@ -25,6 +25,12 @@ function ClientLayoutContent({ children }: { children: React.ReactNode }) {
     // If Firebase isn't configured, use mock user for local dev
     if (!app) {
       console.warn('Firebase not configured - using dev mode');
+      const loggedOut = sessionStorage.getItem('dev_logged_out');
+      if (loggedOut) {
+        setUser(null);
+        setLoading(false);
+        return;
+      }
       setUser({ uid: 'dev-user', email: 'dev@localhost' } as User);
       setLoading(false);
       document.cookie = "auth_token=1; path=/; max-age=2592000; SameSite=Strict";

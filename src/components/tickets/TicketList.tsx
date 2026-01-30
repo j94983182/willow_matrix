@@ -116,29 +116,22 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, h
                                         </span>
                                     </div>
 
-                                    <div className="flex items-center gap-2 mb-3">
+                                    <div className="flex items-center justify-between gap-2">
                                         <span className="text-xs text-muted-foreground truncate font-medium">
                                             {ticket.clientName || "No Client Assigned"}
                                         </span>
-                                    </div>
-
-                                    <div className="flex items-center justify-between gap-2 mt-auto">
-                                        <div className="flex items-center gap-1.5 overflow-hidden">
+                                        <div className="flex items-center gap-1.5 shrink-0">
                                             <Badge variant="outline" className={cn(
                                                 "text-[9px] font-bold h-5 px-1.5 whitespace-nowrap",
                                                 getStatusStyles(ticket.status)
                                             )}>
                                                 {ticket.status}
                                             </Badge>
-
                                             {ticket.transferHistory.length > 0 && (
-                                                <div className="flex items-center" title={`Transferred from ${ticket.transferHistory[ticket.transferHistory.length - 1].from}`}>
-                                                    <Badge variant="secondary" className="text-[9px] h-5 px-1.5 bg-amber-500/10 text-amber-600 border-amber-500/20">
-                                                        Transfer
-                                                    </Badge>
-                                                </div>
+                                                <Badge variant="secondary" className="text-[9px] h-5 px-1.5 bg-amber-500/10 text-amber-600 border-amber-500/20" title={`Transferred from ${ticket.transferHistory[ticket.transferHistory.length - 1].from}`}>
+                                                    Transfer
+                                                </Badge>
                                             )}
-
                                             {ticket.timerExpired && (
                                                 <Timer className="h-4 w-4 text-red-400 animate-[pulse_3s_ease-in-out_infinite] ml-0.5" />
                                             )}

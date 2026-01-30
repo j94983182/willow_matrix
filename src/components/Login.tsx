@@ -24,8 +24,10 @@ export default function Login() {
     setError("");
 
     try {
+      sessionStorage.removeItem('dev_logged_out');
       if (!auth) {
-        setError("Firebase not configured");
+        // Dev mode: reload to re-enter with mock user
+        window.location.href = '/';
         return;
       }
       await setPersistence(auth, browserSessionPersistence);
