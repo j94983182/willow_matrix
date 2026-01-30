@@ -5,7 +5,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Highlight from '@tiptap/extension-highlight';
 import Link from '@tiptap/extension-link';
-import { Bold, Italic, List, ListOrdered, Paperclip, Mic, SendHorizontal, Link as LinkIcon, Highlighter, Camera } from 'lucide-react';
+import { Bold, Italic, List, ListOrdered, Paperclip, Mic, SendHorizontal, Link as LinkIcon, Highlighter, Camera, ImagePlus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useEffect, forwardRef, useImperativeHandle, useState, useCallback, useRef } from 'react';
 import { useSettings } from '@/contexts/settings-context';
@@ -19,6 +19,7 @@ interface RichTextEditorProps {
   onAttach?: () => void;
   onSend?: () => void;
   onToggleRecording?: () => void;
+  onImage?: () => void;
   onScreenshot?: () => void;
   isRecording?: boolean;
   canSend?: boolean;
@@ -41,6 +42,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
   onAttach,
   onSend,
   onToggleRecording,
+  onImage,
   onScreenshot,
   isRecording = false,
   canSend = false,
@@ -129,6 +131,14 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
           '[&_li]:my-0.5',
           disabled && 'cursor-not-allowed opacity-50'
         ),
+      },
+      handleKeyDown: (_view, event) => {
+        if (event.key === 'Enter' && !event.shiftKey && onSend) {
+          event.preventDefault();
+          onSend();
+          return true;
+        }
+        return false;
       },
     },
   });
@@ -350,7 +360,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               title="Bold"
               disabled={disabled}
             >
-              <Bold className="h-3.5 w-3.5" />
+              <Bold className="h-4 w-4" />
             </button>
             <button
               onClick={() => {
@@ -361,22 +371,8 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               title="Italic"
               disabled={disabled}
             >
-              <Italic className="h-3.5 w-3.5" />
+              <Italic className="h-4 w-4" />
             </button>
-            <button
-              onClick={() => {
-                editor.chain().focus().toggleHighlight().run();
-                setTimeout(() => updateActiveStates(editor), 0);
-              }}
-              className={buttonClass(isHighlightActive)}
-              title="Highlight"
-              disabled={disabled}
-            >
-              <Highlighter className="h-3.5 w-3.5" />
-            </button>
-
-            <div className="h-4 w-px bg-border/40 mx-1" />
-
             <button
               onClick={() => {
                 editor.chain().focus().toggleBulletList().run();
@@ -386,7 +382,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               title="Bulleted List"
               disabled={disabled}
             >
-              <List className="h-3.5 w-3.5" />
+              <List className="h-4 w-4" />
             </button>
             <button
               onClick={() => {
@@ -397,11 +393,18 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               title="Numbered List"
               disabled={disabled}
             >
-              <ListOrdered className="h-3.5 w-3.5" />
+              <ListOrdered className="h-4 w-4" />
             </button>
-
-            <div className="h-4 w-px bg-border/40 mx-1" />
-
+            {onImage && (
+              <button
+                onClick={onImage}
+                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-md transition-colors"
+                title="Attach image"
+                disabled={disabled}
+              >
+                <ImagePlus className="h-4 w-4" />
+              </button>
+            )}
             <button
               onClick={() => {
                 if (isLinkActive) {
@@ -414,7 +417,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               title={isLinkActive ? "Remove Link" : "Add Link"}
               disabled={disabled}
             >
-              <LinkIcon className="h-3.5 w-3.5" />
+              <LinkIcon className="h-4 w-4" />
             </button>
 
             {onScreenshot && (
@@ -445,7 +448,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 title={isRecording ? "Stop recording" : "Voice to text"}
                 disabled={disabled}
               >
-                <Mic className={cn("h-5 w-5", isRecording && "fill-red-500")} />
+                <Mic className={cn("h-4 w-4", isRecording && "fill-red-500")} />
               </button>
             )}
             {onSend && (
@@ -460,7 +463,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 )}
                 title="Send message"
               >
-                <SendHorizontal className="h-5 w-5" />
+                <SendHorizontal className="h-4 w-4" />
               </button>
             )}
           </div>
