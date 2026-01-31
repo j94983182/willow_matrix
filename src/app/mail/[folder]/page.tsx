@@ -1,6 +1,16 @@
 'use client';
 
-import React, { useEffect, useState, useMemo, useRef } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { useEditor, EditorContent } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import TipTapLink from '@tiptap/extension-link';
+import Placeholder from '@tiptap/extension-placeholder';
+import TipTapUnderline from '@tiptap/extension-underline';
+import TextAlign from '@tiptap/extension-text-align';
+import Color from '@tiptap/extension-color';
+import { TextStyle } from '@tiptap/extension-text-style';
+import FontFamily from '@tiptap/extension-font-family';
+import TipTapHighlight from '@tiptap/extension-highlight';
 import { useParams, useRouter } from 'next/navigation';
 import {
   Loader2, AlertCircle, Search, RefreshCw, Reply, ReplyAll, Forward,
@@ -8,7 +18,9 @@ import {
   Send, FileText, AlertOctagon, Inbox, Clock, Flag, CircleDot, X, Minus,
   CheckSquare, ArrowDownUp, Filter, CalendarDays, Plus, Eraser,
   FolderInput, Share2, Zap, CheckCheck, Tag, AlarmClock, ShieldCheck,
-  Printer, Undo2, ChevronDown, ChevronLeft, ChevronRight, MailPlus, AlertTriangle
+  Printer, Undo2, ChevronDown, ChevronLeft, ChevronRight, MailPlus, AlertTriangle, Save,
+  Bold, Italic, Underline, Strikethrough, List, ListOrdered, Link, Image,
+  AlignLeft, AlignCenter, AlignRight, Palette, Highlighter, Quote, Undo, Redo, Type
 } from 'lucide-react';
 import {
   format, isToday, isYesterday, isThisWeek, formatDistanceToNow,
@@ -283,10 +295,44 @@ export default function RealOutlookPage() {
   const [composeTo, setComposeTo] = useState('');
   const [composeCc, setComposeCc] = useState('');
   const [composeBcc, setComposeBcc] = useState('');
-  const [showCcBcc, setShowCcBcc] = useState(false);
+  const [showBcc, setShowBcc] = useState(false);
   const [composeSubject, setComposeSubject] = useState('');
   const [composeBody, setComposeBody] = useState('');
-  const composeBodyRef = useRef<HTMLTextAreaElement>(null);
+  const [, forceToolbarUpdate] = useState(0);
+
+  const composeEditor = useEditor({
+    extensions: [
+      StarterKit,
+      TipTapLink.configure({ openOnClick: false, HTMLAttributes: { class: 'text-primary underline' } }),
+      Placeholder.configure({ placeholder: 'Write your message...' }),
+      TipTapUnderline,
+      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      TextStyle.extend({
+        addAttributes() {
+          return {
+            ...this.parent?.(),
+            fontSize: {
+              default: null,
+              parseHTML: (element: HTMLElement) => element.style.fontSize || null,
+              renderHTML: (attributes: Record<string, string>) => {
+                if (!attributes.fontSize) return {};
+                return { style: `font-size: ${attributes.fontSize}` };
+              },
+            },
+          };
+        },
+      }),
+      Color,
+      FontFamily,
+      TipTapHighlight.configure({ multicolor: true }),
+    ],
+    content: '',
+    immediatelyRender: false,
+    onUpdate: ({ editor }) => {
+      setComposeBody(editor.getHTML());
+      forceToolbarUpdate(n => n + 1);
+    },
+  });
   const [activeTab, setActiveTab] = useState('Home');
   const [showMoreActions, setShowMoreActions] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -305,8 +351,10 @@ export default function RealOutlookPage() {
     }
     const date = format(new Date(selectedEmail.receivedDateTime), 'EEE, MMM d, yyyy h:mm a');
     const quotedHeader = `\n\n---\nFrom: ${sender?.name} <${sender?.address}>\nDate: ${date}\nSubject: ${selectedEmail.subject}\n\n`;
-    setComposeBody(mode === 'forward' ? quotedHeader + (selectedEmail.bodyPreview || '') : '');
-    setTimeout(() => composeBodyRef.current?.focus(), 100);
+    const body = mode === 'forward' ? quotedHeader + (selectedEmail.bodyPreview || '') : '';
+    setComposeBody(body);
+    composeEditor?.commands.setContent(body);
+    setTimeout(() => composeEditor?.commands.focus(), 100);
   };
 
   const closeCompose = () => {
@@ -314,9 +362,10 @@ export default function RealOutlookPage() {
     setComposeTo('');
     setComposeCc('');
     setComposeBcc('');
-    setShowCcBcc(false);
+    setShowBcc(false);
     setComposeSubject('');
     setComposeBody('');
+    composeEditor?.commands.clearContent();
   };
 
   const handleSendCompose = () => {
@@ -471,16 +520,16 @@ export default function RealOutlookPage() {
   const ribbonTabs = ['Home', 'File', 'View', 'Help'] as const;
 
   const primaryActions = [
-    { icon: MailPlus, label: 'New email', action: () => { setComposeMode('new'); setComposeTo(''); setComposeCc(''); setComposeBcc(''); setShowCcBcc(false); setComposeSubject(''); setComposeBody(''); }, iconColor: 'text-blue-500' },
+    { icon: MailPlus, label: 'New email', action: () => { setComposeMode('new'); setComposeTo(''); setComposeCc(''); setComposeBcc(''); setShowBcc(false); setComposeSubject(''); setComposeBody(''); composeEditor?.commands.clearContent(); }, iconColor: 'text-blue-500' },
     { icon: Trash2, label: 'Delete', action: handleDelete, danger: true, iconColor: 'text-red-500', submenu: [{ icon: Trash2, iconColor: 'text-red-500', label: 'Delete', action: handleDelete }, { icon: Minus, iconColor: 'text-slate-400', label: 'Stop ignoring', action: () => {} }] },
-    { icon: Archive, label: 'Archive', action: handleArchive, iconColor: 'text-amber-500' },
-    { icon: AlertTriangle, label: 'Report', action: () => {}, iconColor: 'text-orange-500', submenu: [{ icon: AlertOctagon, iconColor: 'text-red-500', label: 'Report phishing', action: () => {} }, { icon: AlertTriangle, iconColor: 'text-orange-500', label: 'Report junk', action: () => {} }] },
-    { icon: Eraser, label: 'Sweep', action: () => {}, iconColor: 'text-violet-500' },
-    { icon: FolderInput, label: 'Move to', action: () => {}, iconColor: 'text-cyan-500', submenu: [{ icon: Archive, iconColor: 'text-amber-500', label: 'Archive', action: handleArchive }, { icon: Inbox, iconColor: 'text-blue-500', label: 'Inbox', action: () => {} }, { icon: Trash2, iconColor: 'text-red-500', label: 'Deleted Items', action: handleDelete }, { icon: Plus, iconColor: 'text-emerald-500', label: 'Create new folder', action: () => {} }, { icon: FolderInput, iconColor: 'text-cyan-500', label: 'Move to different folder', action: () => {} }] },
-    { icon: Reply, label: 'Reply', action: () => openCompose('reply'), iconColor: 'text-emerald-500' },
-    { icon: ReplyAll, label: 'Reply all', action: () => openCompose('replyAll'), iconColor: 'text-emerald-500' },
-    { icon: Forward, label: 'Forward', action: () => openCompose('forward'), iconColor: 'text-sky-500' },
-    { icon: Share2, label: 'Share to Teams', action: () => {}, iconColor: 'text-indigo-500' },
+    { icon: Archive, label: 'Archive', action: handleArchive, iconColor: 'text-amber-500', disabledWhenComposing: true },
+    { icon: AlertTriangle, label: 'Report', action: () => {}, iconColor: 'text-orange-500', submenu: [{ icon: AlertOctagon, iconColor: 'text-red-500', label: 'Report phishing', action: () => {} }, { icon: AlertTriangle, iconColor: 'text-orange-500', label: 'Report junk', action: () => {} }], disabledWhenComposing: true },
+    { icon: Eraser, label: 'Sweep', action: () => {}, iconColor: 'text-violet-500', disabledWhenComposing: true },
+    { icon: FolderInput, label: 'Move to', action: () => {}, iconColor: 'text-cyan-500', submenu: [{ icon: Archive, iconColor: 'text-amber-500', label: 'Archive', action: handleArchive }, { icon: Inbox, iconColor: 'text-blue-500', label: 'Inbox', action: () => {} }, { icon: Trash2, iconColor: 'text-red-500', label: 'Deleted Items', action: handleDelete }, { icon: Plus, iconColor: 'text-emerald-500', label: 'Create new folder', action: () => {} }, { icon: FolderInput, iconColor: 'text-cyan-500', label: 'Move to different folder', action: () => {} }], disabledWhenComposing: true },
+    { icon: Reply, label: 'Reply', action: () => openCompose('reply'), iconColor: 'text-emerald-500', disabledWhenViewing: true },
+    { icon: ReplyAll, label: 'Reply all', action: () => openCompose('replyAll'), iconColor: 'text-emerald-500', disabledWhenViewing: true },
+    { icon: Forward, label: 'Forward', action: () => openCompose('forward'), iconColor: 'text-sky-500', disabledWhenComposing: true },
+    { icon: Share2, label: 'Share to Teams', action: () => {}, iconColor: 'text-indigo-500', disabledWhenComposing: true },
   ];
 
   const overflowActions = [
@@ -509,7 +558,7 @@ export default function RealOutlookPage() {
               onClick={() => setActiveTab(tab)}
               className={`px-3 py-1.5 text-xs transition-colors ${
                 activeTab === tab
-                  ? 'text-foreground font-medium border-b-2 border-primary'
+                  ? 'text-foreground font-medium'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -521,17 +570,22 @@ export default function RealOutlookPage() {
         {/* Action Row */}
         {activeTab === 'Home' && (
           <div className="flex items-center gap-0.5 px-3 py-1.5 overflow-x-auto">
-            {primaryActions.map(({ icon: Icon, label, action, danger, iconColor, submenu }) => (
+            {primaryActions.map(({ icon: Icon, label, action, danger, iconColor, submenu, disabledWhenViewing, disabledWhenComposing }) => {
+              const isDisabled = (disabledWhenViewing && selectedEmail && !composeMode) || (disabledWhenComposing && composeMode === 'new');
+              return (
               <div key={label} className="relative">
                 <div className="flex items-center">
                   <button
-                    onClick={action}
+                    onClick={isDisabled ? undefined : action}
                     className={`flex items-center gap-1.5 px-2 py-1 rounded-l text-[11px] whitespace-nowrap transition-colors ${
-                      danger
-                        ? 'text-muted-foreground hover:text-red-500 hover:bg-red-500/10'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                      isDisabled
+                        ? 'opacity-30 cursor-not-allowed'
+                        : danger
+                          ? 'text-muted-foreground hover:text-red-500 hover:bg-red-500/10'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                     } ${!submenu ? 'rounded-r' : ''}`}
                     title={label}
+                    disabled={!!isDisabled}
                   >
                     <Icon className={`w-3.5 h-3.5 ${iconColor}`} />
                     <span>{label}</span>
@@ -577,7 +631,8 @@ export default function RealOutlookPage() {
                   </>
                 )}
               </div>
-            ))}
+            );
+            })}
 
             {/* Overflow chevron */}
             <div className="relative">
@@ -625,15 +680,15 @@ export default function RealOutlookPage() {
         {activeTab === 'View' && (
           <div className="flex items-center gap-0.5 px-3 py-1.5">
             <button className="flex items-center gap-1.5 px-2 py-1 rounded text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors whitespace-nowrap">
-              <ArrowDownUp className="w-3.5 h-3.5" />
+              <ArrowDownUp className="w-3.5 h-3.5 text-blue-400" />
               <span>Sort</span>
             </button>
             <button className="flex items-center gap-1.5 px-2 py-1 rounded text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors whitespace-nowrap">
-              <Filter className="w-3.5 h-3.5" />
+              <Filter className="w-3.5 h-3.5 text-emerald-400" />
               <span>Filter</span>
             </button>
             <button className="flex items-center gap-1.5 px-2 py-1 rounded text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors whitespace-nowrap">
-              <CalendarDays className="w-3.5 h-3.5" />
+              <CalendarDays className="w-3.5 h-3.5 text-amber-400" />
               <span>By date</span>
             </button>
           </div>
@@ -654,10 +709,9 @@ export default function RealOutlookPage() {
         <div className="px-4 pt-4 pb-2">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <span className="text-muted-foreground">{folderInfo.icon}</span>
               <h2 className="text-base font-semibold text-foreground">{folderInfo.label}</h2>
               {unreadCount > 0 && (
-                <span className="text-xs font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">
+                <span className="text-sm font-bold text-emerald-400">
                   {unreadCount}
                 </span>
               )}
@@ -690,14 +744,14 @@ export default function RealOutlookPage() {
               <p className="text-sm">{searchQuery ? 'No results found' : 'No messages'}</p>
             </div>
           ) : (
-            filteredEmails.map((email) => {
+            filteredEmails.map((email, idx) => {
               const isSelected = selectedEmail?.id === email.id;
               const isFlagged = email.flag?.flagStatus === 'flagged';
               const isHighImportance = email.importance === 'high';
 
               return (
                 <div
-                  key={email.id}
+                  key={`${email.id}-${idx}`}
                   onClick={() => {
                     if (!email.isRead) {
                       const updated = { ...email, isRead: true };
@@ -788,8 +842,12 @@ export default function RealOutlookPage() {
               </button>
             </div>
 
-            {/* To / Cc / Bcc / Subject fields */}
+            {/* From / To / Cc / Bcc / Subject fields */}
             <div className="px-5 py-3 space-y-2 text-sm border-b border-white/[0.04]">
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground/60 w-10 shrink-0">From:</span>
+                <span className="text-sm text-foreground">me</span>
+              </div>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground/60 w-10 shrink-0">To:</span>
                 <input
@@ -799,36 +857,34 @@ export default function RealOutlookPage() {
                   placeholder=""
                   autoFocus
                 />
-                {!showCcBcc && (
+                {!showBcc && (
                   <button
-                    onClick={() => setShowCcBcc(true)}
+                    onClick={() => setShowBcc(true)}
                     className="text-[11px] text-muted-foreground hover:text-foreground transition-colors shrink-0"
                   >
-                    Cc/Bcc
+                    Bcc
                   </button>
                 )}
               </div>
-              {showCcBcc && (
-                <>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground/60 w-10 shrink-0">Cc:</span>
-                    <input
-                      value={composeCc}
-                      onChange={(e) => setComposeCc(e.target.value)}
-                      className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground/40"
-                      placeholder=""
-                    />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground/60 w-10 shrink-0">Bcc:</span>
-                    <input
-                      value={composeBcc}
-                      onChange={(e) => setComposeBcc(e.target.value)}
-                      className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground/40"
-                      placeholder=""
-                    />
-                  </div>
-                </>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground/60 w-10 shrink-0">Cc:</span>
+                <input
+                  value={composeCc}
+                  onChange={(e) => setComposeCc(e.target.value)}
+                  className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground/40"
+                  placeholder=""
+                />
+              </div>
+              {showBcc && (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground/60 w-10 shrink-0">Bcc:</span>
+                  <input
+                    value={composeBcc}
+                    onChange={(e) => setComposeBcc(e.target.value)}
+                    className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground/40"
+                    placeholder=""
+                  />
+                </div>
               )}
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground/60 w-10 shrink-0">Subj:</span>
@@ -841,33 +897,94 @@ export default function RealOutlookPage() {
               </div>
             </div>
 
+            {/* Formatting Toolbar */}
+            {composeEditor && (
+              <div className="flex items-center gap-0.5 px-5 py-1.5 border-b border-white/[0.04] flex-wrap">
+                {/* Undo / Redo */}
+                <button onClick={() => { composeEditor.chain().focus().undo().run(); forceToolbarUpdate(n => n + 1); }} className="p-1.5 transition-colors text-muted-foreground hover:text-foreground" title="Undo"><Undo className="w-3.5 h-3.5" /></button>
+                <button onClick={() => { composeEditor.chain().focus().redo().run(); forceToolbarUpdate(n => n + 1); }} className="p-1.5 transition-colors text-muted-foreground hover:text-foreground" title="Redo"><Redo className="w-3.5 h-3.5" /></button>
+                <div className="w-px h-4 bg-border/20 mx-1" />
+                {/* Font family */}
+                <select onChange={(e) => { composeEditor.chain().focus().setFontFamily(e.target.value).run(); forceToolbarUpdate(n => n + 1); }} className="text-[11px] bg-transparent text-muted-foreground outline-none cursor-pointer hover:text-foreground transition-colors px-1 py-1">
+                  <option value="Calibri">Calibri</option>
+                  <option value="Arial">Arial</option>
+                  <option value="Times New Roman">Times New Roman</option>
+                  <option value="Courier New">Courier New</option>
+                  <option value="Georgia">Georgia</option>
+                </select>
+                {/* Font size */}
+                <select onChange={(e) => { composeEditor.chain().focus().setMark('textStyle', { fontSize: e.target.value }).run(); forceToolbarUpdate(n => n + 1); }} className="text-[11px] bg-transparent text-muted-foreground outline-none cursor-pointer hover:text-foreground transition-colors px-1 py-1 w-12">
+                  <option value="12px">12</option>
+                  <option value="10px">10</option>
+                  <option value="11px">11</option>
+                  <option value="14px">14</option>
+                  <option value="16px">16</option>
+                  <option value="18px">18</option>
+                  <option value="24px">24</option>
+                  <option value="32px">32</option>
+                </select>
+                <div className="w-px h-4 bg-border/20 mx-1" />
+                {/* Text formatting */}
+                <button onClick={() => { composeEditor.chain().focus().toggleBold().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('bold') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Bold"><Bold className="w-3.5 h-3.5" /></button>
+                <button onClick={() => { composeEditor.chain().focus().toggleItalic().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('italic') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Italic"><Italic className="w-3.5 h-3.5" /></button>
+                <button onClick={() => { composeEditor.chain().focus().toggleUnderline().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('underline') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Underline"><Underline className="w-3.5 h-3.5" /></button>
+                <button onClick={() => { composeEditor.chain().focus().toggleStrike().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('strike') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Strikethrough"><Strikethrough className="w-3.5 h-3.5" /></button>
+                <div className="w-px h-4 bg-border/20 mx-1" />
+                {/* Text color */}
+                <label className="p-1.5 transition-colors text-muted-foreground hover:text-foreground cursor-pointer relative" title="Text color">
+                  <Palette className="w-3.5 h-3.5" />
+                  <input type="color" className="absolute inset-0 opacity-0 cursor-pointer w-full h-full" onChange={(e) => { composeEditor.chain().focus().setColor(e.target.value).run(); forceToolbarUpdate(n => n + 1); }} />
+                </label>
+                {/* Highlight */}
+                <button onClick={() => { composeEditor.chain().focus().toggleHighlight().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('highlight') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Highlight"><Highlighter className="w-3.5 h-3.5" /></button>
+                <div className="w-px h-4 bg-border/20 mx-1" />
+                {/* Lists */}
+                <button onClick={() => { composeEditor.chain().focus().toggleBulletList().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('bulletList') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Bullet list"><List className="w-3.5 h-3.5" /></button>
+                <button onClick={() => { composeEditor.chain().focus().toggleOrderedList().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('orderedList') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Numbered list"><ListOrdered className="w-3.5 h-3.5" /></button>
+                <div className="w-px h-4 bg-border/20 mx-1" />
+                {/* Alignment */}
+                <button onClick={() => { composeEditor.chain().focus().setTextAlign('left').run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive({ textAlign: 'left' }) ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Align left"><AlignLeft className="w-3.5 h-3.5" /></button>
+                <button onClick={() => { composeEditor.chain().focus().setTextAlign('center').run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive({ textAlign: 'center' }) ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Align center"><AlignCenter className="w-3.5 h-3.5" /></button>
+                <button onClick={() => { composeEditor.chain().focus().setTextAlign('right').run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive({ textAlign: 'right' }) ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Align right"><AlignRight className="w-3.5 h-3.5" /></button>
+                <div className="w-px h-4 bg-border/20 mx-1" />
+                {/* Blockquote */}
+                <button onClick={() => { composeEditor.chain().focus().toggleBlockquote().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('blockquote') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Blockquote"><Quote className="w-3.5 h-3.5" /></button>
+                <div className="w-px h-4 bg-border/20 mx-1" />
+                {/* Link, Image, Attach */}
+                <button onClick={() => { const url = window.prompt('Enter URL:'); if (url) { composeEditor.chain().focus().setLink({ href: url }).run(); forceToolbarUpdate(n => n + 1); } }} className={`p-1.5 transition-colors ${composeEditor.isActive('link') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Insert link"><Link className="w-3.5 h-3.5" /></button>
+                <button onClick={() => { const url = window.prompt('Enter image URL:'); if (url) composeEditor.chain().focus().insertContent(`<img src="${url}" />`).run(); }} className="p-1.5 text-muted-foreground hover:text-foreground transition-colors" title="Insert image"><Image className="w-3.5 h-3.5" /></button>
+                <button className="p-1.5 text-muted-foreground hover:text-foreground transition-colors" title="Attach file"><Paperclip className="w-3.5 h-3.5" /></button>
+              </div>
+            )}
+
             {/* Body */}
-            <div className="flex-1 min-h-0 px-5 py-3">
-              <textarea
-                ref={composeBodyRef}
-                value={composeBody}
-                onChange={(e) => setComposeBody(e.target.value)}
-                className="w-full h-full bg-transparent outline-none text-sm text-foreground resize-none placeholder:text-muted-foreground/40 leading-relaxed"
-                placeholder="Write your message..."
-              />
+            <div className="flex-1 min-h-0 px-5 py-3 overflow-y-auto prose prose-sm max-w-none dark:prose-invert prose-p:text-foreground prose-p:text-sm prose-p:leading-relaxed">
+              <EditorContent editor={composeEditor} />
             </div>
 
             {/* Send bar */}
-            <div className="flex items-center gap-2 px-5 py-2.5 border-t border-white/[0.04] bg-muted/20">
+            <div className="flex items-center gap-2 px-5 py-2.5 border-t border-white/[0.04]">
               <button
                 onClick={handleSendCompose}
                 disabled={!composeTo.trim()}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                <Send className="w-3.5 h-3.5" />
+                <Send className={`w-3.5 h-3.5 ${composeTo.trim() && composeSubject.trim() && composeBody.trim() ? 'text-emerald-400' : ''}`} />
                 Send
               </button>
               <button
                 onClick={closeCompose}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                Discard
+                <Save className="w-3.5 h-3.5 text-amber-400" />
+                Draft
+              </button>
+              <button
+                onClick={closeCompose}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-muted-foreground hover:text-red-500 transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                Delete
               </button>
             </div>
           </div>
@@ -877,10 +994,10 @@ export default function RealOutlookPage() {
             <div className="flex items-center justify-between px-5 py-2.5 border-b border-white/[0.04]">
               <div className="flex items-center gap-0.5">
                 {[
-                  { icon: Reply, label: 'Reply', mode: 'reply' as const },
-                  { icon: ReplyAll, label: 'Reply All', mode: 'replyAll' as const },
-                  { icon: Forward, label: 'Forward', mode: 'forward' as const },
-                ].map(({ icon: Icon, label, mode }) => (
+                  { icon: Reply, label: 'Reply', mode: 'reply' as const, iconColor: 'text-emerald-500' },
+                  { icon: ReplyAll, label: 'Reply All', mode: 'replyAll' as const, iconColor: 'text-emerald-500' },
+                  { icon: Forward, label: 'Forward', mode: 'forward' as const, iconColor: 'text-sky-500' },
+                ].map(({ icon: Icon, label, mode, iconColor }) => (
                   <button
                     key={label}
                     onClick={() => openCompose(mode)}
@@ -891,7 +1008,7 @@ export default function RealOutlookPage() {
                     }`}
                     title={label}
                   >
-                    <Icon className="w-3.5 h-3.5" />
+                    <Icon className={`w-3.5 h-3.5 ${iconColor}`} />
                     <span className="hidden lg:inline">{label}</span>
                   </button>
                 ))}
@@ -955,25 +1072,9 @@ export default function RealOutlookPage() {
               )}
             </div>
 
-            {/* Email Body */}
-            <div className={`${composeMode ? '' : 'flex-1'} overflow-y-auto px-6 py-5 ${composeMode ? 'max-h-[40%]' : ''}`}>
-              <div
-                className="prose prose-sm max-w-none dark:prose-invert
-                  prose-p:text-foreground/80 prose-p:leading-relaxed prose-p:text-sm
-                  prose-li:text-foreground/80 prose-li:text-sm
-                  prose-headings:text-foreground prose-headings:font-semibold
-                  prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-                  prose-strong:text-foreground prose-strong:font-semibold
-                  prose-table:text-sm
-                  prose-td:text-foreground/80 prose-th:text-foreground
-                "
-                dangerouslySetInnerHTML={{ __html: selectedEmail.body?.content || selectedEmail.bodyPreview }}
-              />
-            </div>
-
             {/* Compose Panel */}
             {composeMode && (
-              <div className="flex-1 flex flex-col border-t border-white/[0.04] min-h-0">
+              <div className="flex-1 flex flex-col border-b border-white/[0.04] min-h-0">
                 {/* Compose Header */}
                 <div className="flex items-center justify-between px-5 py-2 bg-muted/20">
                   <span className="text-xs font-medium text-foreground">
@@ -990,8 +1091,12 @@ export default function RealOutlookPage() {
                   </div>
                 </div>
 
-                {/* To / Cc / Bcc / Subject fields */}
+                {/* From / To / Cc / Bcc / Subject fields */}
                 <div className="px-5 py-2 space-y-1.5 text-sm border-b border-white/[0.04]">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground/60 w-10 shrink-0">From:</span>
+                    <span className="text-sm text-foreground">me</span>
+                  </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-muted-foreground/60 w-10 shrink-0">To:</span>
                     <input
@@ -1000,36 +1105,34 @@ export default function RealOutlookPage() {
                       className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground/40"
                       placeholder=""
                     />
-                    {!showCcBcc && (
+                    {!showBcc && (
                       <button
-                        onClick={() => setShowCcBcc(true)}
+                        onClick={() => setShowBcc(true)}
                         className="text-[11px] text-muted-foreground hover:text-foreground transition-colors shrink-0"
                       >
-                        Cc/Bcc
+                        Bcc
                       </button>
                     )}
                   </div>
-                  {showCcBcc && (
-                    <>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground/60 w-10 shrink-0">Cc:</span>
-                        <input
-                          value={composeCc}
-                          onChange={(e) => setComposeCc(e.target.value)}
-                          className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground/40"
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground/60 w-10 shrink-0">Bcc:</span>
-                        <input
-                          value={composeBcc}
-                          onChange={(e) => setComposeBcc(e.target.value)}
-                          className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground/40"
-                          placeholder=""
-                        />
-                      </div>
-                    </>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground/60 w-10 shrink-0">Cc:</span>
+                    <input
+                      value={composeCc}
+                      onChange={(e) => setComposeCc(e.target.value)}
+                      className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground/40"
+                      placeholder=""
+                    />
+                  </div>
+                  {showBcc && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-muted-foreground/60 w-10 shrink-0">Bcc:</span>
+                      <input
+                        value={composeBcc}
+                        onChange={(e) => setComposeBcc(e.target.value)}
+                        className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground/40"
+                        placeholder=""
+                      />
+                    </div>
                   )}
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-muted-foreground/60 w-10 shrink-0">Subj:</span>
@@ -1042,37 +1145,114 @@ export default function RealOutlookPage() {
                   </div>
                 </div>
 
+                {/* Formatting Toolbar */}
+                {composeEditor && (
+                  <div className="flex items-center gap-0.5 px-5 py-1.5 border-b border-white/[0.04] flex-wrap">
+                    {/* Undo / Redo */}
+                    <button onClick={() => { composeEditor.chain().focus().undo().run(); forceToolbarUpdate(n => n + 1); }} className="p-1.5 transition-colors text-muted-foreground hover:text-foreground" title="Undo"><Undo className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => { composeEditor.chain().focus().redo().run(); forceToolbarUpdate(n => n + 1); }} className="p-1.5 transition-colors text-muted-foreground hover:text-foreground" title="Redo"><Redo className="w-3.5 h-3.5" /></button>
+                    <div className="w-px h-4 bg-border/20 mx-1" />
+                    {/* Font family */}
+                    <select onChange={(e) => { composeEditor.chain().focus().setFontFamily(e.target.value).run(); forceToolbarUpdate(n => n + 1); }} className="text-[11px] bg-transparent text-muted-foreground outline-none cursor-pointer hover:text-foreground transition-colors px-1 py-1">
+                      <option value="Calibri">Calibri</option>
+                      <option value="Arial">Arial</option>
+                      <option value="Times New Roman">Times New Roman</option>
+                      <option value="Courier New">Courier New</option>
+                      <option value="Georgia">Georgia</option>
+                    </select>
+                    {/* Font size */}
+                    <select onChange={(e) => { composeEditor.chain().focus().setMark('textStyle', { fontSize: e.target.value }).run(); forceToolbarUpdate(n => n + 1); }} className="text-[11px] bg-transparent text-muted-foreground outline-none cursor-pointer hover:text-foreground transition-colors px-1 py-1 w-12">
+                      <option value="12px">12</option>
+                      <option value="10px">10</option>
+                      <option value="11px">11</option>
+                      <option value="14px">14</option>
+                      <option value="16px">16</option>
+                      <option value="18px">18</option>
+                      <option value="24px">24</option>
+                      <option value="32px">32</option>
+                    </select>
+                    <div className="w-px h-4 bg-border/20 mx-1" />
+                    {/* Text formatting */}
+                    <button onClick={() => { composeEditor.chain().focus().toggleBold().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('bold') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Bold"><Bold className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => { composeEditor.chain().focus().toggleItalic().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('italic') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Italic"><Italic className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => { composeEditor.chain().focus().toggleUnderline().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('underline') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Underline"><Underline className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => { composeEditor.chain().focus().toggleStrike().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('strike') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Strikethrough"><Strikethrough className="w-3.5 h-3.5" /></button>
+                    <div className="w-px h-4 bg-border/20 mx-1" />
+                    {/* Text color */}
+                    <label className="p-1.5 transition-colors text-muted-foreground hover:text-foreground cursor-pointer relative" title="Text color">
+                      <Palette className="w-3.5 h-3.5" />
+                      <input type="color" className="absolute inset-0 opacity-0 cursor-pointer w-full h-full" onChange={(e) => { composeEditor.chain().focus().setColor(e.target.value).run(); forceToolbarUpdate(n => n + 1); }} />
+                    </label>
+                    {/* Highlight */}
+                    <button onClick={() => { composeEditor.chain().focus().toggleHighlight().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('highlight') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Highlight"><Highlighter className="w-3.5 h-3.5" /></button>
+                    <div className="w-px h-4 bg-border/20 mx-1" />
+                    {/* Lists */}
+                    <button onClick={() => { composeEditor.chain().focus().toggleBulletList().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('bulletList') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Bullet list"><List className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => { composeEditor.chain().focus().toggleOrderedList().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('orderedList') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Numbered list"><ListOrdered className="w-3.5 h-3.5" /></button>
+                    <div className="w-px h-4 bg-border/20 mx-1" />
+                    {/* Alignment */}
+                    <button onClick={() => { composeEditor.chain().focus().setTextAlign('left').run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive({ textAlign: 'left' }) ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Align left"><AlignLeft className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => { composeEditor.chain().focus().setTextAlign('center').run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive({ textAlign: 'center' }) ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Align center"><AlignCenter className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => { composeEditor.chain().focus().setTextAlign('right').run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive({ textAlign: 'right' }) ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Align right"><AlignRight className="w-3.5 h-3.5" /></button>
+                    <div className="w-px h-4 bg-border/20 mx-1" />
+                    {/* Blockquote */}
+                    <button onClick={() => { composeEditor.chain().focus().toggleBlockquote().run(); forceToolbarUpdate(n => n + 1); }} className={`p-1.5 transition-colors ${composeEditor.isActive('blockquote') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Blockquote"><Quote className="w-3.5 h-3.5" /></button>
+                    <div className="w-px h-4 bg-border/20 mx-1" />
+                    {/* Link, Image, Attach */}
+                    <button onClick={() => { const url = window.prompt('Enter URL:'); if (url) { composeEditor.chain().focus().setLink({ href: url }).run(); forceToolbarUpdate(n => n + 1); } }} className={`p-1.5 transition-colors ${composeEditor.isActive('link') ? 'text-emerald-400' : 'text-muted-foreground hover:text-foreground'}`} title="Insert link"><Link className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => { const url = window.prompt('Enter image URL:'); if (url) composeEditor.chain().focus().insertContent(`<img src="${url}" />`).run(); }} className="p-1.5 text-muted-foreground hover:text-foreground transition-colors" title="Insert image"><Image className="w-3.5 h-3.5" /></button>
+                    <button className="p-1.5 text-muted-foreground hover:text-foreground transition-colors" title="Attach file"><Paperclip className="w-3.5 h-3.5" /></button>
+                  </div>
+                )}
+
                 {/* Body */}
-                <div className="flex-1 min-h-0 px-5 py-3">
-                  <textarea
-                    ref={composeBodyRef}
-                    value={composeBody}
-                    onChange={(e) => setComposeBody(e.target.value)}
-                    className="w-full h-full bg-transparent outline-none text-sm text-foreground resize-none placeholder:text-muted-foreground/40 leading-relaxed"
-                    placeholder="Write your message..."
-                  />
+                <div className="flex-1 min-h-0 px-5 py-3 overflow-y-auto prose prose-sm max-w-none dark:prose-invert prose-p:text-foreground prose-p:text-sm prose-p:leading-relaxed">
+                  <EditorContent editor={composeEditor} />
                 </div>
 
                 {/* Send bar */}
-                <div className="flex items-center gap-2 px-5 py-2.5 bg-muted/20">
+                <div className="flex items-center gap-2 px-5 py-2.5">
                   <button
                     onClick={handleSendCompose}
                     disabled={!composeTo.trim()}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    <Send className="w-3.5 h-3.5" />
+                    <Send className={`w-3.5 h-3.5 ${composeTo.trim() && composeSubject.trim() && composeBody.trim() ? 'text-emerald-400' : ''}`} />
                     Send
                   </button>
                   <button
                     onClick={closeCompose}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    Discard
+                    <Save className="w-3.5 h-3.5 text-amber-400" />
+                    Draft
+                  </button>
+                  <button
+                    onClick={closeCompose}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-muted-foreground hover:text-red-500 transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                    Delete
                   </button>
                 </div>
               </div>
             )}
+
+            {/* Email Body */}
+            <div className={`${composeMode ? '' : 'flex-1'} overflow-y-auto px-6 py-5 ${composeMode ? 'max-h-[40%]' : ''}`}>
+              <div
+                className="prose prose-sm max-w-none dark:prose-invert
+                  prose-p:text-foreground/80 prose-p:leading-relaxed prose-p:text-sm
+                  prose-li:text-foreground/80 prose-li:text-sm
+                  prose-headings:text-foreground prose-headings:font-semibold
+                  prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+                  prose-strong:text-foreground prose-strong:font-semibold
+                  prose-table:text-sm
+                  prose-td:text-foreground/80 prose-th:text-foreground
+                "
+                dangerouslySetInnerHTML={{ __html: selectedEmail.body?.content || selectedEmail.bodyPreview }}
+              />
+            </div>
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground/40">
