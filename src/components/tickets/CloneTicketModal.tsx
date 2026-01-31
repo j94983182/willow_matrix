@@ -20,8 +20,11 @@ export function CloneTicketModal({ ticket, isOpen, onClose, onClone }: CloneTick
 
     const handleClone = () => {
         if (!selectedTeam) return;
-        onClone(ticket.id, selectedTeam, note);
+        const id = ticket.id;
+        const team = selectedTeam;
+        const n = note;
         handleClose();
+        setTimeout(() => onClone(id, team, n), 50);
     };
 
     const handleClose = () => {

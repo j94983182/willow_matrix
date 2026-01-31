@@ -30,8 +30,11 @@ export function CloseTicketModal({ ticket, isOpen, onClose, initialStatus, onCon
     }, [isOpen, initialStatus]);
 
     const handleConfirm = () => {
-        onConfirm(status, message, noteType);
+        const s = status;
+        const m = message;
+        const t = noteType;
         onClose();
+        setTimeout(() => onConfirm(s, m, t), 50);
     };
 
     return (

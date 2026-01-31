@@ -1,10 +1,9 @@
 import { Ticket } from "@/types/ticket";
-import { useState, useEffect } from "react";
+import { useState, useEffect, memo } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
-import { Search, Inbox, Filter, Timer, TimerOff } from "lucide-react";
+import { Search, Inbox, Timer, TimerOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { motion, AnimatePresence } from "framer-motion";
 
 interface TicketListProps {
     tickets: Ticket[];
@@ -69,21 +68,15 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, h
             </div>
 
             <div className="flex-1 overflow-y-auto">
-                <AnimatePresence mode="popLayout">
-                    {sortedTickets.length > 0 ? (
-                        sortedTickets.map((ticket, idx) => {
-                            const isSelected = selectedTicketId === ticket.id;
-                            const isUnread = ticket.status === 'Awaiting Input' && !ticket.wasRead;
+                {sortedTickets.length > 0 ? (
+                    sortedTickets.map((ticket) => {
+                        const isSelected = selectedTicketId === ticket.id;
+                        const isUnread = ticket.status === 'Awaiting Input' && !ticket.wasRead;
 
-                            return (
-                                <motion.div
-                                    key={ticket.id}
-                                    layout
-                                    initial={{ opacity: 0, x: -10 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0, scale: 0.95 }}
-                                    transition={{ duration: 0.15, delay: idx * 0.02 }}
-                                    onClick={() => onSelectTicket(ticket)}
+                        return (
+                            <div
+                                key={ticket.id}
+                                onClick={() => onSelectTicket(ticket)}
                                     className={cn(
                                         "relative px-4 py-3 cursor-pointer transition-all duration-100 border-l-[3px]",
                                         isSelected
@@ -157,20 +150,15 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, h
                                     {isUnread && (
                                         <div className="absolute left-[13px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-primary" />
                                     )}
-                                </motion.div>
+                                </div>
                             );
                         })
                     ) : (
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            className="flex flex-col items-center justify-center py-12 px-4 text-center"
-                        >
+                        <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
                             <Inbox className="w-10 h-10 mb-3 opacity-40 text-muted-foreground/60" />
                             <p className="text-sm text-muted-foreground/60">{searchQuery ? 'No results found' : 'No tickets'}</p>
-                        </motion.div>
+                        </div>
                     )}
-                </AnimatePresence>
             </div>
         </div>
     );

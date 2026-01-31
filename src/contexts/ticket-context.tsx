@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { Ticket, Team } from '@/types/ticket';
 
 // Mock Data
@@ -348,16 +348,18 @@ export function TicketProvider({ children }: { children: React.ReactNode }) {
         }));
     }, []);
 
-    const addTicket = (ticket: Ticket) => {
+    const addTicket = useCallback((ticket: Ticket) => {
         setTickets(prev => [ticket, ...prev]);
-    };
+    }, []);
 
-    const updateTicket = (ticket: Ticket) => {
+    const updateTicket = useCallback((ticket: Ticket) => {
         setTickets(prev => prev.map(t => t.id === ticket.id ? ticket : t));
-    };
+    }, []);
+
+    const value = useMemo(() => ({ tickets, setTickets, addTicket, updateTicket }), [tickets, addTicket, updateTicket]);
 
     return (
-        <TicketContext.Provider value={{ tickets, setTickets, addTicket, updateTicket }}>
+        <TicketContext.Provider value={value}>
             {children}
         </TicketContext.Provider>
     );

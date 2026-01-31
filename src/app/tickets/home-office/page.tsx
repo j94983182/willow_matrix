@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef, memo, startTransition } from "react";
 import { Ticket, Team } from "@/types/ticket";
 import { useTicket } from "@/contexts/ticket-context";
 import { TicketList } from "@/components/tickets/TicketList";
@@ -33,6 +33,30 @@ export default function TicketingPage() {
     const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'completed' | 'closed'>('all');
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
+    // Filter tickets based on Selected Team (memoized to prevent infinite re-render loops)
+    const myQueue = useMemo(() => tickets.filter(t => t.assignedTeam === selectedTeam && t.owner === "You" && ["Awaiting Input", "Action Required"].includes(t.status)), [tickets, selectedTeam]);
+
+    const unassignedItems = useMemo(() => tickets.filter(t => t.assignedTeam === selectedTeam && (t.owner === "N/A" || !t.owner)), [tickets, selectedTeam]);
+
+    const openTickets = useMemo(() => tickets.filter(t => t.assignedTeam === selectedTeam && (t.status === "Awaiting Input" || t.status === "Action Required")), [tickets, selectedTeam]);
+    const completedTickets = useMemo(() => tickets.filter(t => t.assignedTeam === selectedTeam && t.status === "Completed"), [tickets, selectedTeam]);
+    const closedTickets = useMemo(() => tickets.filter(t => t.assignedTeam === selectedTeam && t.status === "Closed"), [tickets, selectedTeam]);
+
+    // All tickets for the selected team
+    const allStatusTickets = useMemo(() => tickets.filter(t => {
+        if (t.assignedTeam !== selectedTeam) return false;
+
+        const isIncluded = ["Awaiting Input", "Action Required", "Completed", "Closed"].includes(t.status);
+        if (!isIncluded) return false;
+
+        if (statusFilter === 'all') return true;
+        if (statusFilter === 'open') return ["Awaiting Input", "Action Required"].includes(t.status);
+        if (statusFilter === 'completed') return t.status === "Completed";
+        if (statusFilter === 'closed') return t.status === "Closed";
+
+        return true;
+    }), [tickets, selectedTeam, statusFilter]);
+
     // Auto-select top unassigned item when team changes
     useEffect(() => {
         const teamUnassigned = tickets.filter(t => t.assignedTeam === selectedTeam && (t.owner === "N/A" || !t.owner));
@@ -44,62 +68,39 @@ export default function TicketingPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedTeam]);
 
-    // Fix stale selection: if selected ticket is not in the current view, deselect it or select the first one
+    // Fix stale selection when switching tabs only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
-        if (selectedTicketId) {
-            let currentList: Ticket[] = [];
-            switch (activeTab) {
-                case 'my-queue': currentList = myQueue; break;
-                case 'watchlist': currentList = unassignedItems; break;
-                case 'all_status': currentList = allStatusTickets; break;
-            }
+        if (!selectedTicketId) return;
 
-            if (!currentList.find(t => t.id === selectedTicketId)) {
-                // Ticket moved out of view
-                setSelectedTicketId(currentList.length > 0 ? currentList[0].id : undefined);
-            }
+        let currentList: Ticket[] = [];
+        switch (activeTab) {
+            case 'my-queue': currentList = myQueue; break;
+            case 'watchlist': currentList = unassignedItems; break;
+            case 'all_status': currentList = allStatusTickets; break;
         }
-    }, [activeTab, tickets, selectedTeam, selectedTicketId]);
 
-    // Mark as read when selected
+        if (!currentList.find(t => t.id === selectedTicketId)) {
+            setSelectedTicketId(currentList.length > 0 ? currentList[0].id : undefined);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTab]);
+
+    // Mark as read when selected (only trigger on selection change, not on every tickets change)
     useEffect(() => {
-        if (selectedTicketId) {
-            const ticket = tickets.find(t => t.id === selectedTicketId);
+        if (!selectedTicketId) return;
+        setTickets(prev => {
+            const ticket = prev.find(t => t.id === selectedTicketId);
             if (ticket && ticket.status === 'Awaiting Input' && !ticket.wasRead) {
-                setTickets(prev => prev.map(t => t.id === selectedTicketId ? { ...t, wasRead: true } : t));
+                return prev.map(t => t.id === selectedTicketId ? { ...t, wasRead: true } : t);
             }
-        }
-    }, [selectedTicketId, tickets]);
-
-
-    // Filter tickets based on Selected Team
-    const myQueue = tickets.filter(t => t.assignedTeam === selectedTeam && t.owner === "You" && ["Awaiting Input", "Action Required"].includes(t.status));
-
-    const unassignedItems = tickets.filter(t => t.assignedTeam === selectedTeam && (t.owner === "N/A" || !t.owner));
-
-    const openTickets = tickets.filter(t => t.assignedTeam === selectedTeam && (t.status === "Awaiting Input" || t.status === "Action Required"));
-    const completedTickets = tickets.filter(t => t.assignedTeam === selectedTeam && t.status === "Completed");
-    const closedTickets = tickets.filter(t => t.assignedTeam === selectedTeam && t.status === "Closed");
-
-    // All tickets for the selected team
-    const allStatusTickets = tickets.filter(t => {
-        if (t.assignedTeam !== selectedTeam) return false;
-
-        // Base inclusion
-        const isIncluded = ["Awaiting Input", "Action Required", "Completed", "Closed"].includes(t.status);
-        if (!isIncluded) return false;
-
-        // Apply local status filter
-        if (statusFilter === 'all') return true;
-        if (statusFilter === 'open') return ["Awaiting Input", "Action Required"].includes(t.status);
-        if (statusFilter === 'completed') return t.status === "Completed";
-        if (statusFilter === 'closed') return t.status === "Closed";
-
-        return true;
-    });
+            return prev; // Return same reference if no change — prevents re-render
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedTicketId]);
 
     // Aggregate all activities for the selected team
-    const allActivities = tickets
+    const allActivities = useMemo(() => tickets
         .filter(t => t.assignedTeam === selectedTeam)
         .flatMap(t =>
             (t.activityLog || []).map(a => ({
@@ -117,9 +118,13 @@ export default function TicketingPage() {
                 a.ticketTitle.toLowerCase().includes(searchLower)
             );
         })
-        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()), [tickets, selectedTeam, activitySearch]);
 
-    const selectedTicket = tickets.find(t => t.id === selectedTicketId) || undefined;
+    const selectedTicket = useMemo(() => tickets.find(t => t.id === selectedTicketId), [tickets, selectedTicketId]);
+
+    // Ref for selectedTeam so callbacks don't need it as a dependency
+    const selectedTeamRef = useRef(selectedTeam);
+    selectedTeamRef.current = selectedTeam;
 
     // Helper to generate IDs based on Team
     const generateTicketId = (team: Team) => {
@@ -137,8 +142,8 @@ export default function TicketingPage() {
         return `${prefix}-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`;
     };
 
-    const handleTransfer = (ticketId: string, toTeam: Team, reason: string) => {
-        setTickets(prev => {
+    const handleTransfer = useCallback((ticketId: string, toTeam: Team, reason: string) => {
+        startTransition(() => setTickets(prev => {
             const oldTicket = prev.find(t => t.id === ticketId);
             if (!oldTicket) return prev;
 
@@ -185,8 +190,8 @@ export default function TicketingPage() {
 
             // Return new list: replace old ticket with updated one, AND add new ticket
             return [...prev.filter(t => t.id !== ticketId), updatedOldTicket, newTicket];
-        });
-    };
+        }));
+    }, [setTickets]);
 
     const handleCreateTicket = (data: { title: string; clientName: string; accountNumber: string; description: string }) => {
         const newTicket: Ticket = {
@@ -214,55 +219,56 @@ export default function TicketingPage() {
         setActiveTab("watchlist");
     };
 
-    const handleAssignToMe = (ticketId: string) => {
-        setTickets(prev => prev.map(t => {
+    const handleAssignToMe = useCallback((ticketId: string) => {
+        startTransition(() => setTickets(prev => prev.map(t => {
             if (t.id === ticketId) {
                 const reason = "Self-assigned";
+                const team = selectedTeamRef.current;
                 return {
                     ...t,
-                    assignedTeam: selectedTeam, // Assign to the current team context
+                    assignedTeam: team, // Assign to the current team context
                     status: "Action Required",
                     owner: "You",
                     transferHistory: [
                         ...t.transferHistory,
-                        { from: t.assignedTeam, to: selectedTeam, timestamp: new Date().toISOString(), reason }
+                        { from: t.assignedTeam, to: team, timestamp: new Date().toISOString(), reason }
                     ],
                     activityLog: [
                         ...(t.activityLog || []),
-                        { id: Math.random().toString(36).substr(2, 9), author: "You", message: `Reassigned to ${selectedTeam}: "${reason}"`, timestamp: new Date().toISOString(), type: "transfer" }
+                        { id: Math.random().toString(36).substr(2, 9), author: "You", message: `Reassigned to ${team}: "${reason}"`, timestamp: new Date().toISOString(), type: "transfer" }
                     ]
                 };
             }
             return t;
-        }));
-    };
+        })));
+    }, [setTickets]);
 
-    const handleUnassign = (ticketId: string) => {
-        setTickets(prev => prev.map(t => {
+    const handleUnassign = useCallback((ticketId: string) => {
+        startTransition(() => setTickets(prev => prev.map(t => {
             if (t.id === ticketId) {
                 const reason = "Unassigned by user";
+                const team = selectedTeamRef.current;
                 return {
                     ...t,
-                    assignedTeam: selectedTeam, // Keep in same team, just remove owner
+                    assignedTeam: team, // Keep in same team, just remove owner
                     status: "Action Required",
                     owner: "N/A",
                     transferHistory: [
                         ...t.transferHistory,
-                        { from: t.assignedTeam, to: selectedTeam, timestamp: new Date().toISOString(), reason }
+                        { from: t.assignedTeam, to: team, timestamp: new Date().toISOString(), reason }
                     ],
                     activityLog: [
                         ...(t.activityLog || []),
                         { id: Math.random().toString(36).substr(2, 9), author: "You", message: `Unassigned: "${reason}"`, timestamp: new Date().toISOString(), type: "transfer" }
-                        // Changed message to reflect it's unassigned within the current team
                     ]
                 };
             }
             return t;
-        }));
-    };
+        })));
+    }, [setTickets]);
 
-    const handleAddActivity = (ticketId: string, message: string, type: 'note' | 'reply', attachments?: string[]) => {
-        setTickets(prev => prev.map(t => {
+    const handleAddActivity = useCallback((ticketId: string, message: string, type: 'note' | 'reply', attachments?: string[]) => {
+        startTransition(() => setTickets(prev => prev.map(t => {
             if (t.id === ticketId) {
                 // If replying to client, status becomes "Awaiting Input"
                 let newStatus = t.status;
@@ -287,11 +293,11 @@ export default function TicketingPage() {
                 };
             }
             return t;
-        }));
-    };
+        })));
+    }, [setTickets]);
 
-    const handleClone = (ticketId: string, toTeam: Team, note: string) => {
-        setTickets(prev => {
+    const handleClone = useCallback((ticketId: string, toTeam: Team, note: string) => {
+        startTransition(() => setTickets(prev => {
             const original = prev.find(t => t.id === ticketId);
             if (!original) return prev;
 
@@ -337,11 +343,11 @@ export default function TicketingPage() {
             };
 
             return [...prev.filter(t => t.id !== ticketId), updatedOriginal, clonedTicket];
-        });
-    };
+        }));
+    }, [setTickets]);
 
-    const handleCloseTicket = (ticketId: string, status: 'Completed' | 'Closed', message: string, type: 'note' | 'reply') => {
-        setTickets(prev => prev.map(t => {
+    const handleCloseTicket = useCallback((ticketId: string, status: 'Completed' | 'Closed', message: string, type: 'note' | 'reply') => {
+        startTransition(() => setTickets(prev => prev.map(t => {
             if (t.id === ticketId) {
                 return {
                     ...t,
@@ -366,8 +372,20 @@ export default function TicketingPage() {
                 };
             }
             return t;
-        }));
-    };
+        })));
+    }, [setTickets]);
+
+    const handleUpdateTicket = useCallback((id: string, updates: Partial<Ticket>) => {
+        startTransition(() => setTickets(prev => prev.map(t => t.id === id ? { ...t, ...updates } : t)));
+    }, [setTickets]);
+
+    const handleTransferWrapped = useCallback((id: string, team: Team) => {
+        handleTransfer(id, team, "Manual transfer");
+    }, [handleTransfer]);
+
+    const handleSelectTicket = useCallback((t: Ticket) => {
+        setSelectedTicketId(t.id);
+    }, []);
 
     return (
         <div className="flex h-[calc(100vh-6rem)] w-full gap-4 p-4">
@@ -445,7 +463,7 @@ export default function TicketingPage() {
                             <TicketList
                                 tickets={myQueue}
                                 selectedTicketId={selectedTicketId}
-                                onSelectTicket={(t) => setSelectedTicketId(t.id)}
+                                onSelectTicket={handleSelectTicket}
                                 title="My Items"
                             />
                         </TabsContent>
@@ -454,7 +472,7 @@ export default function TicketingPage() {
                             <TicketList
                                 tickets={unassignedItems}
                                 selectedTicketId={selectedTicketId}
-                                onSelectTicket={(t) => setSelectedTicketId(t.id)}
+                                onSelectTicket={handleSelectTicket}
                                 title="Unassigned"
                             />
                         </TabsContent>
@@ -463,7 +481,7 @@ export default function TicketingPage() {
                             <TicketList
                                 tickets={allStatusTickets}
                                 selectedTicketId={selectedTicketId}
-                                onSelectTicket={(t) => setSelectedTicketId(t.id)}
+                                onSelectTicket={handleSelectTicket}
                                 title="All Tickets"
                                 headerActions={
                                     <div className="flex gap-1">
@@ -595,16 +613,14 @@ export default function TicketingPage() {
             {/* Main Workspace */}
             <div className="flex-1 rounded-xl bg-card overflow-hidden">
                 <TicketDetailPanel
-                    ticket={selectedTicket ? tickets.find(t => t.id === selectedTicket.id) : undefined}
-                    onTransfer={(id, team) => handleTransfer(id, team, "Manual transfer")}
+                    ticket={selectedTicket}
+                    onTransfer={handleTransferWrapped}
                     onCloneTicket={handleClone}
                     onAssignToMe={handleAssignToMe}
                     onUnassign={handleUnassign}
                     onAddActivity={handleAddActivity}
                     onCloseTicket={handleCloseTicket}
-                    onUpdateTicket={(id, updates) => {
-                        setTickets(prev => prev.map(t => t.id === id ? { ...t, ...updates } : t));
-                    }}
+                    onUpdateTicket={handleUpdateTicket}
                     showExtendButton={activeTab === 'my-queue'}
                 />
             </div>

@@ -33,7 +33,6 @@ import { TransferTicketModal } from "./TransferTicketModal";
 import { CloneTicketModal } from "./CloneTicketModal";
 import { CloseTicketModal } from "./CloseTicketModal";
 import { formatDistanceToNow, format } from "date-fns";
-import { motion, AnimatePresence } from "framer-motion";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -130,7 +129,8 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                 }, 0);
             }
         }
-    }, [ticket?.timerEndsAt, ticket?.timerExpired, ticket?.id, onUpdateTicket]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [ticket?.timerEndsAt, ticket?.timerExpired, ticket?.id]);
 
     // Interval for countdown
     useEffect(() => {
@@ -197,7 +197,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
             // Render HTML content from Tiptap
             return (
                 <div
-                    className="text-sm leading-relaxed prose prose-sm dark:prose-invert max-w-none [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:my-0.5 [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_mark]:bg-yellow-200 [&_mark]:text-yellow-900 dark:[&_mark]:bg-yellow-500/30 dark:[&_mark]:text-yellow-200 [&_mark]:px-0.5 [&_mark]:rounded"
+                    className="text-sm leading-relaxed prose prose-sm dark:prose-invert max-w-none [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:my-0.5 [&_p]:my-0 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_mark]:bg-yellow-200 [&_mark]:text-yellow-900 dark:[&_mark]:bg-yellow-500/30 dark:[&_mark]:text-yellow-200 [&_mark]:px-0.5 [&_mark]:rounded"
                     dangerouslySetInnerHTML={{ __html: text }}
                 />
             );
@@ -428,21 +428,12 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
     };
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
+        <div
             className="flex h-full flex-col bg-card/10"
         >
             {/* Collapsible Header Section */}
-            <motion.div
-                initial={false}
-                animate={{
-                    height: isScrolled ? 0 : 'auto',
-                    opacity: isScrolled ? 0 : 1,
-                    marginBottom: isScrolled ? 0 : '1rem'
-                }}
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
-                className="overflow-hidden shrink-0"
+            <div
+                className={cn("overflow-hidden shrink-0 transition-all duration-300", isScrolled ? "h-0 opacity-0 mb-0" : "opacity-100 mb-4")}
             >
                 {/* Header Section */}
                 <div className="px-8 pt-4 pb-2 bg-card/30 backdrop-blur-sm">
@@ -644,7 +635,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                         </div>
                     ))}
                 </div>
-            </motion.div>
+            </div>
 
             {/* Scrollable Content Area */}
             <div className="flex-1 mx-4 mb-0 mt-2 flex flex-col rounded-xl bg-white dark:bg-background/40 border border-black/5 dark:border-white/[0.01] overflow-hidden">
@@ -661,15 +652,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                         }
                     }}
                 >
-                    <motion.div
-                        className={cn(
-                            "px-4 py-8 space-y-4",
-                            ticketToTextMode ? "cursor-grab active:cursor-grabbing touch-pan-y" : ""
-                        )}
-                        drag={ticketToTextMode ? "x" : false}
-                        dragConstraints={{ left: 0, right: 0 }}
-                        dragElastic={{ left: 0.35, right: 0 }}
-                    >
+                    <div className="px-4 py-8 space-y-4">
                         {/* Description Section */}
                         {ticketToTextMode && replyMode === 'client' ? (
                             /* iMessage Style Description */
@@ -722,11 +705,8 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                                         // Audit Trail View for 'Activity' mode
                                         if (replyMode === 'activity') {
                                             return (
-                                                <motion.div
+                                                <div
                                                     key={bg.id}
-                                                    initial={{ opacity: 0, x: -10 }}
-                                                    animate={{ opacity: 1, x: 0 }}
-                                                    transition={{ delay: idx * 0.03 }}
                                                     className="flex items-center gap-4 py-2 px-2 border-b border-white/5 last:border-0 hover:bg-white/5 transition-colors rounded-lg"
                                                 >
                                                     <div className="flex flex-col items-end min-w-[80px] shrink-0 gap-0.5">
@@ -762,17 +742,14 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                                                             <span className="text-xs text-muted-foreground/60 italic truncate max-w-[300px]">{bg.message}</span>
                                                         )}
                                                     </div>
-                                                </motion.div>
+                                                </div>
                                             );
                                         }
 
                                         // Standard Chat / iMessage View for other modes
                                         return (
-                                            <motion.div
+                                            <div
                                                 key={bg.id}
-                                                initial={{ opacity: 0, y: 10 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                transition={{ delay: idx * 0.05 }}
                                                 className="relative group"
                                             >
                                                 {ticketToTextMode && replyMode === 'client' ? (
@@ -806,7 +783,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                                                                     onMouseDown={(e) => e.stopPropagation()}
                                                                     onTouchStart={(e) => e.stopPropagation()}
                                                                 >
-                                                                    {bg.message && <div className={cn("mb-1", bg.attachments?.length ? "mb-2" : "")}>{renderFormattedMessage(bg.message)}</div>}
+                                                                    {bg.message && <div className={bg.attachments?.length ? "mb-2" : ""}>{renderFormattedMessage(bg.message)}</div>}
 
                                                                     {bg.attachments && bg.attachments.length > 0 && (
                                                                         <div className="flex flex-col gap-1.5 mt-1">
@@ -903,13 +880,13 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                                                         )}
                                                     </div>
                                                 )}
-                                            </motion.div>
+                                            </div>
                                         );
                                     })
                                 )}
                             </div>
                         </section>
-                    </motion.div>
+                    </div>
                 </div>
                 <div className="flex justify-center py-2 shrink-0">
                     <div className="text-[10px] font-bold text-yellow-600 bg-yellow-200 dark:bg-yellow-500/10 dark:text-yellow-500 px-3 py-0.5 rounded-full uppercase tracking-wider">
@@ -967,7 +944,6 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                         </button>
                     </div>
 
-                    <AnimatePresence mode="wait">
                         <div className="space-y-3">
                             <input
                                 type="file"
@@ -981,9 +957,7 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                             {attachments.length > 0 && (
                                 <div className="flex flex-wrap gap-2">
                                     {attachments.map((file, idx) => (
-                                        <motion.div
-                                            initial={{ opacity: 0, scale: 0.9 }}
-                                            animate={{ opacity: 1, scale: 1 }}
+                                        <div
                                             key={`${file.name}-${idx}`}
                                             className="flex items-center gap-2 px-2 py-1 bg-primary/10 border border-primary/20 rounded-md text-[11px] font-medium text-primary dark:text-white"
                                         >
@@ -995,15 +969,12 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                                             >
                                                 <X className="h-3 w-3" />
                                             </button>
-                                        </motion.div>
+                                        </div>
                                     ))}
                                 </div>
                             )}
 
-                            <motion.div
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: 5 }}
+                            <div
                                 className="relative flex items-stretch gap-3 w-full"
                             >
                                 <RichTextEditor
@@ -1024,9 +995,8 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                                     canSend={!isRecording && (message.trim().length > 0 && message !== '<p></p>') || attachments.length > 0}
                                     interimText={interimText}
                                 />
-                            </motion.div>
+                            </div>
                         </div>
-                    </AnimatePresence>
                 </div>
             </div>
 
@@ -1059,19 +1029,12 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                 )
             }
 
-            <AnimatePresence>
-                {previewFile && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
+            {previewFile && (
+                    <div
                         className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
                         onClick={() => setPreviewFile(null)}
                     >
-                        <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
+                        <div
                             className="relative max-w-4xl w-full bg-[#0c0c0c] rounded-2xl border border-white/10 overflow-hidden shadow-2xl"
                             onClick={(e) => e.stopPropagation()}
                         >
@@ -1145,10 +1108,9 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                                     );
                                 })()}
                             </div>
-                        </motion.div>
-                    </motion.div>
+                        </div>
+                    </div>
                 )}
-            </AnimatePresence>
 
             {/* Screenshot Capture Modal */}
             <ScreenshotCapture
@@ -1156,6 +1118,6 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                 onClose={() => setIsScreenshotMode(false)}
                 onCapture={handleScreenshotCapture}
             />
-        </motion.div >
+        </div>
     );
 }

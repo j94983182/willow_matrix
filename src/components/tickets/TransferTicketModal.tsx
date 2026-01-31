@@ -39,13 +39,17 @@ export function TransferTicketModal({ ticket, isOpen, onClose, onTransfer, initi
 
     const handleTransfer = () => {
         if (mode === 'team' && selectedTeam) {
-            onTransfer(ticket.id, selectedTeam, reason);
+            const id = ticket.id;
+            const team = selectedTeam;
+            const r = reason;
             handleClose();
+            setTimeout(() => onTransfer(id, team, r), 50);
         } else if (mode === 'user' && selectedUser) {
-            // For now, we are passing the user name as the "Team" to reuse the callback.
-            //Ideally, the callback signature should support users or we treat users as special assignment targets.
-            onTransfer(ticket.id, selectedUser as unknown as Team, reason);
+            const id = ticket.id;
+            const user = selectedUser;
+            const r = reason;
             handleClose();
+            setTimeout(() => onTransfer(id, user as unknown as Team, r), 50);
         }
     };
 
