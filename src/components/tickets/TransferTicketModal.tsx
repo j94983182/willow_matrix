@@ -39,17 +39,11 @@ export function TransferTicketModal({ ticket, isOpen, onClose, onTransfer, initi
 
     const handleTransfer = () => {
         if (mode === 'team' && selectedTeam) {
-            const id = ticket.id;
-            const team = selectedTeam;
-            const r = reason;
+            onTransfer(ticket.id, selectedTeam, reason);
             handleClose();
-            setTimeout(() => onTransfer(id, team, r), 50);
         } else if (mode === 'user' && selectedUser) {
-            const id = ticket.id;
-            const user = selectedUser;
-            const r = reason;
+            onTransfer(ticket.id, selectedUser as unknown as Team, reason);
             handleClose();
-            setTimeout(() => onTransfer(id, user as unknown as Team, r), 50);
         }
     };
 

@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Prevent Radix Dialog from making body unclickable when dialogs close during re-renders */
+body {
+  pointer-events: auto !important;
+}
+
 /* ======================================================================== */
 /* BASE TOKENS                                                              */
 /* ======================================================================== */
