@@ -13,7 +13,7 @@ export interface NavItem {
   children?: NavItem[]; // Add this line
 }
 
-export type ToolbarSectionKey = 'Reports' | 'CRM' | 'Analytics' | 'Resources' | 'Mail' | 'Calendar' | 'Teams';
+export type ToolbarSectionKey = 'Reports' | 'CRM' | 'Resources' | 'Mail' | 'Calendar' | 'Teams';
 
 export interface ToolbarSection {
   id: ToolbarSectionKey;

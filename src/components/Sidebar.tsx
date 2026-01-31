@@ -18,13 +18,13 @@ import {
   MailIcon,
   TeamsIcon,
   CrmIcon,
-  AnalyticsIcon,
   ResourcesIcon,
   AlertsIcon,
   TicketsIcon,
   WallStreetIcon,
   AgentsIcon,
   SettingsIcon,
+  CalendarIcon as CalendarIconCustom,
 } from "@/components/icons";
 
 export type SectionKey = "reports" | "crm" | "analytics" | "resources" | "mail" | "agents";
@@ -32,7 +32,6 @@ export type SectionKey = "reports" | "crm" | "analytics" | "resources" | "mail" 
 const reportItems: NavItem[] = navigationData['Reports'];
 const crmItems: NavItem[] = navigationData['CRM'];
 const mailItems: NavItem[] = navigationData['Mail'];
-const analyticsItems: NavItem[] = navigationData['Analytics'];
 const resourceItems: NavItem[] = navigationData['Resources'];
 const agentsItems: NavItem[] = navigationData['Agents'];
 
@@ -45,6 +44,7 @@ const dashboardItem: NavItem = navigationData['Standalone'].find(item => item.na
 const alertsItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Alerts')!;
 // const ticketItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Ticket')!;
 const wallStreetItem: NavItem = navigationData['Standalone'].find(item => item.name === 'Wall Street')!;
+const calendarItem: NavItem = { name: 'Calendar', href: '/calendar', icon: null as any };
 const settingsItem: NavItem = navigationData['Other'][0];
 
 
@@ -80,12 +80,7 @@ export default function Sidebar({
 
   const isReports = useMemo(() => pathname?.startsWith("/reports"), [pathname]);
   const isCRM = useMemo(() => pathname?.startsWith("/crm"), [pathname]);
-  const isMail = useMemo(() => pathname?.startsWith("/mail") || pathname === "/calendar", [pathname]);
-
-  const isAnalytics = useMemo(() => [
-    "/analytics/asset", "/analytics/client", "/analytics/financial",
-    "/analytics/conversion", "/analytics/compliance", "/analytics/contribution"
-  ].some(p => pathname.startsWith(p)), [pathname]);
+  const isMail = useMemo(() => pathname?.startsWith("/mail"), [pathname]);
 
   const isResources = useMemo(() => pathname?.startsWith("/resources"), [pathname]);
 
@@ -95,6 +90,7 @@ export default function Sidebar({
 
   const isTickets = useMemo(() => pathname?.startsWith("/tickets"), [pathname]);
   const isTeams = useMemo(() => pathname?.startsWith("/teams"), [pathname]);
+  const isCalendar = useMemo(() => pathname === "/calendar", [pathname]);
   const isWallStreet = useMemo(() => pathname === "/wall-street", [pathname]);
   const isAgents = useMemo(() => pathname?.startsWith("/agents"), [pathname]);
   const isSettings = useMemo(() => pathname === "/settings", [pathname]);
@@ -108,7 +104,6 @@ export default function Sidebar({
   const [openReports, setOpenReports] = useState(isReports);
   const [openCRM, setOpenCRM] = useState(isCRM);
   const [openMail, setOpenMail] = useState(isMail);
-  const [openAnalytics, setOpenAnalytics] = useState(isAnalytics);
   const [openResources, setOpenResources] = useState(isResources);
 
   const [openAgents, setOpenAgents] = useState(isAgents);
@@ -121,7 +116,6 @@ export default function Sidebar({
   useEffect(() => setOpenReports(isReports), [isReports]);
   useEffect(() => setOpenCRM(isCRM), [isCRM]);
   useEffect(() => setOpenMail(isMail), [isMail]);
-  useEffect(() => setOpenAnalytics(isAnalytics), [isAnalytics]);
   useEffect(() => setOpenResources(isResources), [isResources]);
 
   useEffect(() => setOpenAgents(isAgents), [isAgents]);
@@ -136,7 +130,6 @@ export default function Sidebar({
     setOpenCRM(forceOpen === "crm");
     setOpenMail(forceOpen === "mail");
 
-    setOpenAnalytics(forceOpen === "analytics");
     setOpenResources(forceOpen === "resources");
     setOpenResources(forceOpen === "resources");
     setOpenAgents(forceOpen === "agents");
@@ -243,11 +236,9 @@ export default function Sidebar({
 
         <Section keyName="teams" title="Teams" icon={TeamsIcon} open={openTeams} setOpen={setOpenTeams} items={teamsItems} href="/teams" iconClassName="text-indigo-400" isActive={isTeams} />
 
-        {/* <StandaloneItem item={ticketItem} isActive={isTicket} iconClassName="text-[hsl(var(--icon-color-1))]" /> */}
+        <StandaloneItem item={calendarItem} isActive={isCalendar} iconClassName="text-orange-400" Icon={CalendarIconCustom} />
 
         <Section keyName="crm" title="CRM" icon={CrmIcon} open={openCRM} setOpen={setOpenCRM} items={[]} href="/crm/home-office" iconClassName="text-teal-400" isActive={isCRM} />
-
-        <Section keyName="analytics" title="Analytics" icon={AnalyticsIcon} open={openAnalytics} setOpen={setOpenAnalytics} items={analyticsItems} iconClassName="text-[hsl(var(--icon-color-2))]" isActive={isAnalytics} />
 
         <Section
           keyName="resources"

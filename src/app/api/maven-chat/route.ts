@@ -4,12 +4,16 @@ import { GoogleGenerativeAI, SchemaType } from '@google/generative-ai';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 
-const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+function getSupabase() {
+    return createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!
+    );
+}
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+function getGenAI() {
+    return new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+}
 
 // --- Security Schemas ---
 
@@ -119,7 +123,7 @@ const tools = [
 
 // --- Function Handlers ---
 
-async function runTool(name: string, args: any) {
+async function runTool(name: string, args: any, supabase: any) {
     console.log(`Executing tool: ${name}`, args);
 
     if (name === "export_data") {
@@ -193,8 +197,12 @@ export async function POST(request: NextRequest) {
 
         if (!message) return NextResponse.json({ success: false, response: "No message" }, { status: 400 });
 
+        const supabase = getSupabase();
+        const genAI = getGenAI();
+
         // 2. Fetch Context (Restricted to Firm data for context)
         const { data: firms } = await supabase.from('partner_firms').select('*, firm_staff(*)');
+
 
         const context = `You are Maven, a CRM assistant.
 FIRM AND STAFF DATA (WITH IDs):
@@ -229,7 +237,7 @@ STRICT RESPONSE RULES:
             let triggerExport = false;
             for (const call of calls) {
                 if (call.name === "export_data") triggerExport = true;
-                const toolResult = await runTool(call.name, call.args);
+                const toolResult = await runTool(call.name, call.args, supabase);
                 toolResults.push({
                     functionResponse: {
                         name: call.name,

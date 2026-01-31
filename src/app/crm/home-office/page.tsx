@@ -1016,7 +1016,7 @@ export default function CRMHomeOfficePage() {
               {activeTab === 'sanctuary' ? (
                 <>
                   <th
-                    className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%] cursor-pointer hover:text-white/80 transition select-none"
+                    className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[20%] cursor-pointer hover:text-foreground/80 transition select-none"
                     onClick={() => toggleSort('name')}
                   >
                     <div className="flex items-center gap-1">
@@ -1026,10 +1026,10 @@ export default function CRMHomeOfficePage() {
                       )}
                     </div>
                   </th>
-                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Email</th>
-                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Phone</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[20%]">Email</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[20%]">Phone</th>
                   <th
-                    className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%] cursor-pointer hover:text-white/80 transition select-none"
+                    className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[20%] cursor-pointer hover:text-foreground/80 transition select-none"
                     onClick={() => toggleSort('department')}
                   >
                     <div className="flex items-center gap-1">
@@ -1039,25 +1039,25 @@ export default function CRMHomeOfficePage() {
                       )}
                     </div>
                   </th>
-                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Skills</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[20%]">Skills</th>
                   <th className="w-[50px]"></th>
                 </>
               ) : activeTab === 'external' ? (
                 <>
-                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[18%]">Name</th>
-                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[22%]">Email</th>
-                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[12%]">Phone</th>
-                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[30%]">Title</th>
-                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[12%]">Company</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[18%]">Name</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[22%]">Email</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[12%]">Phone</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[30%]">Title</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[12%]">Company</th>
                   <th className="w-[50px]"></th>
                 </>
               ) : (
                 <>
-                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Firm Name</th>
-                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Email</th>
-                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Phone</th>
-                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Open Tickets</th>
-                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-white w-[20%]">Custodians</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[20%]">Firm Name</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[20%]">Email</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[20%]">Phone</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[20%]">Open Tickets</th>
+                  <th className="text-left py-2.5 px-6 font-bold text-[14px] uppercase tracking-widest text-foreground w-[20%]">Custodians</th>
                   <th className="w-[50px]"></th>
                 </>
               )}
@@ -1401,7 +1401,7 @@ export default function CRMHomeOfficePage() {
                                     e.stopPropagation();
                                     setSkillsPopupFor(skillsPopupFor === person.id ? null : person.id);
                                   }}
-                                  className="text-[14px] text-muted-foreground  self-center hover:text-white transition-colors cursor-pointer"
+                                  className="text-[14px] text-muted-foreground  self-center hover:text-foreground transition-colors cursor-pointer"
                                 >
                                   +{person.skills.length - 3}
                                 </button>
@@ -1477,7 +1477,7 @@ export default function CRMHomeOfficePage() {
                           {/* 1. Team (Aligns with Name) */}
                           <td className="py-4 px-6">
                             <div className="space-y-2">
-                              <div className="text-[14px] font-bold uppercase tracking-widest text-white">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-foreground">
                                 Team
                               </div>
                               <div className="text-[15px] font-bold capitalize tracking-widest text-muted-foreground/80">
@@ -1489,7 +1489,7 @@ export default function CRMHomeOfficePage() {
                           {/* 2. Job Title (Aligns with Email) */}
                           <td className="py-4 px-6">
                             <div className="space-y-2">
-                              <div className="text-[14px] font-bold uppercase tracking-widest text-white">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-foreground">
                                 Job Title
                               </div>
                               <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
@@ -1501,7 +1501,7 @@ export default function CRMHomeOfficePage() {
                           {/* 3. Manager (Aligns with Phone) */}
                           <td className="py-4 px-6">
                             <div className="space-y-2">
-                              <div className="text-[14px] font-bold uppercase tracking-widest text-white">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-foreground">
                                 Manager
                               </div>
                               <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
@@ -1513,7 +1513,7 @@ export default function CRMHomeOfficePage() {
                           {/* 4. Login ID (Aligns with Department) */}
                           <td className="py-4 px-6">
                             <div className="space-y-2">
-                              <div className="text-[14px] font-bold uppercase tracking-widest text-white">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-foreground">
                                 Login ID
                               </div>
                               <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
@@ -1525,7 +1525,7 @@ export default function CRMHomeOfficePage() {
                           {/* 5. PIN (Aligns with Skills) */}
                           <td className="py-4 px-6 relative">
                             <div className="space-y-2">
-                              <div className="text-[14px] font-bold uppercase tracking-widest text-white">
+                              <div className="text-[14px] font-bold uppercase tracking-widest text-foreground">
                                 PIN
                               </div>
                               <div className="text-[14px] font-bold uppercase tracking-widest text-muted-foreground/80">
@@ -1572,7 +1572,7 @@ export default function CRMHomeOfficePage() {
                                       if (e.key === 'Enter') handleAddSkill(person.id);
                                       if (e.key === 'Escape') setEditingSkillsFor({ ...editingSkillsFor, [person.id]: false });
                                     }}
-                                    className="flex-1 h-7 text-[14px] rounded-md bg-white/5 border border-white/10 focus:border-emerald-500 focus:outline-none text-white px-2"
+                                    className="flex-1 h-7 text-[14px] rounded-md bg-muted border border-border focus:border-emerald-500 focus:outline-none text-foreground px-2"
                                     autoFocus
                                   />
                                   <Button size="sm" onClick={() => handleAddSkill(person.id)} className="h-7 px-2 text-[14px] bg-emerald-600">Add</Button>

@@ -8,9 +8,13 @@ import {
   Send, FileText, AlertOctagon, Inbox, Clock, Flag, CircleDot, X, Minus,
   CheckSquare, ArrowDownUp, Filter, CalendarDays, Plus, Eraser,
   FolderInput, Share2, Zap, CheckCheck, Tag, AlarmClock, ShieldCheck,
-  Printer, Undo2, ChevronDown, MailPlus, AlertTriangle
+  Printer, Undo2, ChevronDown, ChevronLeft, ChevronRight, MailPlus, AlertTriangle
 } from 'lucide-react';
-import { format, isToday, isYesterday, isThisWeek, formatDistanceToNow } from 'date-fns';
+import {
+  format, isToday, isYesterday, isThisWeek, formatDistanceToNow,
+  startOfMonth, endOfMonth, startOfWeek, endOfWeek, addMonths, subMonths,
+  isSameDay, isSameMonth, eachDayOfInterval
+} from 'date-fns';
 import { getGraphClient, SCOPES } from '@/lib/msal';
 
 type Email = {
@@ -288,7 +292,6 @@ export default function RealOutlookPage() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [dropdownPos, setDropdownPos] = useState<{ top: number; left: number } | null>(null);
   const [morePos, setMorePos] = useState<{ top: number; left: number } | null>(null);
-
   const openCompose = (mode: 'reply' | 'replyAll' | 'forward') => {
     if (!selectedEmail) return;
     setComposeMode(mode);

@@ -9,12 +9,8 @@ import {
   Workflow,
   KanbanSquare,
   FileText, // <--- Used for OneDrive Procedures
-  BarChart3,
-  Users,
   TrendingUp,
   TrendingDown,
-  Repeat,
-  ShieldAlert,
   PieChart,
   Shapes,
   FlaskConical,
@@ -58,7 +54,6 @@ import {
 export const toolbarSections: ToolbarSection[] = [
   { id: 'Reports', title: 'Reports' },
   { id: 'CRM', title: 'CRM' },
-  { id: 'Analytics', title: 'Analytics' },
   { id: 'Resources', title: 'Resources' },
 ];
 
@@ -105,25 +100,12 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
       icon: UploadCloud
     },
     {
-      name: 'Calendar',
-      href: '/calendar',
-      icon: CalendarDays
-    },
-    {
       name: 'OneDrive',
-      href: '/resources/onedrive',
+      href: '/mail/onedrive',
       icon: Cloud
     },
   ],
   'Calendar': [],
-  'Analytics': [
-    { name: 'Asset', icon: BarChart3, href: '/analytics/asset' },
-    { name: 'Client', icon: Users, href: '/analytics/client' },
-    { name: 'Financial', icon: TrendingUp, href: '/analytics/financial' },
-    { name: 'Conversion', icon: Repeat, href: '/analytics/conversion' },
-    { name: 'Compliance', icon: ShieldAlert, href: '/analytics/compliance' },
-    { name: 'Contribution', icon: TrendingUp, href: '/analytics/contribution' },
-  ],
   'Resources': [
     { name: 'Procedures', icon: FileText, href: '/resources/procedures' },
     { name: 'Documents', icon: FileStack, href: '/resources/documents' },
@@ -151,7 +133,6 @@ export const navigationData: Record<ToolbarSectionKey | 'Other' | 'Standalone' |
   'Teams': [
     { name: 'Activity', icon: Activity, href: '/teams/activity' },
     { name: 'Chat', icon: MessageSquare, href: '/teams/chat' },
-    { name: 'Calendar', icon: CalendarDays, href: '/teams/calendar' },
     { name: 'Calls', icon: Phone, href: '/teams/calls' },
   ]
 };

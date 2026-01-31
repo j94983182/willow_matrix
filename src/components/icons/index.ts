@@ -10,3 +10,4 @@ export { WallStreetIcon } from './WallStreetIcon';
 export { AgentsIcon } from './AgentsIcon';
 export { SettingsIcon } from './SettingsIcon';
 export { SIcon } from './SIcon';
+export { CalendarIcon } from './CalendarIcon';
