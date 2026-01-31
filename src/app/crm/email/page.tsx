@@ -96,7 +96,7 @@ export default function EmailPage() {
 
   // --- UI RENDER ---
   return (
-    <div className="flex h-[calc(100vh-4rem)] w-full bg-background">
+    <div className="font-geist flex h-[calc(100vh-4rem)] w-full bg-background">
 
       {/* 1. LEFT SIDEBAR: FOLDERS */}
       <div className="w-64 border-r p-4 hidden md:flex flex-col gap-2">

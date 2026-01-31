@@ -731,7 +731,7 @@ export default function CRMHomeOfficePage() {
 
 
   return (
-    <div className="text-foreground p-6 md:p-10">
+    <div className="font-geist text-foreground p-6 md:p-10">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
         {/* Search Bar */}
         <div className="flex-1 max-w-2xl relative w-full md:w-auto flex items-center gap-3">
@@ -773,7 +773,7 @@ export default function CRMHomeOfficePage() {
             <button
               onClick={() => setActiveTab('advisors')}
               className={cn(
-                "text-[14px] font-bold uppercase tracking-widest transition-colors cursor-pointer",
+                "text-[14px] font-bold tracking-wide transition-colors cursor-pointer",
                 activeTab === 'advisors' ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"
               )}
             >
@@ -782,7 +782,7 @@ export default function CRMHomeOfficePage() {
             <button
               onClick={() => setActiveTab('sanctuary')}
               className={cn(
-                "text-[14px] font-bold uppercase tracking-widest transition-colors cursor-pointer",
+                "text-[14px] font-bold tracking-wide transition-colors cursor-pointer",
                 activeTab === 'sanctuary' ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"
               )}
             >
@@ -791,7 +791,7 @@ export default function CRMHomeOfficePage() {
             <button
               onClick={() => setActiveTab('external')}
               className={cn(
-                "text-[14px] font-bold uppercase tracking-widest transition-colors cursor-pointer",
+                "text-[14px] font-bold tracking-wide transition-colors cursor-pointer",
                 activeTab === 'external' ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"
               )}
             >
@@ -1105,7 +1105,7 @@ export default function CRMHomeOfficePage() {
                       )}
                     >
                       {/* 1. Name */}
-                      <td className="py-4 px-6  w-[18%]">
+                      <td className="py-1.5 px-6  w-[18%]">
                         {isEditing ? (
                           <input
                             value={externalFormData.name}
@@ -1120,7 +1120,7 @@ export default function CRMHomeOfficePage() {
                         )}
                       </td>
                       {/* 2. Email */}
-                      <td className="py-4 px-6 w-[22%]">
+                      <td className="py-1.5 px-6 w-[22%]">
                         {isEditing ? (
                           <input
                             value={externalFormData.email}
@@ -1143,7 +1143,7 @@ export default function CRMHomeOfficePage() {
                         )}
                       </td>
                       {/* 3. Phone */}
-                      <td className="py-4 px-6 w-[12%] whitespace-nowrap">
+                      <td className="py-1.5 px-6 w-[12%] whitespace-nowrap">
                         {isEditing ? (
                           <input
                             value={externalFormData.phone}
@@ -1155,7 +1155,7 @@ export default function CRMHomeOfficePage() {
                         )}
                       </td>
                       {/* 4. Title */}
-                      <td className="py-4 px-6 w-[30%]">
+                      <td className="py-1.5 px-6 w-[30%]">
                         {isEditing ? (
                           <input
                             value={externalFormData.title}
@@ -1169,7 +1169,7 @@ export default function CRMHomeOfficePage() {
                         )}
                       </td>
                       {/* 5. Company */}
-                      <td className="py-4 px-6 w-[12%]">
+                      <td className="py-1.5 px-6 w-[12%]">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
@@ -1185,7 +1185,7 @@ export default function CRMHomeOfficePage() {
                         </button>
                       </td>
                       {/* 6. Actions Menu */}
-                      <td className="py-4 px-2 text-right w-[50px]">
+                      <td className="py-1.5 px-2 text-right w-[50px]">
                         {isEditing ? (
                           <div className="flex items-center gap-1">
                             <button
@@ -1346,11 +1346,11 @@ export default function CRMHomeOfficePage() {
                         )}
                       >
                         {/* 1. Name */}
-                        <td className="py-4 px-6 ">
+                        <td className="py-1.5 px-6 ">
                           {person.name || "Unknown"}
                         </td>
                         {/* 2. Email */}
-                        <td className="py-4 px-6">
+                        <td className="py-1.5 px-6">
                           <span
                             className="cursor-pointer hover:text-emerald-500 transition-colors"
                             title={person.email}
@@ -1365,15 +1365,15 @@ export default function CRMHomeOfficePage() {
                           </span>
                         </td>
                         {/* 3. Phone */}
-                        <td className="py-4 px-6">
+                        <td className="py-1.5 px-6">
                           {formatPhone(person.phone)}
                         </td>
                         {/* 4. Department */}
-                        <td className="py-4 px-6 ">
+                        <td className="py-1.5 px-6 ">
                           {person.role || "Staff"}
                         </td>
                         {/* 5. Skills (Visible in main row) */}
-                        <td className="py-4 px-6">
+                        <td className="py-1.5 px-6">
                           <div className="flex flex-nowrap gap-1.5 items-center overflow-hidden">
                             {(person.skills || []).slice(0, 3).map((skill: string) => {
                               const colors = getTagColor(skill);
@@ -1455,7 +1455,7 @@ export default function CRMHomeOfficePage() {
                           </div>
                         </td>
                         {/* Chevron */}
-                        <td className="py-4 px-6 text-right">
+                        <td className="py-1.5 px-6 text-right">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -1475,7 +1475,7 @@ export default function CRMHomeOfficePage() {
                       {isExpanded && (
                         <tr className="bg-muted/20 border-t border-border/40">
                           {/* 1. Team (Aligns with Name) */}
-                          <td className="py-4 px-6">
+                          <td className="py-1.5 px-6">
                             <div className="space-y-2">
                               <div className="text-[14px] font-bold uppercase tracking-widest text-foreground">
                                 Team
@@ -1487,7 +1487,7 @@ export default function CRMHomeOfficePage() {
                           </td>
 
                           {/* 2. Job Title (Aligns with Email) */}
-                          <td className="py-4 px-6">
+                          <td className="py-1.5 px-6">
                             <div className="space-y-2">
                               <div className="text-[14px] font-bold uppercase tracking-widest text-foreground">
                                 Job Title
@@ -1499,7 +1499,7 @@ export default function CRMHomeOfficePage() {
                           </td>
 
                           {/* 3. Manager (Aligns with Phone) */}
-                          <td className="py-4 px-6">
+                          <td className="py-1.5 px-6">
                             <div className="space-y-2">
                               <div className="text-[14px] font-bold uppercase tracking-widest text-foreground">
                                 Manager
@@ -1511,7 +1511,7 @@ export default function CRMHomeOfficePage() {
                           </td>
 
                           {/* 4. Login ID (Aligns with Department) */}
-                          <td className="py-4 px-6">
+                          <td className="py-1.5 px-6">
                             <div className="space-y-2">
                               <div className="text-[14px] font-bold uppercase tracking-widest text-foreground">
                                 Login ID
@@ -1523,7 +1523,7 @@ export default function CRMHomeOfficePage() {
                           </td>
 
                           {/* 5. PIN (Aligns with Skills) */}
-                          <td className="py-4 px-6 relative">
+                          <td className="py-1.5 px-6 relative">
                             <div className="space-y-2">
                               <div className="text-[14px] font-bold uppercase tracking-widest text-foreground">
                                 PIN
@@ -1582,7 +1582,7 @@ export default function CRMHomeOfficePage() {
                           </td>
 
                           {/* 6. Action column spacer */}
-                          <td className="py-4 px-6"></td>
+                          <td className="py-1.5 px-6"></td>
                         </tr>
                       )}
                     </Fragment>
@@ -1611,12 +1611,12 @@ export default function CRMHomeOfficePage() {
                         idx % 2 === 0 ? "bg-card/50" : "bg-muted/10"
                       )}
                     >
-                      <td className="py-4 px-6 whitespace-nowrap">
+                      <td className="py-1.5 px-6 whitespace-nowrap">
                         <Link href={`/crm/${encodeURIComponent(firm.name)}`} className="hover:underline block truncate max-w-[300px]">
                           {firm.name}
                         </Link>
                       </td>
-                      <td className="py-4 px-6">
+                      <td className="py-1.5 px-6">
                         <span
                           className="cursor-pointer hover:text-emerald-500 transition-colors"
                           title={firm.email}
@@ -1630,8 +1630,8 @@ export default function CRMHomeOfficePage() {
                           {firm.email || "N/A"}
                         </span>
                       </td>
-                      <td className="py-4 px-6">{formatPhone(firm.phone)}</td>
-                      <td className="py-4 px-6 text-muted-foreground">
+                      <td className="py-1.5 px-6">{formatPhone(firm.phone)}</td>
+                      <td className="py-1.5 px-6 text-muted-foreground">
                         <div className="flex items-center gap-2">
                           <span className={cn(
                             "px-2 py-0.5 rounded-md text-[14px] font-bold uppercase tracking-widest",
@@ -1642,7 +1642,7 @@ export default function CRMHomeOfficePage() {
                         </div>
                       </td>
                       {/* Tags */}
-                      <td className="py-4 px-6">
+                      <td className="py-1.5 px-6">
                         <div className="flex gap-2 flex-wrap">
                           {itemTags.map((tag: string, i: number) => (
                             <span
@@ -1667,7 +1667,7 @@ export default function CRMHomeOfficePage() {
                           The header has <th className="w-[50px]"></th>. I should probably keep an empty td or leave it blank to maintain grid if I don't touch header. 
                           Actually, cleaner to just remove the content of the last td or make it not clickable.
                       */}
-                      <td className="py-4 px-6"></td>
+                      <td className="py-1.5 px-6"></td>
                     </tr>
                   </Fragment>
                 );

@@ -1,6 +1,6 @@
 
 import './globals.css';
-import { fontSans, fontMono } from "./fonts";
+import { fontSans, fontMono, fontGeist, fontDM, fontCarlito } from "./fonts";
 import * as React from 'react';
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -27,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${fontSans.variable} ${fontMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${fontSans.variable} ${fontMono.variable} ${fontGeist.variable} ${fontDM.variable} ${fontCarlito.variable}`} suppressHydrationWarning>
       <head />
       <body className="bg-black text-zinc-100" suppressHydrationWarning>
         <ClientLayout>

@@ -504,7 +504,7 @@ export default function FirmProfile() {
   if (!data) return <div className="p-10 font-bold text-foreground">Record not found</div>;
 
   return (
-    <div className="p-6 md:p-12 space-y-10 text-foreground animate-in fade-in duration-700 w-full overflow-y-auto scrollbar-hide max-h-screen">
+    <div className="font-geist p-6 md:p-12 space-y-10 text-foreground animate-in fade-in duration-700 w-full overflow-y-auto scrollbar-hide max-h-screen">
       <div className="flex flex-col md:flex-row justify-between items-start gap-4 mb-10">
         <div>
           <div className="flex items-center gap-4 flex-wrap">
@@ -802,7 +802,7 @@ export default function FirmProfile() {
                 <TableRow
                   key={m.id || index}
                   className={cn(
-                    "hover:bg-accent/50 transition-colors border-border/10 border-b last:border-0 h-16 text-[15px] font-bold capitalize tracking-widest text-muted-foreground relative",
+                    "hover:bg-accent/50 transition-colors border-border/10 border-b last:border-0 h-10 text-[15px] font-bold capitalize tracking-widest text-muted-foreground relative",
                     index % 2 === 0 ? "bg-transparent" : "bg-muted/5",
                     !m.isActive && "opacity-40 grayscale-[0.5]"
                   )}
