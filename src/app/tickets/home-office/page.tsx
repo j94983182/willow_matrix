@@ -290,6 +290,56 @@ export default function TicketingPage() {
         }));
     };
 
+    const handleClone = (ticketId: string, toTeam: Team, note: string) => {
+        setTickets(prev => {
+            const original = prev.find(t => t.id === ticketId);
+            if (!original) return prev;
+
+            const newId = generateTicketId(toTeam);
+            const now = new Date().toISOString();
+
+            // Create cloned ticket for the destination team
+            const clonedTicket: Ticket = {
+                ...original,
+                id: newId,
+                assignedTeam: toTeam,
+                owner: "N/A",
+                status: "Action Required",
+                transferHistory: [
+                    ...original.transferHistory,
+                    { from: original.assignedTeam, to: toTeam, timestamp: now, reason: note || "Cloned" }
+                ],
+                activityLog: [
+                    ...(original.activityLog || []),
+                    {
+                        id: Math.random().toString(36).substr(2, 9),
+                        author: "System",
+                        message: `Cloned from ${original.assignedTeam} (Original ID: ${original.id})${note ? ` — ${note}` : ""}`,
+                        timestamp: now,
+                        type: "transfer" as const
+                    }
+                ]
+            };
+
+            // Update original ticket's activity log
+            const updatedOriginal: Ticket = {
+                ...original,
+                activityLog: [
+                    ...(original.activityLog || []),
+                    {
+                        id: Math.random().toString(36).substr(2, 9),
+                        author: "You",
+                        message: `Cloned to ${toTeam} (New ID: ${newId})${note ? ` — ${note}` : ""}`,
+                        timestamp: now,
+                        type: "transfer" as const
+                    }
+                ]
+            };
+
+            return [...prev.filter(t => t.id !== ticketId), updatedOriginal, clonedTicket];
+        });
+    };
+
     const handleCloseTicket = (ticketId: string, status: 'Completed' | 'Closed', message: string, type: 'note' | 'reply') => {
         setTickets(prev => prev.map(t => {
             if (t.id === ticketId) {
@@ -323,7 +373,7 @@ export default function TicketingPage() {
         <div className="flex h-[calc(100vh-6rem)] w-full gap-4 p-4">
             {/* Sidebar / List View */}
             <div className={cn(
-                "flex flex-col rounded-xl border border-border/10 dark:border-white/[0.01] bg-card shadow-sm overflow-hidden transition-all duration-300",
+                "flex flex-col rounded-xl bg-card overflow-hidden transition-all duration-300",
                 isSidebarCollapsed ? "w-24 min-w-[6rem]" : "w-[350px] shrink-0"
             )}>
                 <div className={cn("p-2 flex items-center gap-1", isSidebarCollapsed && "justify-center p-2")}>
@@ -338,7 +388,6 @@ export default function TicketingPage() {
                             <SelectContent>
                                 <SelectItem value="Advisor Services">Advisor Services</SelectItem>
                                 <SelectItem value="Compliance">Compliance</SelectItem>
-                                <SelectItem value="Operations">Operations</SelectItem>
                                 <SelectItem value="Principal Review Desk">Principal Review Desk</SelectItem>
                                 <SelectItem value="Direct Business">Direct Business</SelectItem>
                                 <SelectItem value="Alternative Investments">Alternative Investments</SelectItem>
@@ -363,7 +412,7 @@ export default function TicketingPage() {
                         onValueChange={setActiveTab}
                         className="w-full flex-1 flex flex-col"
                     >
-                        <div className="px-4 py-3 border-b border-border/5 dark:border-white/[0.01]">
+                        <div className="px-4 py-3 border-b border-border">
                             <TabsList className="w-full h-auto bg-transparent p-0 flex justify-between gap-2">
                                 <TabsTrigger
                                     value="my-queue"
@@ -544,10 +593,11 @@ export default function TicketingPage() {
             </div>
 
             {/* Main Workspace */}
-            <div className="flex-1 rounded-xl border border-border/10 dark:border-white/[0.01] bg-card shadow-sm overflow-hidden">
+            <div className="flex-1 rounded-xl bg-card overflow-hidden">
                 <TicketDetailPanel
                     ticket={selectedTicket ? tickets.find(t => t.id === selectedTicket.id) : undefined}
                     onTransfer={(id, team) => handleTransfer(id, team, "Manual transfer")}
+                    onCloneTicket={handleClone}
                     onAssignToMe={handleAssignToMe}
                     onUnassign={handleUnassign}
                     onAddActivity={handleAddActivity}

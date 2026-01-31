@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Search, Inbox, Filter, Timer, TimerOff } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -14,6 +13,13 @@ interface TicketListProps {
     title: string;
     headerActions?: React.ReactNode;
 }
+
+const STATUS_COLORS: Record<string, string> = {
+    'Awaiting Input': 'bg-purple-600',
+    'Action Required': 'bg-rose-600',
+    'Completed': 'bg-emerald-600',
+    'Closed': 'bg-zinc-500',
+};
 
 export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, headerActions }: TicketListProps) {
     const [searchQuery, setSearchQuery] = useState("");
@@ -32,14 +38,11 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, h
     const sortedTickets = [...filteredTickets].sort((a, b) => {
         if (a.timerExpired && !b.timerExpired) return -1;
         if (!a.timerExpired && b.timerExpired) return 1;
-        return 0; // Maintain existing order for others
+        return 0;
     });
-
-
 
     const getStatusStyles = (status: string) => {
         switch (status) {
-
             case 'Awaiting Input': return 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20';
             case 'Action Required': return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20';
             case 'Completed': return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
@@ -49,111 +52,125 @@ export function TicketList({ tickets, selectedTicketId, onSelectTicket, title, h
     };
 
     return (
-        <div className="h-full flex flex-col bg-card/10">
-            <div className="p-4 pb-3 border-b border-white/5 bg-card/30 backdrop-blur-sm flex items-center justify-between gap-4">
-                <div className="relative group flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                    <Input
-                        placeholder={`Search...`}
+        <div className="h-full flex flex-col">
+            <div className="px-4 pt-3 pb-2">
+                <div className="flex items-center justify-between gap-3 mb-2">
+                    {headerActions && <div className="shrink-0">{headerActions}</div>}
+                </div>
+                <div className="relative">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
+                    <input
+                        placeholder="Search tickets..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-9 h-9 bg-background/50 border-white/5 focus-visible:ring-1 focus-visible:ring-primary/20"
+                        className="w-full pl-8 pr-3 py-1.5 text-sm bg-muted/50 rounded-lg outline-none border border-transparent focus:border-primary/30 focus:bg-muted/80 transition-all placeholder:text-muted-foreground/40"
                     />
                 </div>
-                {headerActions && <div className="shrink-0">{headerActions}</div>}
             </div>
 
-            <div className="flex-1 overflow-y-auto custom-scrollbar">
-                <div className="p-3 space-y-2">
-                    <AnimatePresence mode="popLayout">
-                        {sortedTickets.length > 0 ? (
-                            sortedTickets.map((ticket, idx) => (
+            <div className="flex-1 overflow-y-auto">
+                <AnimatePresence mode="popLayout">
+                    {sortedTickets.length > 0 ? (
+                        sortedTickets.map((ticket, idx) => {
+                            const isSelected = selectedTicketId === ticket.id;
+                            const isUnread = ticket.status === 'Awaiting Input' && !ticket.wasRead;
+
+                            return (
                                 <motion.div
                                     key={ticket.id}
                                     layout
                                     initial={{ opacity: 0, x: -10 }}
-                                    animate={{
-                                        opacity: 1,
-                                        x: 0
-                                    }}
+                                    animate={{ opacity: 1, x: 0 }}
                                     exit={{ opacity: 0, scale: 0.95 }}
-                                    transition={{
-                                        duration: 0.2,
-                                        delay: idx * 0.03
-                                    }}
+                                    transition={{ duration: 0.15, delay: idx * 0.02 }}
                                     onClick={() => onSelectTicket(ticket)}
                                     className={cn(
-                                        "group cursor-pointer rounded-xl border p-4 transition-all duration-300 relative overflow-hidden pl-5",
-                                        "bg-background/80 border-white/5 hover:border-white/10 hover:bg-accent/30 hover:shadow-sm"
+                                        "relative px-4 py-3 cursor-pointer transition-all duration-100 border-l-[3px]",
+                                        isSelected
+                                            ? "bg-primary/8 border-l-emerald-500"
+                                            : "border-l-transparent hover:bg-muted/40",
+                                        !isUnread && !ticket.timerExpired && "opacity-80"
                                     )}
                                 >
-                                    {/* Selected Indicator */}
-                                    <div className={cn(
-                                        "absolute left-0 top-0 bottom-0 w-[4px] transition-all duration-300",
-                                        selectedTicketId === ticket.id ? "bg-emerald-500" : "bg-transparent",
-                                        ticket.timerExpired && "bg-red-500 animate-[pulse_3s_ease-in-out_infinite] shadow-[2px_0_10px_rgba(239,68,68,0.4)]"
-                                    )} />
+                                    <div className="flex gap-3">
+                                        {/* Status dot avatar */}
+                                        <div className={cn(
+                                            "w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5",
+                                            STATUS_COLORS[ticket.status] || 'bg-muted'
+                                        )}>
+                                            <span className="text-[10px] font-bold text-white leading-none">
+                                                {ticket.id.split('-')[0]}
+                                            </span>
+                                        </div>
 
-                                    <div className="flex justify-between items-start gap-3 mb-2">
-                                        <div className="flex flex-col gap-1 min-w-0">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-xs font-mono font-bold text-muted-foreground/90 uppercase tracking-tight">
-                                                    {ticket.id}
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center justify-between gap-2 mb-0.5">
+                                                <span className={cn(
+                                                    "text-sm truncate",
+                                                    isUnread || ticket.timerExpired ? "font-semibold text-foreground" : "text-foreground/80"
+                                                )}>
+                                                    {ticket.clientName || "No Client"}
                                                 </span>
-                                                {(ticket.timerEndsAt || ticket.timerExpired) && (
-                                                    <TicketTimer
-                                                        targetDate={ticket.timerEndsAt}
-                                                        isExpired={ticket.timerExpired}
-                                                    />
-                                                )}
+                                                <span className="text-[11px] text-muted-foreground/60 whitespace-nowrap shrink-0">
+                                                    {formatDistanceToNow(new Date(ticket.createdAt), { addSuffix: true })}
+                                                </span>
                                             </div>
-                                            <h4 className="font-semibold text-sm leading-tight transition-colors truncate text-foreground group-hover:text-primary/80 dark:group-hover:text-white">
-                                                {ticket.title}
-                                            </h4>
+
+                                            <div className="flex items-center gap-1.5 mb-0.5">
+                                                {ticket.timerExpired && <span className="text-red-500 text-[10px]">!</span>}
+                                                <span className={cn(
+                                                    "text-[13px] truncate",
+                                                    isUnread || ticket.timerExpired ? "font-medium text-foreground" : "text-foreground/70"
+                                                )}>
+                                                    {ticket.title}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex items-center justify-between gap-1.5">
+                                                <p className="text-xs text-muted-foreground/50 truncate leading-relaxed">
+                                                    {ticket.id}
+                                                </p>
+                                                <div className="flex items-center gap-1 shrink-0">
+                                                    {(ticket.timerEndsAt || ticket.timerExpired) && (
+                                                        <TicketTimer
+                                                            targetDate={ticket.timerEndsAt}
+                                                            isExpired={ticket.timerExpired}
+                                                        />
+                                                    )}
+                                                    {ticket.transferHistory.length > 0 && (
+                                                        <Badge variant="secondary" className="text-[9px] h-5 px-1.5 bg-amber-500/10 text-amber-600 border-amber-500/20">
+                                                            Transfer
+                                                        </Badge>
+                                                    )}
+                                                    <Badge variant="outline" className={cn(
+                                                        "text-[9px] font-bold h-5 px-1.5 whitespace-nowrap",
+                                                        getStatusStyles(ticket.status)
+                                                    )}>
+                                                        {ticket.status}
+                                                    </Badge>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <span className="text-xs font-medium text-muted-foreground whitespace-nowrap pt-0.5">
-                                            {formatDistanceToNow(new Date(ticket.createdAt), { addSuffix: true })}
-                                        </span>
                                     </div>
 
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span className="text-xs text-muted-foreground truncate font-medium">
-                                            {ticket.clientName || "No Client Assigned"}
-                                        </span>
-                                        <div className="flex items-center gap-1.5 shrink-0">
-                                            <Badge variant="outline" className={cn(
-                                                "text-[9px] font-bold h-5 px-1.5 whitespace-nowrap",
-                                                getStatusStyles(ticket.status)
-                                            )}>
-                                                {ticket.status}
-                                            </Badge>
-                                            {ticket.transferHistory.length > 0 && (
-                                                <Badge variant="secondary" className="text-[9px] h-5 px-1.5 bg-amber-500/10 text-amber-600 border-amber-500/20" title={`Transferred from ${ticket.transferHistory[ticket.transferHistory.length - 1].from}`}>
-                                                    Transfer
-                                                </Badge>
-                                            )}
-                                            {ticket.timerExpired && (
-                                                <Timer className="h-4 w-4 text-red-400 animate-[pulse_3s_ease-in-out_infinite] ml-0.5" />
-                                            )}
-                                        </div>
-                                    </div>
+                                    {/* Unread indicator */}
+                                    {isUnread && (
+                                        <div className="absolute left-[13px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-primary" />
+                                    )}
                                 </motion.div>
-                            ))
-                        ) : (
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                className="flex flex-col items-center justify-center py-12 px-4 text-center"
-                            >
-                                <div className="h-12 w-12 rounded-full bg-muted/20 flex items-center justify-center mb-3">
-                                    <Search className="h-6 w-6 text-muted-foreground/30" />
-                                </div>
-                                <h4 className="text-sm font-semibold text-foreground/80 mb-1">No matches found</h4>
-                                <p className="text-xs text-muted-foreground max-w-[180px]">Try adjusting your search to find what you're looking for.</p>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </div>
+                            );
+                        })
+                    ) : (
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="flex flex-col items-center justify-center py-12 px-4 text-center"
+                        >
+                            <Inbox className="w-10 h-10 mb-3 opacity-40 text-muted-foreground/60" />
+                            <p className="text-sm text-muted-foreground/60">{searchQuery ? 'No results found' : 'No tickets'}</p>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
         </div>
     );

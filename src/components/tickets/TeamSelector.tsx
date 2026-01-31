@@ -138,7 +138,7 @@ export function TeamSelector({ value, onChange, exclude = [], className }: TeamS
                     onChange={handleInputChange}
                     onFocus={handleFocus}
                     placeholder="Select team or type @ for firms..."
-                    className={cn("pr-10", className)}
+                    className={cn("pr-10 !border-border/30 focus-visible:!ring-border/30", className)}
                 />
 
                 {isLoading ? (
@@ -163,17 +163,15 @@ export function TeamSelector({ value, onChange, exclude = [], className }: TeamS
             </div>
 
             {isOpen && suggestions.length > 0 && (
-                <div className="absolute z-50 w-full mt-1 bg-popover text-popover-foreground rounded-md border shadow-md overflow-hidden animate-in fade-in-0 zoom-in-95">
+                <div className="absolute z-50 w-full mt-1 bg-popover text-popover-foreground rounded-md border border-border/50 shadow-md overflow-hidden animate-in fade-in-0 zoom-in-95">
                     <div className="p-1 max-h-60 overflow-y-auto">
                         {suggestions.map((item, index) => (
                             <div
                                 key={`${item.type}-${index}`}
-                                className="flex items-center gap-2 px-3 py-2 text-sm rounded-sm hover:bg-accent hover:text-accent-foreground cursor-pointer select-none"
+                                className="flex items-center gap-2 px-3 py-2 text-sm rounded-sm hover:bg-muted/50 cursor-pointer select-none"
                                 onClick={() => handleSelect(item)}
                             >
-                                {item.type === 'team' ? (
-                                    <Users className="h-4 w-4 text-muted-foreground" />
-                                ) : (
+                                {item.type === 'firm' && (
                                     <Building2 className="h-4 w-4 text-blue-500" />
                                 )}
                                 <span className={cn("font-medium", item.type === 'firm' && "text-blue-600 dark:text-blue-400")}>

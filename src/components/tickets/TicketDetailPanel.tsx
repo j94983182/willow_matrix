@@ -30,6 +30,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { TransferTicketModal } from "./TransferTicketModal";
+import { CloneTicketModal } from "./CloneTicketModal";
 import { CloseTicketModal } from "./CloseTicketModal";
 import { formatDistanceToNow, format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
@@ -56,13 +57,15 @@ interface TicketDetailPanelProps {
     onAddActivity: (ticketId: string, message: string, type: 'note' | 'reply', attachments?: string[]) => void;
     onCloseTicket?: (ticketId: string, status: 'Completed' | 'Closed', message: string, type: 'note' | 'reply') => void;
     onTimerExpiredChange?: (ticketId: string, expired: boolean) => void;
+    onCloneTicket?: (ticketId: string, toTeam: Team, note: string) => void;
     onUpdateTicket?: (ticketId: string, updates: Partial<Ticket>) => void;
     showExtendButton?: boolean;
 }
 
-export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign, onAddActivity, onCloseTicket, onTimerExpiredChange, onUpdateTicket, showExtendButton }: TicketDetailPanelProps) {
+export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign, onAddActivity, onCloseTicket, onCloneTicket, onTimerExpiredChange, onUpdateTicket, showExtendButton }: TicketDetailPanelProps) {
     const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
     const [transferModalInitialMode, setTransferModalInitialMode] = useState<'team' | 'user' | null>(null);
+    const [isCloneModalOpen, setIsCloneModalOpen] = useState(false);
     const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
     const [closeStatus, setCloseStatus] = useState<'Completed' | 'Closed'>('Completed');
     const { ticketToTextMode, setTicketToTextMode } = useSettings();
@@ -594,6 +597,9 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end" className="w-48">
+                                        <DropdownMenuItem onClick={() => setIsCloneModalOpen(true)}>
+                                            <span>Clone</span>
+                                        </DropdownMenuItem>
                                         <DropdownMenuItem onClick={() => handleOpenTransferModal('team')}>
                                             <span>Assign to Team</span>
                                         </DropdownMenuItem>
@@ -1031,6 +1037,15 @@ export function TicketDetailPanel({ ticket, onTransfer, onAssignToMe, onUnassign
                 onTransfer={onTransfer}
                 initialMode={transferModalInitialMode}
             />
+
+            {onCloneTicket && (
+                <CloneTicketModal
+                    ticket={currentTicket}
+                    isOpen={isCloneModalOpen}
+                    onClose={() => setIsCloneModalOpen(false)}
+                    onClone={onCloneTicket}
+                />
+            )}
 
             {
                 onCloseTicket && (
