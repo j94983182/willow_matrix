@@ -84,7 +84,7 @@ export default function TicketingPage() {
             setSelectedTicketId(currentList.length > 0 ? currentList[0].id : undefined);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTab]);
+    }, [activeTab, myQueue, unassignedItems, allStatusTickets, selectedTicketId]);
 
     // Mark as read when selected (only trigger on selection change, not on every tickets change)
     useEffect(() => {
@@ -176,6 +176,8 @@ export default function TicketingPage() {
             const updatedOldTicket = {
                 ...oldTicket,
                 status: "Closed" as const, // Close it
+                timerEndsAt: undefined,
+                timerExpired: false,
                 activityLog: [
                     ...(oldTicket.activityLog || []),
                     {
@@ -352,6 +354,8 @@ export default function TicketingPage() {
                 return {
                     ...t,
                     status: status,
+                    timerEndsAt: undefined,
+                    timerExpired: false,
                     activityLog: [
                         ...(t.activityLog || []),
                         {
